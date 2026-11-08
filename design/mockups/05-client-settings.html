@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<title>Клиент — настройки</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#F4F7F5}
+a{color:#2E7A6A}a:hover{color:#22614F}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #F4F7F5; font-family: 'Manrope', system-ui, sans-serif; color: #1C2B27; overflow: hidden">
+  <div style="flex: 1; overflow-y: auto; padding: 16px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+
+    <div style="display: flex; align-items: center; gap: 8px">
+      <a href="Main.dc.html" aria-label="Назад" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 1px solid #E1E8E4; background: #FFFFFF; color: #34443F; display: flex; align-items: center; justify-content: center; text-decoration: none">
+        <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      </a>
+      <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Настройки</h1>
+    </div>
+
+    <section style="padding: 18px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 20px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <sc-if value="{{ noAvatar }}" hint-placeholder-val="{{ true }}">
+          <span style="width: 76px; height: 76px; border-radius: 50%; background: #E3F1EC; color: #22614F; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0">АС</span>
+        </sc-if>
+        <sc-if value="{{ hasAvatar }}" hint-placeholder-val="{{ false }}">
+          <span role="img" aria-label="Фото профиля" style="width: 76px; height: 76px; border-radius: 50%; background: #F4C7AE; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; flex-shrink: 0">
+            <svg width="62" height="62" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.5" fill="#9A4A22"></circle><path d="M3 24a9 8 0 0 1 18 0z" fill="#9A4A22"></path></svg>
+          </span>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+          <span style="font-size: 19px; font-weight: 800">Сапарова Айгерим</span>
+          <div style="display: flex; gap: 8px; margin-top: 4px">
+            <button type="button" sc-camel-on-click="{{ setAvatar }}" style="min-height: 38px; padding: 0 12px; border: 1px solid #2E7A6A; border-radius: 10px; background: #FFFFFF; color: #22614F; font-size: 13px; font-weight: 700; cursor: pointer">{{ avatarLabel }}</button>
+            <sc-if value="{{ hasAvatar }}" hint-placeholder-val="{{ false }}">
+              <button type="button" sc-camel-on-click="{{ removeAvatar }}" style="min-height: 38px; padding: 0 10px; border: 0; background: transparent; color: #5A6A65; font-size: 13px; font-weight: 700; cursor: pointer">Удалить</button>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; border-top: 1px solid #EEF2F0">
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 13px 0">
+          <span style="font-size: 14px; color: #5A6A65">Фамилия и имя</span>
+          <span style="font-size: 14px; font-weight: 700">Сапарова Айгерим</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid #EEF2F0">
+          <span style="font-size: 14px; color: #5A6A65">Телефон</span>
+          <span style="font-size: 14px; font-weight: 700">+7 701 123 12 40</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid #EEF2F0">
+          <span style="font-size: 14px; color: #5A6A65">Аккаунт создан</span>
+          <span style="font-size: 14px; font-weight: 700">3 июня 2026</span>
+        </div>
+      </div>
+      <span style="font-size: 12px; color: #5A6A65">Имя и телефон меняет инструктор</span>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0 0 0 4px; font-size: 13px; font-weight: 800; color: #5A6A65; text-transform: uppercase; letter-spacing: 0.06em">Уведомления</h2>
+      <div style="background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 20px; padding: 4px 16px">
+        <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3">
+          <div style="{{ t.rowStyle }}">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">{{ t.title }}</span>
+              <span style="font-size: 13px; color: #5A6A65">{{ t.sub }}</span>
+            </div>
+            <button type="button" sc-camel-on-click="{{ t.toggle }}" aria-pressed="{{ t.pressed }}" aria-label="{{ t.title }}" style="{{ t.track }}"><span style="width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+          </div>
+        </sc-for>
+        <div style="padding: 14px 0; border-top: 1px solid #EEF2F0; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 700">Напоминать о ДЗ в</span>
+            <span style="font-size: 13px; color: #5A6A65">Только если ДЗ не сдано и не было тренировки</span>
+          </div>
+          <div style="display: flex; gap: 8px" role="group" aria-label="Время напоминания">
+            <sc-for list="{{ times }}" as="t" hint-placeholder-count="4">
+              <button type="button" sc-camel-on-click="{{ t.pick }}" aria-pressed="{{ t.pressed }}" style="{{ t.style }}">{{ t.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0 0 0 4px; font-size: 13px; font-weight: 800; color: #5A6A65; text-transform: uppercase; letter-spacing: 0.06em">Безопасность</h2>
+      <div style="background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 20px; padding: 4px 16px">
+        <button type="button" sc-camel-on-click="{{ togglePwd }}" aria-expanded="{{ pwdAttr }}" style="width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; border: 0; background: transparent; padding: 0; cursor: pointer; color: #1C2B27; font-size: 15px; font-weight: 700">
+          Сменить пароль
+          <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="#5A6A65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ chevron }}"></path></svg>
+        </button>
+        <sc-if value="{{ pwdOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 4px 0 16px; display: flex; flex-direction: column; gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #34443F">Текущий пароль
+              <input type="password" style="min-height: 44px; padding: 0 12px; border: 1px solid #C9D6D0; border-radius: 10px; font-size: 15px">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #34443F">Новый пароль
+              <input type="password" style="min-height: 44px; padding: 0 12px; border: 1px solid #C9D6D0; border-radius: 10px; font-size: 15px">
+            </label>
+            <sc-if value="{{ pwdSaved }}" hint-placeholder-val="{{ false }}">
+              <span role="status" style="font-size: 14px; font-weight: 700; color: #22614F">Пароль изменён</span>
+            </sc-if>
+            <button type="button" sc-camel-on-click="{{ savePwd }}" style="min-height: 48px; border: 0; border-radius: 12px; background: #2E7A6A; color: #FFFFFF; font-size: 15px; font-weight: 800; cursor: pointer">Сохранить пароль</button>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+
+    <section style="padding: 16px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 20px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 15px; font-weight: 700">Инструктор</span>
+      <span style="font-size: 14px; color: #34443F">Алия · +7 700 000 00 00</span>
+      <span style="font-size: 12px; color: #5A6A65">Если нужно изменить данные</span>
+    </section>
+
+    <sc-if value="{{ notConfirming }}" hint-placeholder-val="{{ true }}">
+      <button type="button" sc-camel-on-click="{{ askLogout }}" style="min-height: 52px; border: 1.5px solid #A8431B; border-radius: 14px; background: #FFFFFF; color: #A8431B; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"></path></svg>
+        Выйти из аккаунта
+      </button>
+    </sc-if>
+    <sc-if value="{{ confirming }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 16px; background: #FFFFFF; border: 1.5px solid #A8431B; border-radius: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 15px; font-weight: 700">Точно выйти?</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" sc-camel-on-click="{{ cancelLogout }}" style="flex: 1; min-height: 46px; border: 1px solid #C9D6D0; border-radius: 12px; background: #FFFFFF; color: #1C2B27; font-size: 15px; font-weight: 700; cursor: pointer">Остаться</button>
+          <button type="button" sc-camel-on-click="{{ cancelLogout }}" style="flex: 1; min-height: 46px; border: 0; border-radius: 12px; background: #A8431B; color: #FFFFFF; font-size: 15px; font-weight: 800; cursor: pointer">Выйти</button>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { avatar: false, on: { tg: true, lesson: true, booking: true }, remind: '20:00', pwd: false, saved: false, confirm: false };
+  }
+  renderVals() {
+    const st = this.state;
+    const defs = [
+      ['tg', 'Дублировать в Telegram', 'Все уведомления придут и в бот'],
+      ['lesson', 'Напоминать о тренировке', 'Накануне вечером'],
+      ['booking', 'Новая запись открыта', 'Когда инструктор создаёт тренировки']
+    ];
+    const toggles = defs.map(([k, title, sub], i) => {
+      const on = !!st.on[k];
+      return {
+        title, sub, pressed: on ? 'true' : 'false',
+        rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 14px 0; ' + (i ? 'border-top: 1px solid #EEF2F0' : ''),
+        track: 'width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; cursor: pointer; display: flex; flex-shrink: 0; ' + (on ? 'background: #2E7A6A; justify-content: flex-end' : 'background: #C9D6D0; justify-content: flex-start'),
+        toggle: () => this.setState({ on: Object.assign({}, st.on, { [k]: !on }) })
+      };
+    });
+    const times = ['19:00', '20:00', '21:00', 'Выкл.'].map((t) => {
+      const sel = t === st.remind;
+      return {
+        label: t, pressed: sel ? 'true' : 'false',
+        style: 'flex: 1; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; ' + (sel ? 'border: 1px solid #2E7A6A; background: #2E7A6A; color: #FFFFFF' : 'border: 1px solid #C9D6D0; background: #FFFFFF; color: #1C2B27'),
+        pick: () => this.setState({ remind: t })
+      };
+    });
+    return {
+      toggles, times,
+      noAvatar: !st.avatar, hasAvatar: st.avatar,
+      avatarLabel: st.avatar ? 'Сменить фото' : 'Загрузить фото',
+      setAvatar: () => this.setState({ avatar: true }),
+      removeAvatar: () => this.setState({ avatar: false }),
+      pwdOpen: st.pwd, pwdAttr: st.pwd ? 'true' : 'false',
+      chevron: st.pwd ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
+      togglePwd: () => this.setState({ pwd: !st.pwd, saved: false }),
+      pwdSaved: st.saved,
+      savePwd: () => this.setState({ saved: true }),
+      confirming: st.confirm, notConfirming: !st.confirm,
+      askLogout: () => this.setState({ confirm: true }),
+      cancelLogout: () => this.setState({ confirm: false })
+    };
+  }
+}
+</script>
+
+
+</body></html>

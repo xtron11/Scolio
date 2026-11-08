@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<title>Клиент — домашние задания</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#F4F7F5}
+a{color:#2E7A6A}a:hover{color:#22614F}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #F4F7F5; font-family: 'Manrope', system-ui, sans-serif; color: #1C2B27; overflow: hidden">
+  <div style="flex: 1; overflow-y: auto; padding: 20px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <svg width="28" height="28" sc-camel-view-box="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke="#2E7A6A" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke="#F0A985" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span style="font-size: 18px; font-weight: 800; letter-spacing: -0.01em">Scolio</span>
+      </div>
+      <a href="Client-Settings.dc.html" aria-label="Настройки" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 1px solid #E1E8E4; background: #FFFFFF; color: #34443F; display: flex; align-items: center; justify-content: center; text-decoration: none">
+        <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      </a>
+    </div>
+
+    <div>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Домашки</h1>
+      <p style="margin: 4px 0 0; font-size: 15px; color: #5A6A65">Снимите, как делаете упражнения, и загрузите видео</p>
+    </div>
+
+    <div style="padding: 18px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 20px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden">
+      <svg width="120" height="160" sc-camel-view-box="0 0 28 28" fill="none" aria-hidden="true" style="position: absolute; right: -24px; top: -14px; opacity: 0.35">
+        <path d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke="#9CC9BC" stroke-width="1.2" stroke-linecap="round"></path>
+        <path d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke="#F4C7AE" stroke-width="1.2" stroke-linecap="round"></path>
+      </svg>
+      <span style="font-size: 13px; font-weight: 700; color: #5A6A65">Сегодня · понедельник, 9 ноября</span>
+      <sc-if value="{{ training }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 6px; position: relative">
+          <span style="font-size: 17px; font-weight: 800">Сегодня у вас тренировка в 12:00</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #34443F">В день тренировки домашку присылать не нужно. Если тренировку отменят — мы сообщим, и здесь появится кнопка загрузки.</span>
+        </div>
+        <button type="button" sc-camel-on-click="{{ showUpload }}" style="align-self: flex-start; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #2E7A6A; font-size: 14px; font-weight: 700; cursor: pointer; position: relative">Всё равно загрузить видео</button>
+      </sc-if>
+      <sc-if value="{{ idle }}" hint-placeholder-val="{{ false }}">
+        <button type="button" sc-camel-on-click="{{ startUpload }}" style="min-height: 56px; border: 0; border-radius: 14px; background: #2E7A6A; color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; position: relative">
+          <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>
+          Загрузить видео
+        </button>
+        <span style="font-size: 12px; color: #5A6A65; position: relative">Можно снять сразу или выбрать из галереи · до 5 минут</span>
+      </sc-if>
+      <sc-if value="{{ uploading }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px; position: relative">
+          <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700"><span>Загружаем видео…</span><span>{{ progressLabel }}</span></div>
+          <div style="height: 10px; border-radius: 5px; background: #E3F1EC; overflow: hidden"><div style="{{ barStyle }}"></div></div>
+          <span style="font-size: 12px; color: #5A6A65">Видео сохраняется на Google Диск инструктора</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #E3F1EC; border-radius: 14px; color: #22614F; font-size: 15px; font-weight: 700; position: relative">
+          <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+          Отправлено! Инструктор скоро посмотрит
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; gap: 10px">
+      <a href="Client-Progress.dc.html" style="flex: 1; padding: 14px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 16px; text-decoration: none; color: #1C2B27">
+        <div style="font-size: 22px; font-weight: 800">5 дней</div>
+        <div style="font-size: 12px; color: #5A6A65; margin-top: 2px">подряд без пропусков →</div>
+      </a>
+      <div style="flex: 1; padding: 14px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 16px">
+        <div style="font-size: 22px; font-weight: 800">{{ waiting }}</div>
+        <div style="font-size: 12px; color: #5A6A65; margin-top: 2px">ждут проверки</div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 800">История</h2>
+      <sc-for list="{{ items }}" as="h" hint-placeholder-count="5">
+        <div style="background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 16px; overflow: hidden">
+          <button type="button" sc-camel-on-click="{{ h.toggle }}" aria-expanded="{{ h.expanded }}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; background: transparent; border: 0; text-align: left; cursor: pointer; color: #1C2B27">
+            <span style="{{ h.thumbStyle }}">
+              <sc-if value="{{ h.hasVideo }}" hint-placeholder-val="{{ true }}">
+                <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+              </sc-if>
+              <sc-if value="{{ h.isTrain }}" hint-placeholder-val="{{ false }}">
+                <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"></path></svg>
+              </sc-if>
+            </span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 15px; font-weight: 700">{{ h.date }}</span>
+              <span style="font-size: 12px; color: #5A6A65">{{ h.meta }}</span>
+            </span>
+            <span style="{{ h.chipStyle }}">{{ h.status }}</span>
+          </button>
+          <sc-if value="{{ h.open }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 0 12px 14px; display: flex; flex-direction: column; gap: 10px">
+              <sc-if value="{{ h.hasVideo }}" hint-placeholder-val="{{ true }}">
+                <div style="height: 180px; border-radius: 12px; background: #1F2E2A; display: flex; align-items: center; justify-content: center; color: #FFFFFF">
+                  <span style="width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center">
+                    <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+                  </span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ h.hasNote }}" hint-placeholder-val="{{ true }}">
+                <div style="padding: 12px 14px; background: #F4F7F5; border-radius: 12px; display: flex; flex-direction: column; gap: 4px">
+                  <span style="font-size: 12px; font-weight: 700; color: #22614F">{{ h.noteTitle }}</span>
+                  <span style="font-size: 14px; line-height: 1.5">{{ h.note }}</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Основное меню" style="height: 76px; flex-shrink: 0; display: flex; border-top: 1px solid #E1E8E4; background: #FFFFFF; padding: 6px 8px 14px; box-sizing: border-box">
+    <a href="Main.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6A65; font-size: 12px; font-weight: 600; min-height: 44px">
+      <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+      Запись
+    </a>
+    <a href="Client-Homework.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #2E7A6A; font-size: 12px; font-weight: 800; min-height: 44px">
+      <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg>
+      Домашки
+    </a>
+    <a href="Client-Notifications.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6A65; font-size: 12px; font-weight: 600; min-height: 44px; position: relative">
+      <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg>
+      <span style="position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: #C2552A; color: #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span>
+      Уведомления
+    </a>
+    <a href="Client-Progress.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6A65; font-size: 12px; font-weight: 600; min-height: 44px">
+      <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"></path></svg>
+      Прогресс
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: 'training', progress: 0, open: 'h1' };
+  }
+  componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
+  renderVals() {
+    const phase = this.state.phase;
+    const startUpload = () => {
+      this.setState({ phase: 'uploading', progress: 0 });
+      this.timer = setInterval(() => {
+        const p = this.state.progress + 12;
+        if (p >= 100) { clearInterval(this.timer); this.timer = null; this.setState({ phase: 'done', progress: 100 }); }
+        else this.setState({ progress: p });
+      }, 220);
+    };
+    const chip = (kind) => 'flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; ' +
+      ({ wait: 'background: #FCEFD9; color: #845508', ok: 'background: #E3F1EC; color: #22614F', train: 'background: #E7EEEA; color: #34443F' })[kind];
+    const raw = [];
+    if (phase === 'done') raw.push({ id: 'h0', date: 'Пн, 9 ноября', meta: '3:58 · только что', kind: 'wait', note: '' });
+    raw.push(
+      { id: 'h1', date: 'Вс, 8 ноября', meta: '4:12 · проверено вчера в 21:40', kind: 'ok', note: 'Хорошо получается! На 1:35 следи, чтобы таз не уходил вправо, и выдыхай на усилии.' },
+      { id: 'h2', date: 'Сб, 7 ноября', meta: '3:40 · проверено 7 ноября', kind: 'ok', note: 'Отлично, все упражнения правильно.' },
+      { id: 'h3', date: 'Пт, 6 ноября', meta: '5:02 · проверено 6 ноября', kind: 'ok', note: '' },
+      { id: 'h4', date: 'Чт, 5 ноября', meta: 'Тренировка 12:00 · ДЗ не требовалось', kind: 'train', note: 'В этот день вы были на тренировке, поэтому домашка не нужна.' },
+      { id: 'h5', date: 'Ср, 4 ноября', meta: '4:30 · проверено 4 ноября', kind: 'ok', note: 'Плечи держи на одном уровне в «кошке».' }
+    );
+    const items = raw.map((h) => {
+      const open = this.state.open === h.id;
+      const isTrain = h.kind === 'train';
+      return Object.assign({}, h, {
+        status: ({ wait: 'На проверке', ok: 'Проверено', train: 'Тренировка' })[h.kind],
+        chipStyle: chip(h.kind),
+        isTrain, hasVideo: !isTrain,
+        thumbStyle: 'width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ' + (isTrain ? 'background: #FBE9DE; color: #9A4A22' : 'background: #DCE7E2; color: #2E7A6A'),
+        open, expanded: open ? 'true' : 'false',
+        hasNote: !!h.note,
+        noteTitle: isTrain ? 'Тренировка' : 'Заметка инструктора',
+        toggle: () => this.setState({ open: open ? null : h.id })
+      });
+    });
+    return {
+      training: phase === 'training', idle: phase === 'idle', uploading: phase === 'uploading', done: phase === 'done',
+      showUpload: () => this.setState({ phase: 'idle' }),
+      startUpload,
+      progressLabel: this.state.progress + '%',
+      barStyle: 'height: 100%; border-radius: 5px; background: #2E7A6A; width: ' + this.state.progress + '%',
+      waiting: phase === 'done' ? '1' : '0',
+      items
+    };
+  }
+}
+</script>
+
+
+</body></html>

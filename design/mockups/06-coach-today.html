@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<title>Инструктор — сегодня</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#F4F7F5}
+a{color:#2E7A6A}a:hover{color:#22614F}
+button{font-family:inherit}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #F4F7F5; font-family: 'Manrope', system-ui, sans-serif; color: #1C2B27; position: relative">
+
+  <aside style="flex: 1 1 220px; background: #FFFFFF; border-right: 1px solid #E1E8E4; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 8px">
+      <svg width="30" height="30" sc-camel-view-box="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke="#2E7A6A" stroke-width="2" stroke-linecap="round"></path>
+        <path d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke="#F0A985" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span style="font-size: 19px; font-weight: 800">Scolio</span>
+      <span style="font-size: 11px; font-weight: 700; color: #5A6A65; margin-left: 4px">инструктор</span>
+    </div>
+    <nav aria-label="Разделы" style="display: flex; flex-direction: column; gap: 4px">
+      <a href="Coach-Today.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 700; background: #E3F1EC; color: #22614F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>
+        Сегодня
+      </a>
+      <a href="Coach-Schedule.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+        Создать запись
+      </a>
+      <a href="Coach-Review.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg>
+        <span style="flex: 1">Проверка ДЗ</span>
+        <span style="min-width: 24px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #C2552A; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">7</span>
+      </a>
+      <a href="Coach-Clients.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"></path></svg>
+        Клиенты и статистика
+      </a>
+    </nav>
+    <div style="margin-top: auto; padding: 12px; background: #F4F7F5; border-radius: 12px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2E7A6A"></span>Google Диск подключён</span>
+      <span style="font-size: 12px; color: #5A6A65">Занято 3,2 из 15 ГБ</span>
+      <div style="height: 6px; border-radius: 3px; background: #DCE7E2; overflow: hidden"><div style="width: 21%; height: 100%; background: #2E7A6A"></div></div>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div>
+        <p style="margin: 0; font-size: 14px; font-weight: 700; color: #5A6A65">Понедельник, 9 ноября</p>
+        <h1 style="margin: 4px 0 0; font-size: 32px; font-weight: 800; letter-spacing: -0.02em">Добрый день, Алия</h1>
+      </div>
+      <a href="Coach-Schedule.dc.html" style="min-height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 8px; border-radius: 14px; background: #2E7A6A; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 700">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Создать запись
+      </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+      <div style="padding: 18px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px">
+        <div style="font-size: 13px; font-weight: 600; color: #5A6A65">Тренировок сегодня</div>
+        <div style="font-size: 30px; font-weight: 800; margin-top: 6px">{{ kpiSessions }}</div>
+        <div style="font-size: 12px; color: #5A6A65; margin-top: 2px">{{ kpiPeople }}</div>
+      </div>
+      <a href="Coach-Review.dc.html" style="padding: 18px; background: #FFFFFF; border: 1.5px solid #E8B496; border-radius: 18px; text-decoration: none; color: #1C2B27">
+        <div style="font-size: 13px; font-weight: 600; color: #5A6A65">ДЗ ждут проверки</div>
+        <div style="font-size: 30px; font-weight: 800; margin-top: 6px; color: #9A4A22">7</div>
+        <div style="font-size: 12px; color: #5A6A65; margin-top: 2px">Открыть очередь →</div>
+      </a>
+      <div style="padding: 18px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px">
+        <div style="font-size: 13px; font-weight: 600; color: #5A6A65">Сдали ДЗ сегодня</div>
+        <div style="font-size: 30px; font-weight: 800; margin-top: 6px">12 <span style="font-size: 16px; color: #5A6A65; font-weight: 700">из 25</span></div>
+        <div style="font-size: 12px; color: #5A6A65; margin-top: 2px">у 5 человек сегодня тренировка</div>
+      </div>
+      <div style="padding: 18px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px">
+        <div style="font-size: 13px; font-weight: 600; color: #5A6A65">Сдают ДЗ за 7 дней</div>
+        <div style="font-size: 30px; font-weight: 800; margin-top: 6px">78%</div>
+        <div style="font-size: 12px; color: #5A6A65; margin-top: 2px">в среднем по клиентам</div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start">
+      <section style="padding: 20px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 800">Расписание на сегодня</h2>
+          <span style="font-size: 13px; color: #5A6A65">Нажмите «Изменить», чтобы перенести или отменить</span>
+        </div>
+        <sc-for list="{{ sessions }}" as="s" hint-placeholder-count="5">
+          <div style="padding: 14px 0; border-top: 1px solid #EEF2F0; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 14px">
+              <div style="width: 64px; flex-shrink: 0">
+                <div style="font-size: 16px; font-weight: 800">{{ s.start }}</div>
+                <div style="font-size: 12px; color: #5A6A65">до {{ s.end }}</div>
+              </div>
+              <span style="{{ s.tagStyle }}">{{ s.tag }}</span>
+              <span style="flex: 1"></span>
+              <sc-if value="{{ s.canAdd }}" hint-placeholder-val="{{ false }}">
+                <button type="button" sc-camel-on-click="{{ s.toggleAdd }}" aria-expanded="{{ s.addingAttr }}" style="min-height: 40px; padding: 0 12px; border: 1px dashed #2E7A6A; border-radius: 12px; background: #FFFFFF; color: #22614F; font-size: 13px; font-weight: 700; cursor: pointer">+ Записать клиента</button>
+              </sc-if>
+            </div>
+            <sc-if value="{{ s.empty }}" hint-placeholder-val="{{ false }}">
+              <span style="padding-left: 78px; font-size: 14px; color: #5A6A65">Никто не записан</span>
+            </sc-if>
+            <sc-if value="{{ s.adding }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-left: 78px; padding: 12px; background: #F4F7F5; border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                <span style="font-size: 13px; font-weight: 700; color: #5A6A65; width: 100%">{{ s.addHint }}</span>
+                <sc-for list="{{ s.candidates }}" as="c" hint-placeholder-count="2">
+                  <button type="button" sc-camel-on-click="{{ c.add }}" style="min-height: 38px; padding: 0 12px; border: 1px solid #C9D6D0; border-radius: 999px; background: #FFFFFF; color: #1C2B27; font-size: 13px; font-weight: 700; cursor: pointer">{{ c.name }}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-for list="{{ s.people }}" as="p" hint-placeholder-count="1">
+              <div style="margin-left: 78px; display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+                  <span style="{{ p.avatarStyle }}">{{ p.initials }}</span>
+                  <span style="{{ p.nameStyle }}">{{ p.name }}</span>
+                  <sc-if value="{{ p.isCancelled }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: #FCEFD9; color: #845508">Отменено · ждём ДЗ</span>
+                  </sc-if>
+                  <span style="flex: 1"></span>
+                  <sc-if value="{{ p.active }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" sc-camel-on-click="{{ p.toggleCame }}" aria-pressed="{{ p.camePressed }}" style="{{ p.cameStyle }}">{{ p.cameLabel }}</button>
+                  </sc-if>
+                  <button type="button" sc-camel-on-click="{{ p.toggleMenu }}" aria-expanded="{{ p.menuAttr }}" style="min-height: 38px; padding: 0 12px; border: 1px solid #C9D6D0; border-radius: 10px; background: #FFFFFF; color: #1C2B27; font-size: 13px; font-weight: 700; cursor: pointer">Изменить</button>
+                </div>
+                <sc-if value="{{ p.menuOpen }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding: 14px; background: #F4F7F5; border-radius: 14px; display: flex; flex-direction: column; gap: 12px">
+                    <div style="display: flex; flex-direction: column; gap: 8px">
+                      <span style="font-size: 13px; font-weight: 800">Перенести на другое время</span>
+                      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                        <sc-for list="{{ p.targets }}" as="t" hint-placeholder-count="2">
+                          <button type="button" sc-camel-on-click="{{ t.go }}" style="min-height: 38px; padding: 0 12px; border: 1px solid #2E7A6A; border-radius: 999px; background: #FFFFFF; color: #22614F; font-size: 13px; font-weight: 700; cursor: pointer">{{ t.label }}</button>
+                        </sc-for>
+                        <button type="button" sc-camel-on-click="{{ p.otherDay }}" style="min-height: 38px; padding: 0 12px; border: 1px dashed #C9D6D0; border-radius: 999px; background: #FFFFFF; color: #34443F; font-size: 13px; font-weight: 700; cursor: pointer">Другой день…</button>
+                      </div>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                      <sc-if value="{{ p.active }}" hint-placeholder-val="{{ true }}">
+                        <button type="button" sc-camel-on-click="{{ p.cancel }}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #FCEFD9; color: #845508; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left">Отменить тренировку — клиент пришлёт ДЗ</button>
+                      </sc-if>
+                      <sc-if value="{{ p.isCancelled }}" hint-placeholder-val="{{ false }}">
+                        <button type="button" sc-camel-on-click="{{ p.restore }}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #E3F1EC; color: #22614F; font-size: 14px; font-weight: 700; cursor: pointer">Вернуть тренировку</button>
+                      </sc-if>
+                      <button type="button" sc-camel-on-click="{{ p.remove }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #A8431B; border-radius: 12px; background: #FFFFFF; color: #A8431B; font-size: 14px; font-weight: 700; cursor: pointer">Убрать с тренировки</button>
+                    </div>
+                    <span style="font-size: 12px; color: #5A6A65">О любом изменении клиент сразу получит уведомление</span>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <section style="padding: 20px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 800">Ждут проверки</h2>
+            <a href="Coach-Review.dc.html" style="font-size: 14px; font-weight: 700; text-decoration: none">Все 7 →</a>
+          </div>
+          <a href="Coach-Review.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #EEF2F0; text-decoration: none; color: #1C2B27">
+            <span style="width: 36px; height: 36px; border-radius: 50%; background: #E3F1EC; color: #22614F; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">ТН</span>
+            <span style="flex: 1; font-size: 15px; font-weight: 600">Тимур Нургалиев</span>
+            <span style="font-size: 13px; color: #5A6A65">3:12 · 12 мин</span>
+          </a>
+          <a href="Coach-Review.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #EEF2F0; text-decoration: none; color: #1C2B27">
+            <span style="width: 36px; height: 36px; border-radius: 50%; background: #FBE9DE; color: #9A4A22; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">ОП</span>
+            <span style="flex: 1; font-size: 15px; font-weight: 600">Ольга Петрова</span>
+            <span style="font-size: 13px; color: #5A6A65">4:44 · 40 мин</span>
+          </a>
+          <a href="Coach-Review.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #EEF2F0; text-decoration: none; color: #1C2B27">
+            <span style="width: 36px; height: 36px; border-radius: 50%; background: #E3F1EC; color: #22614F; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">ЖО</span>
+            <span style="flex: 1; font-size: 15px; font-weight: 600">Жанар Омарова</span>
+            <span style="font-size: 13px; color: #5A6A65">3:30 · 1 ч</span>
+          </a>
+        </section>
+
+        <section style="padding: 20px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 800">Ещё не сдали ДЗ сегодня</h2>
+            <span style="font-size: 14px; color: #5A6A65">13 человек</span>
+          </div>
+          <span style="font-size: 13px; color: #5A6A65">Без учёта тех, у кого сегодня тренировка</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; background: #F4F7F5; border-radius: 999px">Карина Ж.</span>
+            <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; background: #F4F7F5; border-radius: 999px">Нурлан А.</span>
+            <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; background: #F4F7F5; border-radius: 999px">Светлана К.</span>
+            <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; background: #F4F7F5; border-radius: 999px">Арман Е.</span>
+            <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; color: #5A6A65">+9</span>
+          </div>
+          <sc-if value="{{ notReminded }}" hint-placeholder-val="{{ true }}">
+            <button type="button" sc-camel-on-click="{{ remind }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #C9D6D0; border-radius: 12px; background: #FFFFFF; color: #1C2B27; font-size: 14px; font-weight: 700; cursor: pointer">Напомнить всем сейчас</button>
+            <span style="font-size: 12px; color: #5A6A65">Автоматическое напоминание уйдёт в 20:00</span>
+          </sc-if>
+          <sc-if value="{{ reminded }}" hint-placeholder-val="{{ false }}">
+            <span style="align-self: flex-start; padding: 10px 14px; border-radius: 12px; background: #E3F1EC; color: #22614F; font-size: 14px; font-weight: 700">Напоминание отправлено 13 клиентам</span>
+          </sc-if>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 14px 18px; background: #1C2B27; color: #FFFFFF; border-radius: 14px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(28,43,39,0.25); display: flex; align-items: center; gap: 10px; animation: toastIn 0.25s ease-out both; z-index: 20">
+      <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg>
+      {{ toast }}
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      sessions: [
+        { id: 's1', start: '12:00', end: '13:00', group: false, people: ['p1'] },
+        { id: 's2', start: '13:00', end: '14:00', group: true, people: ['p2', 'p3'] },
+        { id: 's3', start: '14:00', end: '15:00', group: false, people: [] },
+        { id: 's4', start: '15:00', end: '16:00', group: false, people: ['p4'] },
+        { id: 's5', start: '16:00', end: '17:00', group: true, people: ['p5'] }
+      ],
+      came: { p1: true }, cancelled: {}, menu: null, adding: null, reminded: false, toast: ''
+    };
+  }
+  componentWillUnmount() { if (this.t) clearTimeout(this.t); }
+  flash(msg, extra) {
+    if (this.t) clearTimeout(this.t);
+    this.setState(Object.assign({ toast: msg }, extra || {}));
+    this.t = setTimeout(() => this.setState({ toast: '' }), 4000);
+  }
+  renderVals() {
+    const st = this.state;
+    const P = {
+      p1: { name: 'Айгерим Сапарова', short: 'Айгерим', initials: 'АС', group: false },
+      p2: { name: 'Дана Касымова', short: 'Дана', initials: 'ДК', group: true },
+      p3: { name: 'Мария Лим', short: 'Мария', initials: 'МЛ', group: true },
+      p4: { name: 'Ержан Тулегенов', short: 'Ержан', initials: 'ЕТ', group: false },
+      p5: { name: 'Асель Бекова', short: 'Асель', initials: 'АБ', group: true },
+      p6: { name: 'Тимур Нургалиев', short: 'Тимур', initials: 'ТН', group: false },
+      p7: { name: 'Ольга Петрова', short: 'Ольга', initials: 'ОП', group: false },
+      p8: { name: 'Жанар Омарова', short: 'Жанар', initials: 'ЖО', group: true }
+    };
+    const active = (pid) => !st.cancelled[pid];
+    const load = (s) => s.people.filter(active).length;
+    const cap = (s) => s.group ? 2 : 1;
+    const booked = {};
+    st.sessions.forEach((s) => s.people.forEach((pid) => { booked[pid] = true; }));
+    const update = (fn) => st.sessions.map((s) => fn(Object.assign({}, s, { people: s.people.slice() })));
+
+    let nSessions = 0, nPeople = 0;
+    const sessions = st.sessions.map((s) => {
+      const free = cap(s) - load(s);
+      if (load(s)) { nSessions++; nPeople += load(s); }
+      const adding = st.adding === s.id;
+      const candidates = Object.keys(P).filter((pid) => P[pid].group === s.group && !booked[pid]).map((pid) => ({
+        name: P[pid].name,
+        add: () => this.flash(P[pid].short + ' получит уведомление: вы записаны на ' + s.start, {
+          adding: null,
+          sessions: update((x) => { if (x.id === s.id) x.people.push(pid); return x; })
+        })
+      }));
+      const people = s.people.map((pid, idx) => {
+        const p = P[pid];
+        const cancelled = !!st.cancelled[pid];
+        const came = !!st.came[pid];
+        const menuOpen = st.menu === pid;
+        const targets = st.sessions.filter((x) => x.id !== s.id && x.group === s.group && load(x) < cap(x)).map((x) => ({
+          label: x.start + '–' + x.end,
+          go: () => {
+            const cn = Object.assign({}, st.cancelled); delete cn[pid];
+            this.flash(p.short + ' получит уведомление: тренировка перенесена на ' + x.start, {
+              menu: null, cancelled: cn,
+              sessions: update((y) => { y.people = y.people.filter((q) => q !== pid); if (y.id === x.id) y.people.push(pid); return y; })
+            });
+          }
+        }));
+        return {
+          name: p.name, initials: p.initials,
+          isCancelled: cancelled, active: !cancelled, menuOpen,
+          menuAttr: menuOpen ? 'true' : 'false',
+          nameStyle: 'font-size: 15px; font-weight: 700; ' + (cancelled ? 'text-decoration: line-through; color: #5A6A65' : ''),
+          avatarStyle: 'width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; ' +
+            (idx % 2 ? 'background: #FBE9DE; color: #9A4A22' : 'background: #DCE7E2; color: #22614F'),
+          camePressed: came ? 'true' : 'false',
+          cameLabel: came ? 'Пришёл ✓' : 'Отметить приход',
+          cameStyle: 'min-height: 38px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; ' +
+            (came ? 'border: 0; background: #E3F1EC; color: #22614F' : 'border: 1px solid #C9D6D0; background: #FFFFFF; color: #1C2B27'),
+          toggleCame: () => this.setState({ came: Object.assign({}, st.came, { [pid]: !came }) }),
+          toggleMenu: () => this.setState({ menu: menuOpen ? null : pid, adding: null }),
+          targets,
+          otherDay: () => this.flash('Здесь откроется календарь для переноса на другой день', { menu: null }),
+          cancel: () => this.flash(p.short + ' получит уведомление: тренировка отменена, нужно прислать ДЗ за сегодня', {
+            menu: null, cancelled: Object.assign({}, st.cancelled, { [pid]: true }), came: Object.assign({}, st.came, { [pid]: false })
+          }),
+          restore: () => { const cn = Object.assign({}, st.cancelled); delete cn[pid]; this.flash(p.short + ' получит уведомление: тренировка снова в силе', { menu: null, cancelled: cn }); },
+          remove: () => {
+            const cn = Object.assign({}, st.cancelled); delete cn[pid];
+            this.flash(p.short + ' получит уведомление: вы убраны с тренировки в ' + s.start, {
+              menu: null, cancelled: cn,
+              sessions: update((y) => { y.people = y.people.filter((q) => q !== pid); return y; })
+            });
+          }
+        };
+      });
+      return {
+        start: s.start, end: s.end, people,
+        tag: s.group ? ('Группа · ' + load(s) + ' из 2') : 'Индивидуальная',
+        tagStyle: 'font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; ' + (s.group ? 'background: #FBE9DE; color: #8A3E1B' : 'background: #E3F1EC; color: #22614F'),
+        empty: s.people.length === 0,
+        canAdd: free > 0,
+        adding, addingAttr: adding ? 'true' : 'false',
+        addHint: candidates.length ? (s.group ? 'Клиенты с групповыми занятиями, не записанные сегодня:' : 'Клиенты с индивидуальными занятиями, не записанные сегодня:') : 'Нет свободных клиентов подходящего типа',
+        candidates,
+        toggleAdd: () => this.setState({ adding: adding ? null : s.id, menu: null })
+      };
+    });
+    return {
+      sessions,
+      kpiSessions: nSessions,
+      kpiPeople: nPeople + ' клиентов · свободных окон: ' + st.sessions.filter((s) => load(s) < cap(s)).length,
+      notReminded: !st.reminded, reminded: st.reminded,
+      remind: () => this.setState({ reminded: true }),
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+}
+</script>
+
+
+</body></html>

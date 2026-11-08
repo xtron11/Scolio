@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<title>Инструктор — проверка домашних заданий</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#F4F7F5}
+a{color:#2E7A6A}a:hover{color:#22614F}
+button,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #F4F7F5; font-family: 'Manrope', system-ui, sans-serif; color: #1C2B27">
+
+  <aside style="flex: 1 1 220px; background: #FFFFFF; border-right: 1px solid #E1E8E4; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 8px">
+      <svg width="30" height="30" sc-camel-view-box="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke="#2E7A6A" stroke-width="2" stroke-linecap="round"></path>
+        <path d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke="#F0A985" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span style="font-size: 19px; font-weight: 800">Scolio</span>
+      <span style="font-size: 11px; font-weight: 700; color: #5A6A65; margin-left: 4px">инструктор</span>
+    </div>
+    <nav aria-label="Разделы" style="display: flex; flex-direction: column; gap: 4px">
+      <a href="Coach-Today.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>
+        Сегодня
+      </a>
+      <a href="Coach-Schedule.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+        Создать запись
+      </a>
+      <a href="Coach-Review.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 700; background: #E3F1EC; color: #22614F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg>
+        <span style="flex: 1">Проверка ДЗ</span>
+        <span style="min-width: 24px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #C2552A; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ left }}</span>
+      </a>
+      <a href="Coach-Clients.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"></path></svg>
+        Клиенты и статистика
+      </a>
+    </nav>
+    <div style="margin-top: auto; padding: 12px; background: #F4F7F5; border-radius: 12px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2E7A6A"></span>Google Диск подключён</span>
+      <span style="font-size: 12px; color: #5A6A65">Занято 3,2 из 15 ГБ</span>
+      <div style="height: 6px; border-radius: 3px; background: #DCE7E2; overflow: hidden"><div style="width: 21%; height: 100%; background: #2E7A6A"></div></div>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+      <div>
+        <h1 style="margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.02em">Проверка ДЗ</h1>
+        <p style="margin: 6px 0 0; font-size: 15px; color: #5A6A65">{{ leftLabel }}</p>
+      </div>
+    </div>
+
+    <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #E3F1EC; border: 1px solid #9CC9BC; border-radius: 14px; color: #22614F; font-size: 15px; font-weight: 700">
+        <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+        {{ toast }}
+      </div>
+    </sc-if>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <section aria-label="Очередь" style="flex: 1 1 260px; min-width: 0; padding: 12px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px; display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{ queue }}" as="q" hint-placeholder-count="7">
+          <button type="button" sc-camel-on-click="{{ q.pick }}" aria-current="{{ q.current }}" style="{{ q.style }}">
+            <span style="{{ q.avatarStyle }}">{{ q.initials }}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left">
+              <span style="font-size: 14px; font-weight: 700">{{ q.name }}</span>
+              <span style="font-size: 12px; color: #5A6A65">{{ q.meta }}</span>
+            </span>
+            <sc-if value="{{ q.done }}" hint-placeholder-val="{{ false }}">
+              <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#2E7A6A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Проверено"><path d="M5 12l5 5 9-10"></path></svg>
+            </sc-if>
+          </button>
+        </sc-for>
+      </section>
+
+      <section style="flex: 999 1 440px; min-width: 0; padding: 20px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 800">{{ cur.name }}</h2>
+          <span style="font-size: 14px; color: #5A6A65">{{ cur.date }} · {{ cur.type }}</span>
+        </div>
+
+        <div style="border-radius: 14px; overflow: hidden; background: #1F2E2A">
+          <div style="aspect-ratio: 16 / 9; max-height: 340px; width: 100%; display: flex; align-items: center; justify-content: center">
+            <button type="button" sc-camel-on-click="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width: 68px; height: 68px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.2); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <sc-if value="{{ paused }}" hint-placeholder-val="{{ true }}">
+                <svg width="28" height="28" sc-camel-view-box="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+              </sc-if>
+              <sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}">
+                <svg width="28" height="28" sc-camel-view-box="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>
+              </sc-if>
+            </button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #FFFFFF; font-size: 13px; font-weight: 600">
+            <span>{{ cur.at }}</span>
+            <div style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.25); overflow: hidden"><div style="width: 40%; height: 100%; background: #F4C7AE"></div></div>
+            <span>{{ cur.len }}</span>
+            <span style="opacity: 0.8">Google Диск</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="note" style="font-size: 15px; font-weight: 800">Заметки для клиента</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <button type="button" sc-camel-on-click="{{ addTime }}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #2E7A6A; background: #FFFFFF; color: #22614F; font-size: 13px; font-weight: 700; cursor: pointer">+ Отметка {{ cur.at }}</button>
+            <sc-for list="{{ quick }}" as="k" hint-placeholder-count="3">
+              <button type="button" sc-camel-on-click="{{ k.add }}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #E1E8E4; background: #F4F7F5; color: #1C2B27; font-size: 13px; font-weight: 600; cursor: pointer">{{ k.label }}</button>
+            </sc-for>
+          </div>
+          <textarea id="note" value="{{ note }}" sc-camel-on-change="{{ setNote }}" rows="4" placeholder="Например: на 1:35 таз уходит вправо — держи его ровно" style="padding: 12px 14px; border: 1px solid #C9D6D0; border-radius: 14px; font-size: 15px; line-height: 1.5; color: #1C2B27; resize: vertical"></textarea>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <button type="button" sc-camel-on-click="{{ check }}" style="min-height: 52px; padding: 0 28px; border: 0; border-radius: 14px; background: #2E7A6A; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px">
+            <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+            Проверено
+          </button>
+          <span style="font-size: 13px; color: #5A6A65">Клиент получит уведомление вместе с заметками</span>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0, done: {}, notes: {}, playing: false, toast: '' };
+  }
+  renderVals() {
+    const st = this.state;
+    const Q = [
+      { name: 'Тимур Нургалиев', initials: 'ТН', date: '9 ноября', ago: '12 мин назад', len: '3:12', at: '1:08', type: 'индивидуальные' },
+      { name: 'Ольга Петрова', initials: 'ОП', date: '9 ноября', ago: '40 мин назад', len: '4:44', at: '2:41', type: 'индивидуальные' },
+      { name: 'Жанар Омарова', initials: 'ЖО', date: '9 ноября', ago: '1 ч назад', len: '3:30', at: '0:47', type: 'группа' },
+      { name: 'Асель Бекова', initials: 'АБ', date: '8 ноября', ago: 'вчера, 22:15', len: '5:05', at: '3:02', type: 'группа' },
+      { name: 'Айгерим Сапарова', initials: 'АС', date: '8 ноября', ago: 'вчера, 21:10', len: '3:58', at: '1:35', type: 'индивидуальные' },
+      { name: 'Дана Касымова', initials: 'ДК', date: '8 ноября', ago: 'вчера, 20:02', len: '4:20', at: '0:52', type: 'группа' },
+      { name: 'Ержан Тулегенов', initials: 'ЕТ', date: '8 ноября', ago: 'вчера, 18:40', len: '2:47', at: '2:10', type: 'индивидуальные' }
+    ];
+    const note = st.notes[st.sel] || '';
+    const setNoteFor = (v) => this.setState({ notes: Object.assign({}, st.notes, { [st.sel]: v }) });
+    const append = (txt) => setNoteFor(note ? (note.replace(/\s+$/, '') + ' ' + txt) : txt);
+    const queue = Q.map((q, i) => {
+      const sel = i === st.sel;
+      const done = !!st.done[i];
+      return {
+        name: q.name, initials: q.initials, done,
+        meta: done ? 'проверено' : (q.len + ' · ' + q.ago),
+        current: sel ? 'true' : 'false',
+        style: 'width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; cursor: pointer; color: #1C2B27; ' +
+          (sel ? 'background: #E3F1EC; border: 1px solid #9CC9BC' : 'background: transparent; border: 1px solid transparent') + (done && !sel ? '; opacity: 0.6' : ''),
+        avatarStyle: 'width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; ' +
+          (i % 2 ? 'background: #FBE9DE; color: #9A4A22' : 'background: #DCE7E2; color: #22614F'),
+        pick: () => this.setState({ sel: i, playing: false, toast: '' })
+      };
+    });
+    const left = Q.length - Object.keys(st.done).length;
+    const cur = Q[st.sel];
+    const quick = ['Всё правильно, молодец!', 'Следи за дыханием', 'Чуть медленнее темп', 'Плечи на одном уровне'].map((label) => ({ label, add: () => append(label + '.') }));
+    return {
+      queue, cur, quick, note, left,
+      leftLabel: left ? ('Ждут проверки: ' + left) : 'Всё проверено — отличная работа!',
+      setNote: (e) => setNoteFor(e.target.value),
+      addTime: () => append('[' + cur.at + ']'),
+      paused: !st.playing, playing: st.playing,
+      playLabel: st.playing ? 'Пауза' : 'Смотреть видео',
+      togglePlay: () => this.setState({ playing: !st.playing }),
+      hasToast: !!st.toast, toast: st.toast,
+      check: () => {
+        const done = Object.assign({}, st.done, { [st.sel]: true });
+        let next = st.sel;
+        for (let k = 1; k <= Q.length; k++) { const j = (st.sel + k) % Q.length; if (!done[j]) { next = j; break; } }
+        const first = cur.name.split(' ')[0];
+        this.setState({ done, sel: next, playing: false, toast: first + ' получит уведомление «ДЗ проверено»' + (note ? ' с вашими заметками' : '') });
+      }
+    };
+  }
+}
+</script>
+
+
+</body></html>

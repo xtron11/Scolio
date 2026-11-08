@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<title>Клиент — запись на занятие</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#F4F7F5}
+a{color:#2E7A6A}a:hover{color:#22614F}
+button{font-family:inherit}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #F4F7F5; font-family: 'Manrope', system-ui, sans-serif; color: #1C2B27; overflow: hidden; position: relative">
+  <div style="flex: 1; overflow-y: auto; padding: 20px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <svg width="28" height="28" sc-camel-view-box="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke="#2E7A6A" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke="#F0A985" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span style="font-size: 18px; font-weight: 800; letter-spacing: -0.01em">Scolio</span>
+      </div>
+      <a href="Client-Settings.dc.html" aria-label="Настройки" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 1px solid #E1E8E4; background: #FFFFFF; color: #34443F; display: flex; align-items: center; justify-content: center; text-decoration: none">
+        <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      </a>
+    </div>
+
+    <div>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Привет, Айгерим</h1>
+      <p style="margin: 4px 0 0; font-size: 15px; color: #5A6A65">Выберите день и время тренировки</p>
+    </div>
+
+    <sc-if value="{{ trainingToday }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #9CC9BC; border-radius: 16px">
+        <span style="width: 40px; height: 40px; border-radius: 12px; background: #E3F1EC; color: #22614F; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+        </span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 700">Сегодня тренировка в {{ todayTime }}</span>
+          <span style="font-size: 13px; color: #5A6A65">Домашку за сегодня присылать не нужно</span>
+        </span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ noTrainingToday }}" hint-placeholder-val="{{ false }}">
+      <a href="Client-Homework.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #F1D9C8; border-radius: 16px; text-decoration: none; color: #1C2B27">
+        <span style="width: 40px; height: 40px; border-radius: 12px; background: #FBE9DE; color: #9A4A22; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg>
+        </span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 700">ДЗ за сегодня ещё не загружено</span>
+          <span style="font-size: 13px; color: #5A6A65">Загрузите видео до 22:00</span>
+        </span>
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="#5A6A65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; color: #5A6A65; text-transform: uppercase; letter-spacing: 0.06em">Ноябрь</span>
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <button type="button" sc-camel-on-click="{{ d.pick }}" aria-pressed="{{ d.pressed }}" style="{{ d.style }}">
+            <span style="font-size: 12px; font-weight: 600">{{ d.label }}</span>
+            <span style="font-size: 18px; font-weight: 800">{{ d.num }}</span>
+            <span style="{{ d.dotStyle }}"></span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 800">{{ dayTitle }}</h2>
+        <span style="font-size: 13px; color: #5A6A65">{{ freeCount }}</span>
+      </div>
+      <sc-if value="{{ hasDayNote }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 10px 12px; background: #E7EEEA; border-radius: 12px; font-size: 13px; line-height: 1.45; color: #34443F">{{ dayNote }}</p>
+      </sc-if>
+      <sc-if value="{{ hasSlots }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ slots }}" as="s" hint-placeholder-count="4">
+          <div style="{{ s.cardStyle }}">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 17px; font-weight: 800">{{ s.range }}</span>
+              <span style="font-size: 13px; color: #5A6A65">{{ s.sub }}</span>
+            </div>
+            <sc-if value="{{ s.free }}" hint-placeholder-val="{{ true }}">
+              <button type="button" sc-camel-on-click="{{ s.book }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #2E7A6A; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">Записаться</button>
+            </sc-if>
+            <sc-if value="{{ s.mine }}" hint-placeholder-val="{{ false }}">
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #22614F; background: #E3F1EC; padding: 10px 12px; border-radius: 12px">
+                <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+                Вы записаны
+              </span>
+            </sc-if>
+            <sc-if value="{{ s.full }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 14px; font-weight: 600; color: #5A6A65; padding: 10px 12px">Занято</span>
+            </sc-if>
+            <sc-if value="{{ s.blocked }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 14px; font-weight: 600; color: #5A6A65; padding: 10px 12px">Недоступно</span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{ noSlots }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 20px; background: #FFFFFF; border: 1px dashed #C9D6D0; border-radius: 16px; font-size: 14px; line-height: 1.5; color: #5A6A65">На этот день запись пока не открыта. Мы пришлём уведомление, как только инструктор её создаст.</div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 800">Мои записи</h2>
+      <sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="1">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 16px">
+          <span style="width: 40px; height: 40px; border-radius: 12px; background: #E3F1EC; color: #22614F; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+          </span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 700">{{ u.title }}</span>
+            <span style="font-size: 12px; color: #5A6A65">{{ u.note }}</span>
+          </div>
+          <sc-if value="{{ u.canCancel }}" hint-placeholder-val="{{ true }}">
+            <button type="button" sc-camel-on-click="{{ u.cancel }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #C9D6D0; border-radius: 12px; background: #FFFFFF; color: #1C2B27; font-size: 14px; font-weight: 600; cursor: pointer">Отменить</button>
+          </sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noUpcoming }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; font-size: 14px; color: #5A6A65">Пока нет записей — выберите время выше.</p>
+      </sc-if>
+    </div>
+  </div>
+
+  <nav aria-label="Основное меню" style="height: 76px; flex-shrink: 0; display: flex; border-top: 1px solid #E1E8E4; background: #FFFFFF; padding: 6px 8px 14px; box-sizing: border-box">
+    <a href="Main.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #2E7A6A; font-size: 12px; font-weight: 800; min-height: 44px">
+      <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+      Запись
+    </a>
+    <a href="Client-Homework.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6A65; font-size: 12px; font-weight: 600; min-height: 44px">
+      <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg>
+      Домашки
+    </a>
+    <a href="Client-Notifications.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6A65; font-size: 12px; font-weight: 600; min-height: 44px; position: relative">
+      <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg>
+      <span style="position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: #C2552A; color: #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span>
+      Уведомления
+    </a>
+    <a href="Client-Progress.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6A65; font-size: 12px; font-weight: 600; min-height: 44px">
+      <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"></path></svg>
+      Прогресс
+    </a>
+  </nav>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 92px; padding: 14px 16px; background: #1C2B27; color: #FFFFFF; border-radius: 14px; font-size: 14px; font-weight: 600; line-height: 1.4; animation: sheetUp 0.25s ease-out both; z-index: 5">{{ toast }}</div>
+  </sc-if>
+
+  <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(28,43,39,0.45); display: flex; align-items: flex-end; z-index: 10; animation: fadeIn 0.2s ease-out both">
+      <div role="dialog" aria-modal="true" aria-label="{{ sheetLabel }}" style="width: 100%; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 12px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; animation: sheetUp 0.28s ease-out both">
+        <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #D5DFDA"></span>
+
+        <sc-if value="{{ sheetBook }}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 800">Подтвердите запись</h2>
+          <div style="padding: 16px; background: #F4F7F5; border-radius: 16px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 15px; color: #5A6A65; font-weight: 600">{{ sheetDay }}</span>
+            <span style="font-size: 26px; font-weight: 800">{{ sheetTime }}</span>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #34443F">{{ sheetRule }}</p>
+          <button type="button" sc-camel-on-click="{{ confirmBook }}" style="min-height: 52px; border: 0; border-radius: 14px; background: #2E7A6A; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer">Записаться</button>
+          <button type="button" sc-camel-on-click="{{ closeSheet }}" style="min-height: 48px; border: 0; border-radius: 14px; background: transparent; color: #34443F; font-size: 15px; font-weight: 700; cursor: pointer">Назад</button>
+        </sc-if>
+
+        <sc-if value="{{ sheetCancel }}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 800">Отменить запись?</h2>
+          <div style="padding: 16px; background: #F4F7F5; border-radius: 16px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 15px; color: #5A6A65; font-weight: 600">{{ sheetDay }}</span>
+            <span style="font-size: 26px; font-weight: 800">{{ sheetTime }}</span>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #34443F">Время освободится для других клиентов. В этот день нужно будет прислать домашку.</p>
+          <button type="button" sc-camel-on-click="{{ confirmCancel }}" style="min-height: 52px; border: 1.5px solid #A8431B; border-radius: 14px; background: #FFFFFF; color: #A8431B; font-size: 16px; font-weight: 800; cursor: pointer">Да, отменить</button>
+          <button type="button" sc-camel-on-click="{{ closeSheet }}" style="min-height: 48px; border: 0; border-radius: 14px; background: transparent; color: #34443F; font-size: 15px; font-weight: 700; cursor: pointer">Не отменять</button>
+        </sc-if>
+
+        <sc-if value="{{ sheetSettings }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 800">Профиль</h2>
+            <button type="button" sc-camel-on-click="{{ closeSheet }}" aria-label="Закрыть" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #F4F7F5; color: #34443F; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px">
+            <sc-if value="{{ noAvatar }}" hint-placeholder-val="{{ true }}">
+              <span style="width: 72px; height: 72px; border-radius: 50%; background: #E3F1EC; color: #22614F; font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0">АС</span>
+            </sc-if>
+            <sc-if value="{{ hasAvatar }}" hint-placeholder-val="{{ false }}">
+              <span role="img" aria-label="Фото профиля" style="width: 72px; height: 72px; border-radius: 50%; background: #F4C7AE; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; flex-shrink: 0">
+                <svg width="60" height="60" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.5" fill="#9A4A22"></circle><path d="M3 24a9 8 0 0 1 18 0z" fill="#9A4A22"></path></svg>
+              </span>
+            </sc-if>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <button type="button" sc-camel-on-click="{{ toggleAvatar }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid #2E7A6A; border-radius: 12px; background: #FFFFFF; color: #22614F; font-size: 14px; font-weight: 700; cursor: pointer">{{ avatarLabel }}</button>
+              <span style="font-size: 12px; color: #5A6A65">JPG или PNG, до 5 МБ</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; border: 1px solid #E1E8E4; border-radius: 16px">
+            <div style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px">
+              <span style="font-size: 14px; color: #5A6A65">Фамилия и имя</span>
+              <span style="font-size: 14px; font-weight: 700; text-align: right">Сапарова Айгерим</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-top: 1px solid #EEF2F0">
+              <span style="font-size: 14px; color: #5A6A65">Телефон</span>
+              <span style="font-size: 14px; font-weight: 700">+7 701 123 12 40</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-top: 1px solid #EEF2F0">
+              <span style="font-size: 14px; color: #5A6A65">Тип занятий</span>
+              <span style="font-size: 14px; font-weight: 700">{{ typeLabel }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-top: 1px solid #EEF2F0">
+              <span style="font-size: 14px; color: #5A6A65">Аккаунт создан</span>
+              <span style="font-size: 14px; font-weight: 700">2 октября 2026</span>
+            </div>
+          </div>
+          <span style="font-size: 12px; color: #5A6A65">Данные меняет инструктор. Если что-то неверно — напишите ей.</span>
+          <button type="button" sc-camel-on-click="{{ logout }}" style="min-height: 52px; border: 1.5px solid #A8431B; border-radius: 14px; background: #FFFFFF; color: #A8431B; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+            <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"></path></svg>
+            Выйти
+          </button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;clientType&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ind&quot;,&quot;grp&quot;],&quot;default&quot;:&quot;ind&quot;,&quot;section&quot;:&quot;Демо&quot;},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { day: 0, booked: null, sheet: null, toast: '', avatar: false };
+  }
+  componentWillUnmount() { if (this.t) clearTimeout(this.t); }
+  flash(msg, extra) {
+    if (this.t) clearTimeout(this.t);
+    this.setState(Object.assign({ toast: msg, sheet: null }, extra || {}));
+    this.t = setTimeout(() => this.setState({ toast: '' }), 3500);
+  }
+  renderVals() {
+    const type = this.props.clientType ?? 'ind';
+    const cap = type === 'grp' ? 2 : 1;
+    const short = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const full = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+    const nums = [9, 10, 11, 12, 13, 14, 15];
+    // [время, сколько уже записано других]
+    const IND = { 0: [['12:00', 0], ['14:00', 0], ['15:00', 1]], 1: [], 2: [['12:00', 0], ['13:00', 0], ['14:00', 1], ['15:00', 0]], 3: [['12:00', 0], ['13:00', 0], ['14:00', 0], ['15:00', 0]], 4: [['09:00', 1], ['10:00', 0], ['11:00', 0]], 5: [], 6: [] };
+    const GRP = { 0: [['13:00', 2], ['16:00', 1]], 1: [], 2: [['12:00', 1], ['13:00', 0], ['16:00', 2]], 3: [['12:00', 0], ['13:00', 1], ['16:00', 0]], 4: [['10:00', 1], ['11:00', 0]], 5: [], 6: [] };
+    const S = type === 'grp' ? GRP : IND;
+    const booked = this.state.booked || (type === 'grp' ? { '0|16:00': true } : { '0|12:00': true });
+    const endOf = (t) => { const h = parseInt(t, 10) + 1; return (h < 10 ? '0' : '') + h + ':00'; };
+    const mineOn = (d) => Object.keys(booked).find((k) => k.split('|')[0] === String(d));
+    const isFree = (d, time, others) => others < cap && !booked[d + '|' + time] && !mineOn(d);
+
+    const dayBase = 'flex: 1; min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; cursor: pointer; padding: 0; ';
+    const days = short.map((label, i) => {
+      const sel = i === this.state.day;
+      const dot = !!mineOn(i) || S[i].some(([t, o]) => isFree(i, t, o));
+      return {
+        label, num: nums[i],
+        pick: () => this.setState({ day: i }),
+        pressed: sel ? 'true' : 'false',
+        style: dayBase + (sel ? 'border: 1px solid #2E7A6A; background: #2E7A6A; color: #FFFFFF' : 'border: 1px solid #E1E8E4; background: #FFFFFF; color: #1C2B27'),
+        dotStyle: 'width: 5px; height: 5px; border-radius: 50%; background: ' + (dot ? (sel ? '#FFFFFF' : '#2E7A6A') : 'transparent')
+      };
+    });
+
+    const d = this.state.day;
+    const myKey = mineOn(d);
+    const cardBase = 'display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 16px; min-height: 66px; box-sizing: border-box; ';
+    let freeN = 0;
+    const slots = S[d].map(([time, others]) => {
+      const key = d + '|' + time;
+      const mine = !!booked[key];
+      const full = !mine && others >= cap;
+      const blocked = !mine && !full && !!myKey;
+      const free = !mine && !full && !blocked;
+      if (free) freeN++;
+      return {
+        range: time + '–' + endOf(time),
+        sub: mine ? '60 мин · ваша тренировка' : '60 мин',
+        free, mine, full, blocked,
+        cardStyle: cardBase + (mine ? 'background: #F3FAF7; border: 1.5px solid #2E7A6A' : 'background: #FFFFFF; border: 1px solid #E1E8E4') + (blocked || full ? '; opacity: 0.75' : ''),
+        book: () => this.setState({ sheet: { kind: 'book', key } })
+      };
+    });
+
+    const describe = (key) => {
+      const [di, time] = key.split('|');
+      const i = parseInt(di, 10);
+      return { i, time, day: full[i] + ', ' + nums[i] + ' ноября', range: time + '–' + endOf(time) };
+    };
+
+    const upcoming = Object.keys(booked).sort().map((key) => {
+      const info = describe(key);
+      const canCancel = info.i > 0;
+      return {
+        title: short[info.i] + ', ' + nums[info.i] + ' ноября · ' + info.range,
+        note: canCancel ? ('Отменить можно до 23:59, ' + (nums[info.i] - 1) + ' ноября') : 'Тренировка сегодня — отменить уже нельзя',
+        canCancel,
+        cancel: () => this.setState({ sheet: { kind: 'cancel', key } })
+      };
+    });
+
+    const sh = this.state.sheet;
+    const shInfo = sh && sh.key ? describe(sh.key) : null;
+    const todayKey = mineOn(0);
+
+    return {
+      days, slots, upcoming,
+      dayTitle: full[d] + ', ' + nums[d] + ' ноября',
+      freeCount: S[d].length ? (freeN ? 'свободно: ' + freeN : '') : '',
+      hasSlots: S[d].length > 0,
+      noSlots: S[d].length === 0,
+      hasDayNote: !!myKey,
+      dayNote: myKey ? ('В этот день вы уже записаны на ' + myKey.split('|')[1] + '. На один день можно записаться только один раз.') : '',
+      noUpcoming: upcoming.length === 0,
+      trainingToday: !!todayKey,
+      noTrainingToday: !todayKey,
+      todayTime: todayKey ? todayKey.split('|')[1] : '',
+
+      sheetOpen: !!sh,
+      sheetBook: !!sh && sh.kind === 'book',
+      sheetCancel: !!sh && sh.kind === 'cancel',
+      sheetSettings: !!sh && sh.kind === 'settings',
+      sheetLabel: sh ? ({ book: 'Подтверждение записи', cancel: 'Отмена записи', settings: 'Профиль' })[sh.kind] : '',
+      sheetDay: shInfo ? shInfo.day : '',
+      sheetTime: shInfo ? shInfo.range : '',
+      sheetRule: shInfo ? (shInfo.i === 0 ? 'Тренировка сегодня — после записи отменить её уже будет нельзя.' : ('Отменить запись можно до 23:59, ' + (nums[shInfo.i] - 1) + ' ноября. В день тренировки домашку присылать не нужно.')) : '',
+      closeSheet: () => this.setState({ sheet: null }),
+      openSettings: () => this.setState({ sheet: { kind: 'settings' } }),
+      confirmBook: () => {
+        const nb = Object.assign({}, booked, { [sh.key]: true });
+        this.flash('Вы записаны: ' + short[shInfo.i] + ', ' + nums[shInfo.i] + ' ноября, ' + shInfo.time + '. Напомним накануне.', { booked: nb });
+      },
+      confirmCancel: () => {
+        const nb = Object.assign({}, booked); delete nb[sh.key];
+        this.flash('Запись на ' + short[shInfo.i] + ', ' + nums[shInfo.i] + ' ноября отменена', { booked: nb });
+      },
+      hasToast: !!this.state.toast, toast: this.state.toast,
+      noAvatar: !this.state.avatar, hasAvatar: this.state.avatar,
+      avatarLabel: this.state.avatar ? 'Сменить фото' : 'Загрузить фото',
+      toggleAvatar: () => this.setState({ avatar: !this.state.avatar }),
+      typeLabel: type === 'grp' ? 'Групповые (до 2 человек)' : 'Индивидуальные',
+      logout: () => this.flash('Вы вышли из аккаунта (в макете — просто пример)')
+    };
+  }
+}
+</script>
+
+
+</body></html>
