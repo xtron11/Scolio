@@ -1,0 +1,75 @@
+{% extends "coach/base.html" %}
+{% load static %}
+{% block title %}Создать запись · Scolio{% endblock %}
+{% block content %}
+<div>
+  <h1 class="page-title page-title--lg">Создать запись</h1>
+  <p class="page-subtitle">Выберите дни и время — клиенты получат уведомление и смогут записаться</p>
+</div>
+
+{% if created_text %}
+  <div class="created-banner" role="status">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+    <span class="created-banner__text">{{ created_text }}</span>
+    <a class="btn btn--outline btn--sm" href="{% url 'coach_create_slots' %}">Создать ещё</a>
+  </div>
+{% endif %}
+
+<form id="slots-form" class="coach-grid slots-form" method="post" action="{% url 'coach_create_slots' %}"
+      hx-get="{% url 'coach_slots_preview' %}" hx-trigger="change, slots:refresh" hx-target="#slots-preview" hx-swap="innerHTML" hx-sync="this:replace">
+  {% csrf_token %}
+  <input type="hidden" name="sent" value="1">
+  <section class="card card--lg slots-panel">
+    <fieldset class="slots-step">
+      <legend class="slots-step__title">1. Дни</legend>
+      <div class="day-grid">
+        {% for d in day_options %}
+          <label class="day-pick" title="{{ d.aria }}">
+            <input type="checkbox" name="days" value="{{ d.iso }}" class="visually-hidden"{% if d.checked %} checked{% endif %} aria-label="{{ d.aria }}">
+            <span class="day-pick__label">{{ d.label }}</span>
+            <span class="day-pick__num">{{ d.num }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="slots-step">
+      <legend class="slots-step__title">2. Время — шаблон</legend>
+      {% include "schedule/partials/template_chips.html" %}
+      <div class="custom-range">
+        <label class="field">С
+          <input class="input input--time" type="time" name="start" value="{{ custom_start }}" step="1800">
+        </label>
+        <label class="field">До
+          <input class="input input--time" type="time" name="end" value="{{ custom_end }}" step="1800">
+        </label>
+        <button type="button" class="btn btn--outline" hx-post="{% url 'coach_template_create' %}" hx-target="#tpl-chips" hx-swap="outerHTML">Сохранить как шаблон</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="slots-step">
+      <legend class="slots-step__title">3. Длительность занятия</legend>
+      <div class="chips chips--gap">
+        {% for m in durations %}
+          <label class="pick-chip"><input type="radio" name="duration" value="{{ m }}" class="visually-hidden"{% if m == duration %} checked{% endif %}>{{ m }} мин</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="slots-step">
+      <legend class="slots-step__title">4. Тип по умолчанию</legend>
+      <div class="chips chips--gap">
+        {% for value, label in kinds %}
+          <label class="pick-chip"><input type="radio" name="kind" value="{{ value }}" class="visually-hidden"{% if value == kind %} checked{% endif %}>{{ label }}</label>
+        {% endfor %}
+      </div>
+      <span class="small muted">Запись увидят только клиенты с подходящим типом занятий. Тип отдельного окна можно поменять справа.</span>
+    </fieldset>
+  </section>
+
+  <section class="card card--lg slots-panel slots-panel--preview" id="slots-preview" aria-live="polite">
+    {% include "schedule/partials/slots_preview.html" %}
+  </section>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/slots.js' %}" defer></script>{% endblock %}

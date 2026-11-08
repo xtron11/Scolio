@@ -4,6 +4,11 @@ from . import views
 
 urlpatterns = [
     path("booking/", views.client_booking, name="client_booking"),
+    path("booking/<int:slot_id>/book/", views.client_book, name="client_book"),
+    path("booking/cancel/<int:booking_id>/", views.client_cancel, name="client_cancel"),
     path("coach/", views.coach_today, name="coach_today"),
     path("coach/slots/", views.coach_create_slots, name="coach_create_slots"),
+    path("coach/slots/preview/", views.coach_slots_preview, name="coach_slots_preview"),
+    path("coach/slots/templates/", views.coach_template_create, name="coach_template_create"),
+    path("coach/slots/templates/<int:pk>/delete/", views.coach_template_delete, name="coach_template_delete"),
 ]

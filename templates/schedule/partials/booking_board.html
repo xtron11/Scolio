@@ -1,0 +1,108 @@
+{# Всё под приветствием на «Записи»: плашка ДЗ, полоса дней, окна дня, «Мои записи». HTMX меняет блок целиком. #}
+<div id="booking-board" class="booking-board" hx-target="#booking-board" hx-swap="outerHTML">
+
+  {% if banner.kind == "training" %}
+    <div class="notice notice--ok">
+      <span class="notice__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+      <span class="notice__body">
+        <span class="notice__title">Сегодня тренировка в {{ banner.time }}</span>
+        <span class="notice__text">Домашку за сегодня присылать не нужно</span>
+      </span>
+    </div>
+  {% elif banner.kind == "hw_done" %}
+    <a class="notice notice--ok" href="{% url 'client_homework' %}">
+      <span class="notice__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+      <span class="notice__body"><span class="notice__title">ДЗ за сегодня отправлено</span></span>
+      <svg class="notice__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  {% elif banner.kind == "hw_needed" %}
+    <a class="notice notice--warn" href="{% url 'client_homework' %}">
+      <span class="notice__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg></span>
+      <span class="notice__body">
+        <span class="notice__title">ДЗ за сегодня ещё не загружено</span>
+        <span class="notice__text">Загрузите видео сегодня</span>
+      </span>
+      <svg class="notice__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  {% endif %}
+
+  <div class="stack">
+    <div class="day-strip__head">
+      <span class="eyebrow">{{ month }}</span>
+      <div class="day-strip__nav">
+        {% url 'client_booking' as booking_url %}
+        <button type="button" class="icon-btn icon-btn--sm" aria-label="Предыдущая неделя"{% if prev_day %} hx-get="{{ booking_url }}?day={{ prev_day }}"{% else %} disabled{% endif %}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <button type="button" class="icon-btn icon-btn--sm" aria-label="Следующая неделя"{% if next_day %} hx-get="{{ booking_url }}?day={{ next_day }}"{% else %} disabled{% endif %}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="day-strip">
+      {% for d in strip %}
+        <a class="day-strip__day" href="{{ booking_url }}?day={{ d.iso }}" hx-get="{{ booking_url }}?day={{ d.iso }}"
+           aria-pressed="{% if d.selected %}true{% else %}false{% endif %}" aria-label="{{ d.aria }}{% if d.dot %}, есть свободное время{% endif %}">
+          <span class="day-strip__label">{{ d.label }}</span>
+          <span class="day-strip__num">{{ d.num }}</span>
+          <span class="day-strip__dot{% if d.dot %} day-strip__dot--on{% endif %}" aria-hidden="true"></span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="row row--between">
+      <h2 class="section-title">{{ day_title }}</h2>
+      <span class="small muted">{{ free_label }}</span>
+    </div>
+    {% if day_note %}<p class="hint-box">{{ day_note }}</p>{% endif %}
+    {% for s in slots %}
+      <div class="slot-card{% if s.state == 'mine' %} card--mine{% elif s.state != 'free' %} card--dim{% endif %}">
+        <div class="slot-card__body">
+          <span class="slot-card__time">{{ s.range }}</span>
+          <span class="small muted">{{ s.sub }}</span>
+        </div>
+        {% if s.state == "free" %}
+          <button type="button" class="btn btn--primary" data-sheet-open="{{ s.sheet_id }}">Записаться</button>
+        {% elif s.state == "mine" %}
+          <span class="status status--ok status--lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            Вы записаны
+          </span>
+        {% elif s.state == "full" %}
+          <span class="status status--plain">Занято</span>
+        {% else %}
+          <span class="status status--plain">Недоступно</span>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="empty">На этот день запись пока не открыта. Мы пришлём уведомление, как только инструктор её создаст.</div>
+    {% endfor %}
+  </div>
+
+  <div class="stack">
+    <h2 class="section-title">Мои записи</h2>
+    {% for u in upcoming %}
+      <div class="my-booking">
+        <span class="notice__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+        <div class="my-booking__body">
+          <span class="my-booking__title">{{ u.title }}</span>
+          <span class="tiny muted">{{ u.note }}</span>
+        </div>
+        {% if u.can_cancel %}
+          <button type="button" class="btn btn--secondary my-booking__cancel" data-sheet-open="{{ u.sheet_id }}">Отменить</button>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="muted my-booking__empty">Пока нет записей — выберите время выше.</p>
+    {% endfor %}
+  </div>
+
+  {% for s in slots %}{% if s.state == "free" %}
+    {% include "components/sheet.html" with id=s.sheet_id title="Подтвердите запись" summary_label=s.day_full summary_value=s.range text=s.rule action=s.action confirm_label="Записаться" hx=True %}
+  {% endif %}{% endfor %}
+  {% for u in upcoming %}{% if u.can_cancel %}
+    {% include "components/sheet.html" with id=u.sheet_id title="Отменить запись?" summary_label=u.day_full summary_value=u.range text="Время освободится для других клиентов. В этот день нужно будет прислать домашку." action=u.action confirm_label="Да, отменить" cancel_label="Не отменять" danger=True hx=True %}
+  {% endif %}{% endfor %}
+</div>

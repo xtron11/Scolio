@@ -1,0 +1,250 @@
+"""Таск 03: экраны «Запись» (клиент) и «Создать запись» (инструктор)."""
+import json
+from datetime import date, time
+
+import pytest
+from django.urls import reverse
+
+from accounts.models import LessonType
+from core import timeutil
+from homework.models import Homework
+from notifications.models import Notification
+from schedule import services
+from schedule.models import Booking, Slot, TimeTemplate
+
+MON = date(2026, 11, 9)
+THU = date(2026, 11, 12)
+HX = {"HTTP_HX_REQUEST": "true"}
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    state = {"now": timeutil.local_dt(MON, time(10, 0))}
+    monkeypatch.setattr(timeutil, "now_local", lambda: state["now"])
+
+    def set_now(d, t):
+        state["now"] = timeutil.local_dt(d, t)
+    return set_now
+
+
+@pytest.fixture(autouse=True)
+def _clock(clock):
+    return clock
+
+
+def slot(d=THU, start=time(12), end=time(13), kind=LessonType.INDIVIDUAL):
+    return Slot.objects.create(date=d, start_time=start, end_time=end, kind=kind,
+                               capacity=2 if kind == LessonType.GROUP else 1)
+
+
+def toast(response):
+    return json.loads(response["HX-Trigger"])["toast"]
+
+
+@pytest.fixture
+def me(make_client):
+    return make_client()
+
+
+@pytest.fixture
+def logged(client, me):
+    client.force_login(me)
+    return client
+
+
+@pytest.fixture
+def other(make_client):
+    return make_client(phone="+77012223344", first_name="Дана", last_name="Ким")
+
+
+def page(c, day=THU, **extra):
+    return c.get(reverse("client_booking"), {"day": day.isoformat()}, **extra).content.decode()
+
+
+# ---------- клиент ----------
+
+def test_day_shows_only_own_kind_and_statuses(logged, other):
+    slot(start=time(12), end=time(13))
+    busy = slot(start=time(14), end=time(15))
+    slot(start=time(16), end=time(17), kind=LessonType.GROUP)
+    services.book(other, busy.pk)
+    html = page(logged)
+    assert "Четверг, 12 ноября" in html
+    assert "12:00–13:00" in html and "60 мин" in html and "Записаться" in html
+    assert "14:00–15:00" in html and "Занято" in html
+    assert "16:00–17:00" not in html  # групповое окно индивидуальному клиенту не показывается
+    assert "свободно: 1" in html
+    assert "мест" not in html  # число мест не показывается
+    # шторка подтверждения с правилом отмены
+    assert "Подтвердите запись" in html
+    assert "Отменить запись можно до 23:59, 11 ноября. В день тренировки домашку присылать не нужно." in html
+
+
+def test_book_via_htmx_shows_toast_and_mine(logged, me):
+    s = slot()
+    r = logged.post(reverse("client_book", args=[s.pk]) + "?day=2026-11-12", **HX)
+    assert r.status_code == 200
+    assert toast(r) == "Вы записаны: Чт, 12 ноября, 12:00. Напомним накануне."
+    html = r.content.decode()
+    assert "Вы записаны" in html and "60 мин · ваша тренировка" in html
+    assert "Чт, 12 ноября · 12:00–13:00" in html and "Отменить можно до 23:59, 11 ноября" in html
+    assert Booking.objects.get(client=me).slot == s
+
+
+def test_second_slot_same_day_blocked_with_hint(logged, me):
+    a, b = slot(), slot(start=time(14), end=time(15))
+    services.book(me, a.pk)
+    html = page(logged)
+    assert "Недоступно" in html
+    assert "В этот день вы уже записаны на 12:00. На один день можно записаться только один раз." in html
+    r = logged.post(reverse("client_book", args=[b.pk]), **HX)
+    assert Booking.objects.filter(client=me).count() == 1
+    assert "только один раз" in toast(r)
+
+
+def test_taken_while_sheet_open(logged, other):
+    s = slot()
+    page(logged)  # шторка открыта
+    services.book(other, s.pk)
+    r = logged.post(reverse("client_book", args=[s.pk]) + "?day=2026-11-12", **HX)
+    assert toast(r) == "Это время только что заняли — выберите другое"
+    assert "Занято" in r.content.decode()
+
+
+def test_foreign_kind_post_refused(logged, me):
+    s = slot(kind=LessonType.GROUP)
+    r = logged.post(reverse("client_book", args=[s.pk]), **HX)
+    assert r.status_code == 200 and not Booking.objects.exists()
+    assert toast(r)
+
+
+def test_cancel_with_sheet_and_toast(logged, me):
+    b = services.book(me, slot().pk)
+    html = page(logged)
+    assert "Отменить запись?" in html and "Да, отменить" in html and "Не отменять" in html
+    r = logged.post(reverse("client_cancel", args=[b.pk]), **HX)
+    assert toast(r) == "Запись на Чт, 12 ноября отменена"
+    assert "Пока нет записей — выберите время выше." in r.content.decode()
+
+
+def test_training_today_cannot_cancel(logged, me, clock):
+    b = services.book(me, slot(d=MON, start=time(12), end=time(13)).pk)
+    html = page(logged, day=MON)
+    assert "Сегодня тренировка в 12:00" in html and "Домашку за сегодня присылать не нужно" in html
+    assert "Тренировка сегодня — отменить уже нельзя" in html
+    assert f'data-sheet-open="cancel-{b.pk}"' not in html
+    r = logged.post(reverse("client_cancel", args=[b.pk]), **HX)
+    assert toast(r) == "Тренировка сегодня — отменить уже нельзя"
+    b.refresh_from_db()
+    assert b.status == "active"
+
+
+def test_today_rule_in_sheet(logged):
+    slot(d=MON, start=time(15), end=time(16))
+    assert "Тренировка сегодня — после записи отменить её уже будет нельзя." in page(logged, day=MON)
+
+
+def test_banner_homework_states(logged, me):
+    html = page(logged)
+    assert "ДЗ за сегодня ещё не загружено" in html and reverse("client_homework") in html
+    Homework.objects.create(client=me, date=MON, drive_file_id="f")
+    html = page(logged)
+    assert "ДЗ за сегодня отправлено" in html and "ещё не загружено" not in html
+
+
+def test_strip_dots_empty_day_and_weeks(logged):
+    slot(d=date(2026, 11, 10))
+    html = page(logged, day=MON)
+    assert html.count("day-strip__dot--on") == 1
+    assert "На этот день запись пока не открыта. Мы пришлём уведомление, как только инструктор её создаст." in html
+    # листание: дальше 4 недель не уходит, в прошлое — тоже
+    far = page(logged, day=date(2027, 1, 1))
+    assert "Воскресенье, 6 декабря" in far  # последний день 4-й недели
+    assert "Следующая неделя\" disabled" in far
+    past = page(logged, day=date(2026, 11, 1))
+    assert "Понедельник, 9 ноября" in past and "Предыдущая неделя\" disabled" in past
+
+
+def test_htmx_get_returns_board_only(logged):
+    html = page(logged, **HX)
+    assert 'id="booking-board"' in html and "Привет," not in html
+
+
+def test_coach_cannot_book(client, coach_user):
+    client.force_login(coach_user)
+    r = client.post(reverse("client_book", args=[slot().pk]))
+    assert r.status_code == 302 and not Booking.objects.exists()
+
+
+# ---------- инструктор ----------
+
+@pytest.fixture
+def coach(client, coach_user):
+    client.force_login(coach_user)
+    return client
+
+
+def test_create_page_renders(coach, coach_user):
+    TimeTemplate.objects.create(coach=coach_user, start_time=time(12), end_time=time(16))
+    html = coach.get(reverse("coach_create_slots")).content.decode()
+    assert "Создать запись" in html and "1. Дни" in html and "2. Время — шаблон" in html
+    assert "12:00–16:00" in html and "+ Свой интервал" in html
+    assert "45 мин" in html and "90 мин" in html and "Групповые (до 2)" in html
+    assert "Выберите хотя бы один день" in html
+    assert "Отправить клиентам уведомление о новой записи" in html
+    assert html.count('name="days"') == 14
+
+
+def test_preview_marks_existing_and_counts(coach):
+    slot(d=THU, start=time(13), end=time(14))
+    r = coach.get(reverse("coach_slots_preview"), {
+        "sent": "1", "days": ["2026-11-12", "2026-11-13"], "tpl": "custom", "start": "12:00", "end": "14:00",
+        "duration": "60", "kind": "individual", "notify": "on"})
+    html = r.content.decode()
+    assert "уже есть" in html
+    assert "Будет создано 3 окна: Чт 12, Пт 13" in html
+    assert "12:00–14:00 · 60 мин" in html
+
+
+def test_preview_interval_error(coach):
+    html = coach.get(reverse("coach_slots_preview"), {
+        "sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "16:00", "end": "12:00"}).content.decode()
+    assert "Конец интервала должен быть позже начала" in html and "disabled" in html
+
+
+def test_create_with_overrides_and_notify(coach, me, make_client):
+    g = make_client(phone="+77050000001", first_name="Гр", last_name="Группа", lesson_type=LessonType.GROUP)
+    r = coach.post(reverse("coach_create_slots"), {
+        "sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "15:00",
+        "duration": "60", "kind": "individual", "notify": "on",
+        "kind_2026-11-12|13:00": "group", "off": ["2026-11-12|14:00"]}, follow=True)
+    assert list(Slot.objects.values_list("start_time", "kind", "capacity")) == [
+        (time(12), "individual", 1), (time(13), "group", 2)]
+    html = r.content.decode()
+    assert "Создано 2 окна" in html
+    assert "Запись создана: 2 окна. Клиенты получили уведомление." in html
+    assert Notification.objects.get(user=me).text == "Открыта запись на 12 ноября"
+    assert Notification.objects.get(user=g).kind == "slots_opened"
+
+
+def test_create_without_notify(coach, me):
+    coach.post(reverse("coach_create_slots"), {
+        "sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "13:00", "duration": "60",
+        "kind": "individual"})
+    assert Slot.objects.count() == 1 and not Notification.objects.exists()
+
+
+def test_templates_save_and_delete(coach, coach_user):
+    r = coach.post(reverse("coach_template_create"), {"start": "09:00", "end": "12:00", "tpl": "custom"}, **HX)
+    t = TimeTemplate.objects.get(coach=coach_user)
+    assert (t.start_time, t.end_time) == (time(9), time(12))
+    assert "09:00–12:00" in r.content.decode() and toast(r) == "Шаблон сохранён"
+    bad = coach.post(reverse("coach_template_create"), {"start": "12:00", "end": "09:00"}, **HX)
+    assert toast(bad) == "Конец интервала должен быть позже начала" and TimeTemplate.objects.count() == 1
+    coach.post(reverse("coach_template_delete", args=[t.pk]), **HX)
+    assert not TimeTemplate.objects.exists()
+
+
+def test_client_cannot_open_coach_slots(logged):
+    assert logged.get(reverse("coach_create_slots")).status_code == 302
+    assert logged.post(reverse("coach_template_create"), {"start": "09:00", "end": "12:00"}).status_code == 302

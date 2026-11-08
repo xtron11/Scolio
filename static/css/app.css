@@ -536,3 +536,103 @@ body.sheet-open { overflow: hidden; }
 }
 .notif__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--badge); flex-shrink: 0; margin-top: 6px; }
 .notif-tg { margin-top: 4px; padding: 2px 16px; }
+
+/* === T03: запись и создание окон === */
+/* клиент: «Запись» */
+.booking-board { display: flex; flex-direction: column; gap: 20px; }
+.day-strip__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.day-strip__nav { display: flex; gap: 6px; }
+.icon-btn--sm { width: 36px; height: 36px; border-radius: var(--radius-btn); }
+.icon-btn:disabled { opacity: 0.4; cursor: default; }
+.day-strip { display: flex; gap: 6px; }
+.day-strip__day {
+  flex: 1; min-width: 0; min-height: 68px; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1px solid var(--border); border-radius: var(--radius-btn-lg);
+  background: var(--surface); color: var(--text); text-decoration: none; cursor: pointer;
+}
+.day-strip__day:hover { color: var(--text); border-color: var(--primary); }
+.day-strip__day[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.day-strip__label { font-size: 12px; font-weight: 600; }
+.day-strip__num { font-size: 18px; font-weight: 800; }
+.day-strip__dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.day-strip__dot--on { background: var(--primary); }
+.day-strip__day[aria-pressed="true"] .day-strip__dot--on { background: var(--on-primary); }
+.slot-card {
+  display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 10px 10px 10px 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+}
+.slot-card__body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.slot-card__time { font-size: 17px; font-weight: 800; }
+.my-booking {
+  display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+}
+.my-booking__body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.my-booking__title { font-size: 15px; font-weight: 700; }
+.my-booking__cancel { padding: 0 14px; font-size: 14px; font-weight: 600; }
+.my-booking__empty { font-size: 14px; }
+
+/* инструктор: «Создать запись» */
+.created-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px;
+  background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius-card);
+  color: var(--primary-dark);
+}
+.created-banner__text { flex: 1; font-size: 15px; font-weight: 700; }
+.slots-form { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+.slots-panel { padding: 22px; display: flex; flex-direction: column; gap: 22px; }
+.slots-panel--preview { gap: 14px; }
+.slots-step { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.slots-step__title { padding: 0; margin-bottom: 10px; font-size: 15px; font-weight: 800; }
+.day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day-pick {
+  min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--surface); color: var(--text);
+  cursor: pointer; position: relative;
+}
+.day-pick:has(input:checked) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.day-pick:has(input:focus-visible), .pick-chip:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.day-pick__label { font-size: 12px; font-weight: 600; }
+.day-pick__num { font-size: 17px; font-weight: 800; }
+.chips--gap { gap: 8px; }
+.pick-chip {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
+  background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; position: relative;
+}
+.pick-chip:has(input:checked) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.pick-chip--dashed { border-style: dashed; }
+.tpl-chip { display: inline-flex; align-items: center; }
+.tpl-chip .pick-chip--tpl { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.tpl-chip__remove {
+  min-height: var(--tap); min-width: 36px; padding: 0 8px;
+  border: 1px solid var(--border-strong); border-left: 0; border-radius: 0 var(--radius-btn) var(--radius-btn) 0;
+  background: var(--surface); color: var(--text-2); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.tpl-chip__remove:hover { color: var(--danger); }
+.custom-range { display: none; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px; background: var(--bg); border-radius: var(--radius-btn-lg); }
+.slots-form:has(#tpl-custom:checked) .custom-range { display: flex; }
+.input--time { width: auto; min-width: 120px; padding: 0 10px; }
+.preview-day { display: flex; flex-direction: column; gap: 8px; }
+.preview-day__title { font-size: 13px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.preview-row {
+  display: flex; align-items: center; gap: 12px; padding: 8px 4px 8px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-btn-lg);
+}
+.preview-row--off { opacity: 0.45; }
+.preview-row__time { width: 110px; flex-shrink: 0; font-size: 16px; font-weight: 800; }
+.preview-row__off { color: var(--text-2); }
+.kind-pill {
+  min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  background: var(--primary-light); color: var(--primary-dark);
+}
+.kind-pill--group { background: var(--peach-light); color: var(--peach-strong); }
+.slots-summary { margin-top: 4px; padding: 14px; border-radius: var(--radius-btn-lg); display: flex; flex-direction: column; gap: 10px; }
+.slots-summary__text { font-size: 15px; font-weight: 800; }
+.slots-summary .checkbox { min-height: 32px; }
+@media (max-width: 899px) {
+  .slots-form { grid-template-columns: 1fr; }
+  .slots-panel { padding: 18px; }
+}

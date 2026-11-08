@@ -1,0 +1,42 @@
+{# Правая колонка «Получится»: окна по дням, переключатель типа, «Убрать», итог и кнопка. Перерисовывается при каждом изменении формы. #}
+<div class="row row--between">
+  <h2 class="section-title section-title--lg">Получится</h2>
+  <span class="small muted">{{ range_label }}</span>
+</div>
+
+{% if error %}
+  <p class="field__error" role="alert">{{ error }}</p>
+{% elif not has_days %}
+  <p class="muted small">Выберите хотя бы один день слева.</p>
+{% elif not groups %}
+  <p class="muted small">В этот интервал не помещается ни одно занятие.</p>
+{% endif %}
+
+{% for g in groups %}
+  <div class="preview-day">
+    <h3 class="preview-day__title">{{ g.title }}</h3>
+    {% for s in g.rows %}
+      <div class="preview-row{% if s.off or s.exists %} preview-row--off{% endif %}">
+        <span class="preview-row__time">{{ s.label }}</span>
+        {% if s.exists %}
+          <span class="status">уже есть</span>
+        {% else %}
+          <button type="button" class="kind-pill kind-pill--{{ s.kind }}" data-kind-toggle="{{ s.key }}" data-kind="{{ s.kind }}">{% if s.kind == "group" %}Группа · до 2{% else %}Индивидуальная{% endif %}</button>
+          {% if s.override %}<input type="hidden" name="kind_{{ s.key }}" value="{{ s.override }}">{% endif %}
+          <span class="grow"></span>
+          <button type="button" class="btn btn--ghost btn--sm preview-row__off" data-off-toggle="{{ s.key }}">{% if s.off %}Вернуть{% else %}Убрать{% endif %}</button>
+          {% if s.off %}<input type="hidden" name="off" value="{{ s.key }}">{% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endfor %}
+
+<div class="panel slots-summary">
+  <span class="slots-summary__text">{{ summary }}</span>
+  <label class="checkbox">
+    <input type="checkbox" name="notify"{% if notify %} checked{% endif %}>
+    Отправить клиентам уведомление о новой записи
+  </label>
+</div>
+<button type="submit" class="btn btn--primary btn--lg btn--block"{% if not can_create %} disabled{% endif %}>Создать запись</button>
