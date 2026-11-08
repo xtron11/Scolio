@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Вход · Scolio{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block body %}
+<main class="auth">
+  <div class="auth__card">
+    {% include "components/logo.html" with size=36 %}
+    <div>
+      <h1 class="page-title">Вход</h1>
+      <p class="page-subtitle">Телефон и пароль от инструктора</p>
+    </div>
+    <form method="post" class="card card--lg form" novalidate>
+      {% csrf_token %}
+      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+      {% if form.non_field_errors %}
+        <div class="form-error" role="alert">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      <label class="field{% if form.phone.errors %} field--invalid{% endif %}">
+        Телефон
+        <input class="input" type="tel" name="phone" inputmode="tel" autocomplete="username"
+               placeholder="+7 701 234 56 78" value="{{ form.phone.value|default_if_none:'' }}" required autofocus>
+        {% for e in form.phone.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+      </label>
+      <label class="field{% if form.password.errors %} field--invalid{% endif %}">
+        Пароль
+        <input class="input" type="password" name="password" autocomplete="current-password" required>
+        {% for e in form.password.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+      </label>
+      <button type="submit" class="btn btn--primary btn--lg btn--block">Войти</button>
+    </form>
+    <p class="auth__note">Регистрации нет — аккаунт создаёт инструктор и присылает логин и пароль.</p>
+  </div>
+</main>
+{% endblock %}

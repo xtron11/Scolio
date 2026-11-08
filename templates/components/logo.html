@@ -1,0 +1,8 @@
+{# Логотип-позвоночник. Параметры: size (px, по умолчанию 28), role (подпись после названия), href. #}
+<{% if href %}a href="{{ href }}"{% else %}span{% endif %} class="logo">
+  <svg class="logo__mark" width="{{ size|default:28 }}" height="{{ size|default:28 }}" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <path class="logo__spine" d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke-width="2" stroke-linecap="round"/>
+    <path class="logo__vertebrae" d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <span class="logo__name">Scolio</span>{% if role %}<span class="logo__role">{{ role }}</span>{% endif %}
+</{% if href %}a{% else %}span{% endif %}>

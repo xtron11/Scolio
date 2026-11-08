@@ -1,0 +1,12 @@
+Django>=5.2,<5.3
+django-environ>=0.11
+psycopg[binary]>=3.1
+Pillow>=10.0
+google-api-python-client>=2.100
+google-auth>=2.20
+google-auth-oauthlib>=1.1
+requests>=2.31
+cryptography>=41.0
+python-telegram-bot>=21.0
+pytest>=8.0
+pytest-django>=4.8

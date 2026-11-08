@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block body_class %}shell-client{% endblock %}
+{% block body %}
+{% firstof active_tab request.resolver_match.url_name as tab %}
+<main class="client-main">
+  <header class="client-header">
+    {% url 'client_booking' as booking_url %}{% include "components/logo.html" with href=booking_url %}
+    <a href="{% url 'client_settings' %}" class="icon-btn" aria-label="Настройки"{% if tab == "client_settings" %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </a>
+  </header>
+  {% block content %}{% endblock %}
+</main>
+
+<nav class="tabbar" aria-label="Основное меню">
+  <div class="tabbar__inner">
+    <a href="{% url 'client_booking' %}" class="tabbar__item"{% if tab == "client_booking" %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Запись
+    </a>
+    <a href="{% url 'client_homework' %}" class="tabbar__item"{% if tab == "client_homework" %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+      Домашки
+    </a>
+    <a href="{% url 'client_notifications' %}" class="tabbar__item"{% if tab == "client_notifications" %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      {% if unread_count %}<span class="badge tabbar__badge" id="unread-badge" aria-label="Непрочитанных: {{ unread_count }}">{{ unread_count }}</span>{% endif %}
+      Уведомления
+    </a>
+    <a href="{% url 'client_progress' %}" class="tabbar__item"{% if tab == "client_progress" %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>
+      Прогресс
+    </a>
+  </div>
+</nav>
+{% endblock %}

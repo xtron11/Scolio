@@ -1,0 +1,2 @@
+{# Тост. JS: showToast(text). Сервер: HX-Trigger {"toast": "…"} (core.htmx.hx_toast) или django.contrib.messages. #}
+<div id="toast" class="toast" role="status" aria-live="polite" hidden{% if messages %} data-message="{% for m in messages %}{{ m }}{% if not forloop.last %} {% endif %}{% endfor %}"{% endif %}></div>

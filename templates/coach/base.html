@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body_class %}shell-coach{% endblock %}
+{% block body %}
+{% firstof active_tab request.resolver_match.url_name as tab %}
+<div class="coach-layout">
+  <aside class="sidenav">
+    <div class="sidenav__brand">
+      {% url 'coach_today' as today_url %}{% include "components/logo.html" with size=30 role="инструктор" href=today_url %}
+    </div>
+    <nav class="sidenav__nav" aria-label="Разделы">
+      <a href="{% url 'coach_today' %}" class="sidenav__item"{% if tab == "coach_today" %} aria-current="page"{% endif %}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+        Сегодня
+      </a>
+      <a href="{% url 'coach_create_slots' %}" class="sidenav__item"{% if tab == "coach_create_slots" %} aria-current="page"{% endif %}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        Создать запись
+      </a>
+      <a href="{% url 'coach_review' %}" class="sidenav__item"{% if tab == "coach_review" %} aria-current="page"{% endif %}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+        <span class="sidenav__label">Проверка ДЗ</span>
+        {% if pending_hw_count %}<span class="badge sidenav__badge">{{ pending_hw_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'coach_clients' %}" class="sidenav__item"{% if tab == "coach_clients" %} aria-current="page"{% endif %}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>
+        Клиенты и статистика
+      </a>
+    </nav>
+    <div class="sidenav__footer">
+      <div class="drive-status" id="drive-status">
+        {% if drive_status.mode == "drive" %}
+          <span class="drive-status__title"><span class="drive-status__dot"></span>Google Диск подключён</span>
+          {% if drive_status.total %}
+            <span class="drive-status__text">Занято {{ drive_status.used|gb }} из {{ drive_status.total|gb }} ГБ</span>
+            <div class="bar"><div class="bar__fill" style="width: {{ drive_status.used|percent_of:drive_status.total }}%"></div></div>
+          {% endif %}
+        {% elif drive_status.mode == "local" %}
+          <span class="drive-status__title"><span class="drive-status__dot drive-status__dot--local"></span>Локальное хранилище (разработка)</span>
+          <span class="drive-status__text">Видео сохраняются в папку media/</span>
+        {% else %}
+          <span class="drive-status__title"><span class="drive-status__dot drive-status__dot--off"></span>Google Диск не подключён</span>
+          {% url 'drive_connect' as drive_connect_url %}
+          {% if drive_connect_url %}<a class="drive-status__link" href="{{ drive_connect_url }}">Подключить</a>{% endif %}
+        {% endif %}
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--ghost btn--block logout-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+          Выйти
+        </button>
+      </form>
+    </div>
+  </aside>
+  <main class="coach-main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
