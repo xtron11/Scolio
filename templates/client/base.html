@@ -24,7 +24,7 @@
     </a>
     <a href="{% url 'client_notifications' %}" class="tabbar__item"{% if tab == "client_notifications" %} aria-current="page"{% endif %}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
-      {% if unread_count %}<span class="badge tabbar__badge" id="unread-badge" aria-label="Непрочитанных: {{ unread_count }}">{{ unread_count }}</span>{% endif %}
+      {% include "notifications/partials/unread_badge.html" %}
       Уведомления
     </a>
     <a href="{% url 'client_progress' %}" class="tabbar__item"{% if tab == "client_progress" %} aria-current="page"{% endif %}>

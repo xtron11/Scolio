@@ -1,0 +1,18 @@
+{# Строка-переключатель уведомлений; меняется сразу (HTMX, ответ заменяет строку). Контекст: t {field,title,sub,on}, profile. #}
+<form class="settings-row" method="post" action="{% url 'client_notify_settings' %}"
+      hx-post="{% url 'client_notify_settings' %}" hx-trigger="change" hx-target="this" hx-swap="outerHTML">
+  {% csrf_token %}
+  <input type="hidden" name="field" value="{{ t.field }}">
+  <div class="settings-row__text">
+    <span class="settings-row__title" id="toggle-{{ t.field }}">{{ t.title }}</span>
+    <span class="settings-row__sub">{{ t.sub }}</span>
+    {% if t.field == "notify_telegram" and not profile.telegram_chat_id %}
+      {% include "accounts/partials/telegram_connect.html" %}
+    {% endif %}
+  </div>
+  <label class="switch">
+    <input type="checkbox" name="on" aria-labelledby="toggle-{{ t.field }}"{% if t.on %} checked{% endif %}>
+    <span class="switch__track" aria-hidden="true"></span>
+  </label>
+  <noscript><button type="submit" class="btn btn--sm btn--secondary">Переключить</button></noscript>
+</form>

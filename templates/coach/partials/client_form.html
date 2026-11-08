@@ -1,0 +1,18 @@
+{# Форма «Новый клиент» внутри шторки; HTMX-ответ заменяет содержимое шторки (ошибки или текст доступа). #}
+<form class="form client-form" method="post" action="{% url 'coach_client_create' %}"
+      hx-post="{% url 'coach_client_create' %}" hx-target="#add-client-body" hx-swap="innerHTML" novalidate>
+  {% csrf_token %}
+  {% include "coach/partials/client_fields.html" %}
+  <div class="field{% if form.password.errors %} field--invalid{% endif %}">
+    <span>Пароль</span>
+    <div class="row">
+      <input class="input input--code grow" type="text" name="password" id="new-client-password" autocomplete="off"
+             spellcheck="false" value="{{ form.password.value|default_if_none:'' }}" required>
+      <button type="button" class="btn btn--outline" data-generate-password="new-client-password"
+              data-alphabet="{{ password_alphabet }}">Сгенерировать</button>
+    </div>
+    {% for e in form.password.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+  </div>
+  {% if form.non_field_errors %}<div class="form-error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <button type="submit" class="btn btn--primary btn--lg">Создать аккаунт</button>
+</form>

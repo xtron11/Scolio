@@ -1,0 +1,92 @@
+{% extends "client/base.html" %}
+{% load static ui %}
+{% block title %}Настройки · Scolio{% endblock %}
+{% block content %}
+<div class="row settings-head">
+  <a href="{% url 'client_booking' %}" class="icon-btn" aria-label="Назад">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  </a>
+  <h1 class="page-title settings-head__title">Настройки</h1>
+</div>
+
+{% with u=request.user %}
+<section class="card card--settings">
+  <div class="row profile-head">
+    <span class="avatar avatar--xl"{% if u.avatar %} role="img" aria-label="Фото профиля"{% endif %}>{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="">{% else %}{{ u.initials }}{% endif %}</span>
+    <div class="stack profile-head__body">
+      <span class="profile-head__name">{{ u.full_name }}</span>
+      <div class="row profile-head__actions">
+        <form method="post" action="{% url 'client_avatar' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label class="btn btn--outline btn--sm file-btn">
+            {% if u.avatar %}Сменить фото{% else %}Загрузить фото{% endif %}
+            <input type="file" name="avatar" accept="image/jpeg,image/png" class="visually-hidden" data-autosubmit>
+          </label>
+          <noscript><button type="submit" class="btn btn--sm btn--secondary">Отправить</button></noscript>
+        </form>
+        {% if u.avatar %}
+          <form method="post" action="{% url 'client_avatar_delete' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--sm btn--ghost">Удалить</button>
+          </form>
+        {% endif %}
+      </div>
+      {% if avatar_error %}<span class="field__error" role="alert">{{ avatar_error }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="info-rows">
+    <div class="info-row"><span class="info-row__label">Фамилия и имя</span><span class="info-row__value">{{ u.full_name }}</span></div>
+    <div class="info-row"><span class="info-row__label">Телефон</span><span class="info-row__value">{{ u.phone|phone }}</span></div>
+    <div class="info-row"><span class="info-row__label">Аккаунт создан</span><span class="info-row__value">{{ u.date_joined|date:"j E Y" }}</span></div>
+  </div>
+  <span class="tiny muted">Данные меняет инструктор</span>
+</section>
+{% endwith %}
+
+<section class="stack settings-group">
+  <h2 class="eyebrow settings-group__title">Уведомления</h2>
+  <div class="card settings-list">
+    {% for t in toggles %}{% include "accounts/partials/notify_toggle.html" %}{% endfor %}
+    <div class="settings-row settings-row--column">
+      <div class="settings-row__text">
+        <span class="settings-row__title">Напоминать о ДЗ в</span>
+        <span class="settings-row__sub">Только если ДЗ не сдано и не было тренировки</span>
+      </div>
+      {% include "accounts/partials/remind_times.html" %}
+    </div>
+  </div>
+</section>
+
+<section class="stack settings-group">
+  <h2 class="eyebrow settings-group__title">Безопасность</h2>
+  <div class="card settings-list">
+    <details class="pwd-details"{% if password_form.errors %} open{% endif %}>
+      <summary class="pwd-details__summary">
+        Сменить пароль
+        <svg class="pwd-details__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      {% include "accounts/partials/password_form.html" %}
+    </details>
+  </div>
+</section>
+
+{% if coach %}
+<section class="card stack coach-contact">
+  <span class="settings-row__title">Инструктор</span>
+  <span class="small coach-contact__line">{{ coach.first_name }} · {{ coach.phone|phone }}</span>
+  <div class="row row--wrap">
+    <a class="btn btn--sm btn--secondary" href="tel:{{ coach.phone }}">Позвонить</a>
+    <a class="btn btn--sm btn--secondary" href="https://wa.me/{{ coach_wa }}" target="_blank" rel="noopener">Написать в WhatsApp</a>
+  </div>
+  <span class="tiny muted">Если нужно изменить данные</span>
+</section>
+{% endif %}
+
+<button type="button" class="btn btn--danger btn--lg btn--block" data-sheet-open="logout-sheet">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+  Выйти из аккаунта
+</button>
+{% url 'logout' as logout_url %}
+{% include "components/sheet.html" with id="logout-sheet" title="Точно выйти?" action=logout_url confirm_label="Выйти" cancel_label="Остаться" danger=True %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endblock %}

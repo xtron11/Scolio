@@ -1,0 +1,131 @@
+"""Таск 02: настройки клиента — аватар, уведомления, пароль, контакт инструктора, выход."""
+import io
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+from PIL import Image
+
+from accounts.models import ClientProfile
+
+AVATAR_ERROR = "Нужна фотография JPG или PNG до 10 МБ"
+
+
+@pytest.fixture(autouse=True)
+def _media(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+
+
+def _image(fmt="PNG", size=(800, 400), color=(200, 30, 30), name="photo.png"):
+    buf = io.BytesIO()
+    Image.new("RGB", size, color).save(buf, format=fmt)
+    return SimpleUploadedFile(name, buf.getvalue(), content_type=f"image/{fmt.lower()}")
+
+
+@pytest.fixture
+def logged(client, client_user):
+    client.force_login(client_user)
+    return client
+
+
+def test_settings_page_shows_readonly_data(logged, client_user, coach_user):
+    html = logged.get(reverse("client_settings")).content.decode()
+    assert "Сапарова Айгерим" in html and "+7 701 111 22 33" in html
+    assert "Аккаунт создан" in html and "Данные меняет инструктор" in html
+    assert 'name="last_name"' not in html  # данные только для чтения
+    assert ">АС<" in html  # без аватара — инициалы
+    # контакт инструктора из БД
+    assert "Алия · +7 701 999 88 77" in html
+    assert 'href="tel:+77019998877"' in html and "https://wa.me/77019998877" in html
+    # выход через шторку подтверждения
+    assert "Выйти из аккаунта" in html and "Точно выйти?" in html
+    assert f'action="{reverse("logout")}"' in html
+
+
+def test_avatar_is_center_cropped_to_256_jpeg(logged, client_user):
+    resp = logged.post(reverse("client_avatar"), {"avatar": _image(size=(800, 400))})
+    assert resp.status_code == 302
+    client_user.refresh_from_db()
+    with Image.open(client_user.avatar.path) as img:
+        assert img.format == "JPEG"
+        assert img.size == (256, 256)
+    assert "Сменить фото" in logged.get(reverse("client_settings")).content.decode()
+
+
+def test_avatar_replace_removes_old_file_and_delete_clears(logged, client_user):
+    logged.post(reverse("client_avatar"), {"avatar": _image()})
+    client_user.refresh_from_db()
+    first = client_user.avatar.path
+    logged.post(reverse("client_avatar"), {"avatar": _image(fmt="JPEG", name="b.jpg")})
+    client_user.refresh_from_db()
+    import os
+    assert not os.path.exists(first) and os.path.exists(client_user.avatar.path)
+    second = client_user.avatar.path
+    logged.post(reverse("client_avatar_delete"))
+    client_user.refresh_from_db()
+    assert not client_user.avatar and not os.path.exists(second)
+
+
+def test_avatar_rejects_not_image(logged, client_user):
+    resp = logged.post(reverse("client_avatar"),
+                       {"avatar": SimpleUploadedFile("x.png", b"not an image", content_type="image/png")})
+    assert resp.status_code == 400
+    assert AVATAR_ERROR in resp.content.decode()
+    client_user.refresh_from_db()
+    assert not client_user.avatar
+
+
+def test_avatar_rejects_over_10mb(logged, client_user):
+    big = SimpleUploadedFile("big.png", b"\x89PNG" + b"0" * (10 * 1024 * 1024 + 1), content_type="image/png")
+    resp = logged.post(reverse("client_avatar"), {"avatar": big})
+    assert resp.status_code == 400 and AVATAR_ERROR in resp.content.decode()
+
+
+@pytest.mark.parametrize("field", ["notify_telegram", "notify_lesson_reminder", "notify_new_slots"])
+def test_toggle_saved_immediately(logged, client_user, field):
+    resp = logged.post(reverse("client_notify_settings"), {"field": field}, HTTP_HX_REQUEST="true")
+    assert resp.status_code == 200
+    assert getattr(ClientProfile.objects.get(user=client_user), field) is False
+    logged.post(reverse("client_notify_settings"), {"field": field}, HTTP_HX_REQUEST="true")
+    assert getattr(ClientProfile.objects.get(user=client_user), field) is True
+
+
+def test_remind_time_saved(logged, client_user):
+    logged.post(reverse("client_notify_settings"), {"remind_hw_at": "off"})
+    assert ClientProfile.objects.get(user=client_user).remind_hw_at == "off"
+    resp = logged.post(reverse("client_notify_settings"), {"remind_hw_at": "23:00"})
+    assert resp.status_code == 400
+    assert ClientProfile.objects.get(user=client_user).remind_hw_at == "off"
+
+
+def test_telegram_without_link_shows_connect_place(logged):
+    html = logged.get(reverse("client_settings")).content.decode()
+    assert "Подключить Telegram" in html
+
+
+def test_telegram_linked_hides_connect(logged, client_user):
+    ClientProfile.objects.filter(user=client_user).update(telegram_chat_id=12345)
+    html = logged.get(reverse("client_settings")).content.decode()
+    assert "Подключить Telegram" not in html
+
+
+def test_change_password_keeps_session(logged, client_user):
+    resp = logged.post(reverse("client_password"), {
+        "old_password": "secret-pass", "new_password1": "new-pass-77", "new_password2": "new-pass-77"})
+    assert "Пароль изменён" in resp.content.decode()
+    client_user.refresh_from_db()
+    assert client_user.check_password("new-pass-77")
+    assert logged.get(reverse("client_settings")).status_code == 200  # сессия жива
+
+
+def test_change_password_errors_in_russian(logged, client_user):
+    html = logged.post(reverse("client_password"), {
+        "old_password": "wrong", "new_password1": "new-pass-77", "new_password2": "other-pass"}).content.decode()
+    assert "Ваш старый пароль введен неправильно" in html
+    client_user.refresh_from_db()
+    assert client_user.check_password("secret-pass")
+
+
+def test_coach_cannot_open_client_settings(client, coach_user):
+    client.force_login(coach_user)
+    assert client.get(reverse("client_settings")).url == reverse("coach_today")

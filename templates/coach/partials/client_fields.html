@@ -1,0 +1,33 @@
+{# Поля клиента: фамилия, имя, телефон (логин), тип занятий. Контекст: form, lesson_types. #}
+<div class="client-fields">
+  <label class="field{% if form.last_name.errors %} field--invalid{% endif %}">
+    Фамилия
+    <input class="input" type="text" name="last_name" placeholder="Иванова" autocomplete="off"
+           value="{{ form.last_name.value|default_if_none:'' }}" required>
+    {% for e in form.last_name.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+  </label>
+  <label class="field{% if form.first_name.errors %} field--invalid{% endif %}">
+    Имя
+    <input class="input" type="text" name="first_name" placeholder="Анна" autocomplete="off"
+           value="{{ form.first_name.value|default_if_none:'' }}" required>
+    {% for e in form.first_name.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+  </label>
+  <label class="field{% if form.phone.errors %} field--invalid{% endif %}">
+    Телефон (это логин)
+    <input class="input" type="tel" name="phone" inputmode="tel" placeholder="+7 7__ ___ __ __" autocomplete="off"
+           value="{{ form.phone.value|default_if_none:'' }}" required>
+    {% for e in form.phone.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+  </label>
+</div>
+<fieldset class="field field--plain">
+  <legend>Тип занятий</legend>
+  <div class="segmented segmented--radio" role="radiogroup" aria-label="Тип занятий">
+    {% for value, label in lesson_types %}
+      <label class="segmented__item">
+        <input type="radio" name="lesson_type" value="{{ value }}"{% if form.lesson_type.value == value %} checked{% endif %}>
+        {% if value == "group" %}Групповые (до 2){% else %}{{ label }}{% endif %}
+      </label>
+    {% endfor %}
+  </div>
+  {% for e in form.lesson_type.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+</fieldset>

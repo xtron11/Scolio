@@ -1,0 +1,10 @@
+{# Место под «Подключить Telegram» (бот ещё не привязан). Саму привязку (URL telegram_link) делает таск 06. #}
+<div class="tg-connect">
+  <span class="tg-connect__text">Бот ещё не подключён — уведомления приходят только на сайт</span>
+  {% url 'telegram_link' as telegram_link_url %}
+  {% if telegram_link_url %}
+    <button type="submit" class="btn btn--sm btn--outline" formaction="{{ telegram_link_url }}" formmethod="post">Подключить Telegram</button>
+  {% else %}
+    <button type="button" class="btn btn--sm btn--outline" disabled>Подключить Telegram</button>
+  {% endif %}
+</div>

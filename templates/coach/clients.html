@@ -1,0 +1,49 @@
+{% extends "coach/base.html" %}
+{% load static ui %}
+{# Простой список клиентов (таск 02); таблицу статистики строит таск 05. #}
+{% block title %}Клиенты и статистика · Scolio{% endblock %}
+{% block content %}
+<div class="coach-head">
+  <div>
+    <h1 class="page-title page-title--lg">Клиенты и статистика</h1>
+    <p class="page-subtitle">{{ count_label }}</p>
+  </div>
+  <button type="button" class="btn btn--primary btn--add" data-sheet-open="add-client">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Добавить клиента
+  </button>
+</div>
+
+{% if clients %}
+  <div class="card card--flush table-wrap">
+    <table class="table clients-list">
+      <thead><tr><th scope="col">Клиент</th><th scope="col">Тип занятий</th></tr></thead>
+      <tbody>
+        {% for c in clients %}
+          <tr>
+            <td>
+              <div class="row">
+                <span class="avatar{% if forloop.counter|divisibleby:2 %} avatar--peach{% else %} avatar--alt{% endif %}">{% if c.avatar %}<img src="{{ c.avatar.url }}" alt="">{% else %}{{ c.initials }}{% endif %}</span>
+                <div class="stack clients-list__who">
+                  <a class="clients-list__name" href="{% url 'coach_client_edit' c.pk %}">{{ c.full_name }}</a>
+                  <span class="tiny muted">{{ c.phone|phone }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              {% with lt=c.profile.lesson_type %}
+                <span class="status status--{{ lt|default:'individual' }}">{% if lt == "group" %}Группа{% else %}Индивидуальные{% endif %}</span>
+              {% endwith %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">Клиентов пока нет — добавьте первого.</div>
+{% endif %}
+
+{% include "components/sheet.html" with id="add-client" title="Новый клиент" body_template="coach/partials/client_form.html" cancel_label="Закрыть" %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endblock %}

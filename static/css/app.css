@@ -442,3 +442,97 @@ body.sheet-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* === T02: клиенты, настройки, уведомления === */
+/* инструктор: список клиентов и шторка «Новый клиент» */
+.btn--add { min-height: 48px; padding: 0 20px; gap: 8px; border-radius: var(--radius-btn-lg); }
+.clients-list__who { gap: 2px; }
+.clients-list__name { font-size: 15px; font-weight: 700; color: var(--text); text-decoration: none; }
+.clients-list__name:hover { color: var(--primary-dark); text-decoration: underline; }
+.client-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.field--plain { margin: 0; padding: 0; border: 0; min-width: 0; }
+.field--plain legend { padding: 0; margin-bottom: 6px; }
+.segmented--radio, .segmented--plain { background: var(--muted-bg); border: 0; gap: 4px; }
+.segmented--radio .segmented__item {
+  display: flex; align-items: center; justify-content: center; position: relative; text-align: center; color: var(--text-2);
+}
+.segmented--radio .segmented__item input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmented--radio .segmented__item:has(input:checked) {
+  background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(28, 43, 39, 0.12);
+}
+.segmented--radio .segmented__item:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.input--code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; background: var(--bg); }
+.credentials { display: flex; flex-direction: column; gap: 14px; }
+.credentials__head { display: flex; align-items: center; gap: 10px; color: var(--primary-dark); }
+.credentials__title { font-size: 18px; font-weight: 800; color: var(--text); }
+.credentials__text {
+  margin: 0; padding: 16px; background: var(--bg); border-radius: var(--radius-btn-lg);
+  font-family: inherit; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+}
+
+/* клиент: настройки */
+.settings-head { gap: 8px; }
+.settings-head__title { font-size: 24px; }
+.card--settings { padding: 18px; border-radius: 20px; display: flex; flex-direction: column; gap: 16px; }
+.profile-head { gap: 16px; align-items: center; }
+.profile-head__body { gap: 4px; min-width: 0; }
+.profile-head__name { font-size: 19px; font-weight: 800; }
+.profile-head__actions { gap: 8px; margin-top: 4px; }
+.avatar--xl { width: 76px; height: 76px; font-size: 26px; }
+.file-btn { position: relative; cursor: pointer; }
+.file-btn:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.info-rows { display: flex; flex-direction: column; border-top: 1px solid var(--divider); }
+.info-row { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; font-size: 14px; }
+.info-row + .info-row { border-top: 1px solid var(--divider); }
+.info-row__label { color: var(--text-2); }
+.info-row__value { font-weight: 700; text-align: right; }
+.settings-group { gap: 8px; }
+.settings-group__title { margin-left: 4px; font-weight: 800; }
+.settings-list { padding: 4px 16px; border-radius: 20px; }
+.settings-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+.settings-list > * + * { border-top: 1px solid var(--divider); }
+.settings-row--column { flex-direction: column; align-items: stretch; gap: 10px; }
+.settings-row__text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.settings-row__title { font-size: 15px; font-weight: 700; }
+.settings-row__sub { font-size: 13px; color: var(--text-2); }
+.segmented--plain .segmented__item { color: var(--text); background: var(--surface); }
+.segmented--plain .segmented__item[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.tg-connect { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.tg-connect__text { font-size: 13px; color: var(--peach-text); }
+.pwd-details__summary {
+  min-height: 56px; display: flex; align-items: center; justify-content: space-between;
+  font-size: 15px; font-weight: 700; cursor: pointer; list-style: none;
+}
+.pwd-details__summary::-webkit-details-marker { display: none; }
+.pwd-details__chevron { color: var(--text-2); transition: transform 0.15s; }
+.pwd-details[open] .pwd-details__chevron { transform: rotate(180deg); }
+.pwd-form { padding: 4px 0 16px; gap: 10px; }
+.pwd-form__saved { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
+.coach-contact { gap: 6px; border-radius: 20px; }
+.coach-contact__line { color: var(--text-3); font-size: 14px; }
+
+/* клиент: уведомления */
+.notif-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.notif-list { gap: 14px; }
+.notif {
+  display: flex; gap: 12px; padding: 14px 14px 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+}
+.notif--unread { border: 1.5px solid var(--primary-border); }
+.notif__icon {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-btn);
+  display: flex; align-items: center; justify-content: center;
+}
+.notif__icon--ok { background: var(--primary-light); color: var(--primary-dark); }
+.notif__icon--warn { background: var(--peach-light); color: var(--peach-text); }
+.notif__body { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.notif__top { display: flex; justify-content: space-between; gap: 8px; }
+.notif__title { font-size: 15px; font-weight: 800; }
+.notif__time { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.notif__text { font-size: 14px; line-height: 1.45; color: var(--text-3); }
+.notif__action {
+  align-self: flex-start; margin-top: 4px; min-height: 36px;
+  display: flex; align-items: center; font-size: 14px; font-weight: 700; text-decoration: none;
+}
+.notif__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--badge); flex-shrink: 0; margin-top: 6px; }
+.notif-tg { margin-top: 4px; padding: 2px 16px; }

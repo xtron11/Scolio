@@ -1,0 +1,2 @@
+{# Счётчик непрочитанных на вкладке «Уведомления». Обёртка с id есть всегда — для hx-swap-oob. #}
+<span id="unread-badge"{% if oob %} hx-swap-oob="true"{% endif %}{% if not unread_count %} hidden{% endif %}>{% if unread_count %}<span class="badge tabbar__badge" aria-label="Непрочитанных: {{ unread_count }}">{{ unread_count }}</span>{% endif %}</span>

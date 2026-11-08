@@ -3,6 +3,8 @@ from django.contrib.auth import authenticate
 
 from core.phone import PHONE_ERROR, normalize_phone
 
+from .models import LessonType, User
+
 LOGIN_ERROR = "Неверный телефон или пароль"
 
 
@@ -29,3 +31,57 @@ class LoginForm(forms.Form):
             if self.user is None:
                 raise forms.ValidationError(LOGIN_ERROR)
         return data
+
+
+PHONE_TAKEN = "Этот телефон уже занят другим аккаунтом"
+AVATAR_ERROR = "Нужна фотография JPG или PNG до 10 МБ"
+AVATAR_MAX_BYTES = 10 * 1024 * 1024
+
+
+class ClientDataForm(forms.Form):
+    """Данные клиента, которые меняет инструктор: фамилия, имя, телефон (логин), тип занятий."""
+
+    last_name = forms.CharField(label="Фамилия", max_length=150)
+    first_name = forms.CharField(label="Имя", max_length=150)
+    phone = forms.CharField(label="Телефон (это логин)", max_length=32)
+    lesson_type = forms.ChoiceField(label="Тип занятий", choices=LessonType.choices, initial=LessonType.INDIVIDUAL)
+
+    def __init__(self, *args, instance=None, **kwargs):
+        self.instance = instance
+        super().__init__(*args, **kwargs)
+
+    def clean_phone(self):
+        try:
+            phone = normalize_phone(self.cleaned_data["phone"])
+        except ValueError:
+            raise forms.ValidationError(PHONE_ERROR)
+        taken = User.objects.filter(phone=phone)
+        if self.instance is not None:
+            taken = taken.exclude(pk=self.instance.pk)
+        if taken.exists():
+            raise forms.ValidationError(PHONE_TAKEN)
+        return phone
+
+
+class NewClientForm(ClientDataForm):
+    password = forms.CharField(label="Пароль", min_length=6, max_length=64)
+
+
+class AvatarForm(forms.Form):
+    avatar = forms.FileField(error_messages={"required": AVATAR_ERROR})
+
+    def clean_avatar(self):
+        from PIL import Image, UnidentifiedImageError
+
+        f = self.cleaned_data["avatar"]
+        if f.size > AVATAR_MAX_BYTES:
+            raise forms.ValidationError(AVATAR_ERROR)
+        try:
+            image = Image.open(f)
+            image.verify()
+            if image.format not in ("JPEG", "PNG"):
+                raise forms.ValidationError(AVATAR_ERROR)
+        except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
+            raise forms.ValidationError(AVATAR_ERROR)
+        f.seek(0)
+        return f

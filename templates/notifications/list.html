@@ -1,0 +1,10 @@
+{% extends "client/base.html" %}
+{% block title %}Уведомления · Scolio{% endblock %}
+{% block content %}
+{% include "notifications/partials/list.html" %}
+{% if telegram_toggle %}
+  <div class="card notif-tg">
+    {% include "accounts/partials/notify_toggle.html" with t=telegram_toggle %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{# Шапка «Уведомления» + список. HTMX-ответ «Прочитать все» заменяет этот блок и (oob) счётчик в меню. #}
+<div class="stack notif-list" id="notif-list">
+  <div class="notif-head">
+    <div>
+      <h1 class="page-title">Уведомления</h1>
+      <p class="page-subtitle">{% if unread_total %}Новых: {{ unread_total }}{% else %}Всё прочитано{% endif %}</p>
+    </div>
+    {% if unread_total %}
+      <form method="post" action="{% url 'notifications_read_all' %}"
+            hx-post="{% url 'notifications_read_all' %}" hx-target="#notif-list" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--link">Прочитать все</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% for item in items %}
+    <article class="notif{% if item.unread %} notif--unread{% endif %}">
+      <span class="notif__icon notif__icon--{{ item.n.kind }} notif__icon--{{ item.tone }}" aria-hidden="true">
+        {% if item.icon == "calendar" %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        {% elif item.icon == "moved" %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+        {% elif item.icon == "checked" %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>
+        {% elif item.icon == "cancelled" %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+        {% else %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{% endif %}
+      </span>
+      <div class="notif__body">
+        <div class="notif__top">
+          <span class="notif__title">{{ item.title }}</span>
+          <span class="notif__time">{{ item.time }}</span>
+        </div>
+        <span class="notif__text">{{ item.n.text }}</span>
+        <a class="notif__action" href="{% url 'notification_open' item.n.pk %}">{{ item.action }} →</a>
+      </div>
+      {% if item.unread %}<span class="notif__dot" aria-label="Не прочитано"></span>{% endif %}
+    </article>
+  {% empty %}
+    <div class="empty">Пока уведомлений нет</div>
+  {% endfor %}
+</div>
+{% if oob %}{% include "notifications/partials/unread_badge.html" with unread_count=unread_total %}{% endif %}
