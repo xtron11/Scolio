@@ -312,7 +312,8 @@ a.tile:hover { color: var(--text); border-color: var(--primary); }
   border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--text-3);
   font-size: 14px; font-weight: 700; cursor: pointer;
 }
-.segmented__item[aria-pressed="true"], .segmented__item.is-active, .segmented__item:has(input:checked) {
+/* префикс .segmented — чтобы выбранный пункт весил больше правил модификаторов (--plain, --tabs, --radio) */
+.segmented .segmented__item[aria-pressed="true"], .segmented .segmented__item.is-active, .segmented .segmented__item:has(input:checked) {
   background: var(--seg-on-bg); color: var(--seg-on-text); box-shadow: var(--seg-on-shadow);
 }
 .segmented__item input { position: absolute; opacity: 0; width: 1px; height: 1px; }

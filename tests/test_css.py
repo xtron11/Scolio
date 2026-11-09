@@ -85,3 +85,24 @@ def test_inline_ts_link_has_vertical_padding():
     body = _body_of(".ts-link")
     padding = re.search(r"padding:\s*([^;]+);", body).group(1).split()
     assert int(padding[0].rstrip("px")) > 0
+
+
+def _specificity(selector):
+    """Грубая специфичность (id, class/attr/pseudo-class, tag); :has() считается по аргументу."""
+    sel = re.sub(r"\[[^\]]*\]", ".a", selector)
+    has = re.findall(r":has\(([^)]*)\)", sel)
+    sel = re.sub(r":has\([^)]*\)", "", sel)
+    classes = len(re.findall(r"\.[\w-]+|:(?!:)[\w-]+", sel))
+    tags = len(re.findall(r"(?:^|[\s>+~])[a-z][\w-]*", sel))
+    extra = max((_specificity(h) for h in has), default=(0, 0, 0))
+    return (0, classes + extra[1], tags + extra[2])
+
+
+@pytest.mark.parametrize("modifier", ["--plain", "--tabs", "--radio"])
+def test_selected_segment_outweighs_modifier_item_rule(modifier):
+    """Регрессия: выбранный (aria-pressed) пункт не должен перебиваться фоном/цветом модификатора."""
+    base = f".segmented{modifier} .segmented__item"
+    base_spec = max(_specificity(s) for head, body in RULES for s in _selectors(head)
+                    if s == base and re.search(r"background|(?<![-\w])color", body))
+    pressed = [s for head, _ in RULES for s in _selectors(head) if 'segmented__item[aria-pressed="true"]' in s]
+    assert pressed and min(_specificity(s) for s in pressed) > base_spec, (pressed, base_spec)
