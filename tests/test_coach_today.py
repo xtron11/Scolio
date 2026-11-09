@@ -67,7 +67,7 @@ def test_today_shows_tiles_schedule_and_people(coach, make_client):
     slot(start=time(14))
     html = coach.get(reverse("coach_today")).content.decode()
     for text in ["Тренировок сегодня", "2 клиента · свободных окон: 2", "ДЗ ждут проверки", "Сдали ДЗ сегодня",
-                 "Сдают ДЗ за 7 дней", "Расписание на сегодня", "Группа · 1 из 2", "Индивидуальная",
+                 "Сдают ДЗ за 7 дней", "Расписание", "Дни, на которые созданы записи", "Группа · 1 из 2", "Индивидуальная",
                  "Айгерим Сапарова", "Дана Касымова", "Никто не записан", "Отметить приход", "+ Записать клиента",
                  "Понедельник, 9 ноября", "Доброе утро, Алия"]:
         assert text in html, text
@@ -78,7 +78,7 @@ def test_attend_toggles_without_notification(coach, client_user):
     response = act(coach, booking, "attend")
     booking.refresh_from_db()
     assert booking.attended and "Пришёл ✓" in response.content.decode()
-    assert not Notification.objects.exists()
+    assert not Notification.objects.filter(user=client_user).exists()
     act(coach, booking, "attend")
     booking.refresh_from_db()
     assert not booking.attended
@@ -217,9 +217,9 @@ def test_not_submitted_panel_excludes_trainees_and_collapses(coach, make_client)
     trainee = old_client(make_client, phone="+77010000299", first_name="Тренер", last_name="Тренируется")
     book(trainee, slot())
     html = coach.get(reverse("coach_today")).content.decode()
-    assert "6 человек" in html and "+2" in html
-    assert "Имя0 Ф." in html and "Тренер Т." not in html
-    assert "Автоматическое напоминание уйдёт в 20:00" in html
+    assert "6 человек" in html and "Показать всех (6)" in html
+    assert "Имя0 Ф." in html and "Имя5 Ф." in html and "Тренер Т." not in html
+    assert "Автоматическое напоминание" not in html
 
 
 def test_remind_all_sends_and_updates_panel(coach, make_client):

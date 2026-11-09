@@ -995,3 +995,64 @@ a.hw-tile:hover { color: var(--text); border-color: var(--primary); }
 .coach-settings__text { font-size: 14px; color: var(--text-3); }
 .coach-settings__quota { gap: 6px; }
 .coach-settings__btn, .coach-settings__logout { align-self: flex-start; }
+
+/* === V02: расписание по дням, автоприход, «Создать запись» с правкой окон === */
+/* «Расписание»: полоса дней (макеты 06, 12) */
+.today-schedule { min-width: 0; }  /* полоса дней прокручивается внутри, а не растягивает сетку */
+.day-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 4px; }
+.day-tab {
+  flex-shrink: 0; min-width: 92px; min-height: 56px; padding: 0 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1px solid var(--border); border-radius: var(--radius-btn-lg);
+  background: var(--surface); color: var(--text); text-decoration: none;
+}
+.day-tab:hover { border-color: var(--primary); color: var(--text); }
+.day-tab[aria-current="date"], .day-tab[aria-current="date"]:hover { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.day-tab__label { font-size: 14px; font-weight: 800; }
+.day-tab__count { font-size: 12px; font-weight: 600; opacity: 0.85; }
+.day-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding-top: 4px; }
+.day-head__title { font-size: 16px; font-weight: 800; }
+.day-head__hint { font-size: 12px; color: var(--text-2); }
+.status--came { padding: 8px 12px; border-radius: var(--radius-field); font-size: 13px; }
+.waiting-chips__rest:not([hidden]) { display: contents; }
+.waiting-chips__toggle { font-size: 13px; font-weight: 800; }
+
+/* «Создать запись»: точки дней, «Своя» длительность, уже созданные и новые окна (макеты 07, 13) */
+.day-pick__dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.day-pick__dot--on { background: var(--badge); }
+.day-pick:has(input:checked) .day-pick__dot--on { background: var(--on-primary); }
+.slots-legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.slots-legend__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--badge); flex-shrink: 0; }
+.duration-picks { align-items: center; }
+.duration-custom { display: none; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-3); }
+.slots-form:has(#dur-custom:checked) .duration-custom { display: flex; }
+.input--minutes { width: 88px; padding: 0 10px; }
+.slots-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.slots-existing { display: flex; flex-direction: column; gap: 10px; border-color: var(--peach-accent); }
+.existing-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 6px 4px 6px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-btn);
+}
+.existing-row__time { width: 110px; font-size: 15px; font-weight: 800; }
+.existing-row__who { flex: 1 1 140px; min-width: 0; font-size: 13px; color: var(--text-2); }
+.existing-row__who--booked { color: var(--text); font-weight: 700; }
+.existing-row__remove { color: var(--danger); }
+.existing-row__note { font-size: 12px; color: var(--text-2); }
+.sheet__when { font-size: 15px; font-weight: 700; }
+.sheet__actions--row { flex-direction: row; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.window-row { display: flex; flex-direction: column; gap: 4px; }
+.window-row__main {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 4px 6px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-btn);
+}
+.window-row--error .window-row__main { border-color: var(--danger); }
+.window-row__time { width: auto; min-width: 96px; padding: 0 8px; font-weight: 700; }
+.window-row__dash { color: var(--text-2); }
+.window-row__len { min-width: 64px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.window-row__remove { color: var(--text-2); }
+.window-row__error { padding-left: 12px; font-size: 12px; font-weight: 700; }
+.window-add { align-self: flex-start; }
+@media (max-width: 899px) {
+  .existing-row__time { width: auto; }
+  .window-row__time { min-width: 0; flex: 1 1 90px; }
+}

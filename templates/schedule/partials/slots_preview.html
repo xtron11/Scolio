@@ -1,42 +1,77 @@
-{# Правая колонка «Получится»: окна по дням, переключатель типа, «Убрать», итог и кнопка. Перерисовывается при каждом изменении формы. #}
-<div class="row row--between">
-  <h2 class="section-title section-title--lg">Получится</h2>
-  <span class="small muted">{{ range_label }}</span>
-</div>
-
-{% if error %}
-  <p class="field__error" role="alert">{{ error }}</p>
-{% elif not has_days %}
-  <p class="muted small">Выберите хотя бы один день слева.</p>
-{% elif not groups %}
-  <p class="muted small">В этот интервал не помещается ни одно занятие.</p>
-{% endif %}
-
-{% for g in groups %}
-  <div class="preview-day">
-    <h3 class="preview-day__title">{{ g.title }}</h3>
-    {% for s in g.rows %}
-      <div class="preview-row{% if s.off or s.exists %} preview-row--off{% endif %}">
-        <span class="preview-row__time">{{ s.label }}</span>
-        {% if s.exists %}
-          <span class="status">уже есть</span>
+{% comment %}Правая колонка «Создать запись»: уже созданные окна выбранных дней («Убрать», «Удалить окно?»), новые окна
+   с правкой времени и ошибками пересечения, итог и кнопка. Перерисовывается при каждом изменении формы.
+   Контекст — schedule.views._slot_form.{% endcomment %}
+{% for g in existing %}
+  <section class="card card--lg slots-existing" aria-label="Уже создано · {{ g.title }}">
+    <div class="row row--between">
+      <h2 class="section-title">Уже создано · {{ g.title }}</h2>
+      <span class="small muted">{{ g.count }}</span>
+    </div>
+    {% for r in g.rows %}
+      <div class="existing-row">
+        <span class="existing-row__time">{{ r.label }}</span>
+        <span class="status {% if r.group %}status--group{% else %}status--individual{% endif %}">{{ r.kind_label }}</span>
+        <span class="existing-row__who{% if r.booked %} existing-row__who--booked{% endif %}">{{ r.who }}</span>
+        {% if r.started %}
+          <span class="existing-row__note">Уже началось</span>
+        {% elif r.booked %}
+          <button type="button" class="btn btn--ghost btn--sm existing-row__remove" data-sheet-open="slot-del-{{ r.slot.pk }}">Убрать</button>
+          <div class="sheet-backdrop" id="slot-del-{{ r.slot.pk }}" hidden>
+            <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="slot-del-{{ r.slot.pk }}-title">
+              <span class="sheet__handle" aria-hidden="true"></span>
+              <h2 class="sheet__title" id="slot-del-{{ r.slot.pk }}-title">Удалить окно?</h2>
+              <span class="sheet__when">{{ r.when }}</span>
+              <p class="sheet__text">Вы уверены? На это время {{ r.booked_word }}: <b>{{ r.names }}</b>. Запись будет отменена, {{ r.notice }} уведомление.</p>
+              <div class="sheet__actions sheet__actions--row">
+                <button type="button" class="btn btn--lg btn--outline" data-sheet-close>Отмена</button>
+                <button type="button" class="btn btn--lg btn--danger-solid" hx-post="{% url 'coach_slot_delete' r.slot.pk %}">Да, удалить</button>
+              </div>
+            </div>
+          </div>
+          <noscript><span class="existing-row__note">Вы уверены? Запись будет отменена, {{ r.notice }} уведомление.</span>
+            <button class="btn btn--danger btn--sm" formaction="{% url 'coach_slot_delete' r.slot.pk %}" formmethod="post">Да, удалить</button></noscript>
         {% else %}
-          <button type="button" class="chip chip--kind{% if s.kind == 'group' %} chip--group{% endif %}" data-kind-toggle="{{ s.key }}" data-kind="{{ s.kind }}">{% if s.kind == "group" %}Группа · до 2{% else %}Индивидуальная{% endif %}</button>
-          {% if s.override %}<input type="hidden" name="kind_{{ s.key }}" value="{{ s.override }}">{% endif %}
-          <span class="grow"></span>
-          <button type="button" class="btn btn--ghost btn--sm preview-row__off" data-off-toggle="{{ s.key }}">{% if s.off %}Вернуть{% else %}Убрать{% endif %}</button>
-          {% if s.off %}<input type="hidden" name="off" value="{{ s.key }}">{% endif %}
+          <button type="button" class="btn btn--ghost btn--sm existing-row__remove" hx-post="{% url 'coach_slot_delete' r.slot.pk %}">Убрать</button>
+          <noscript><button class="btn btn--ghost btn--sm existing-row__remove" formaction="{% url 'coach_slot_delete' r.slot.pk %}" formmethod="post">Убрать</button></noscript>
         {% endif %}
       </div>
     {% endfor %}
-  </div>
+  </section>
 {% endfor %}
 
-<div class="panel slots-summary">
-  <span class="slots-summary__text">{{ summary }}</span>
-  <label class="checkbox">
-    <input type="checkbox" name="notify"{% if notify %} checked{% endif %}>
-    Отправить клиентам уведомление о новой записи
-  </label>
-</div>
-<button type="submit" class="btn btn--primary btn--lg btn--block"{% if not can_create %} disabled{% endif %}>Создать запись</button>
+<section class="card card--lg slots-panel slots-panel--preview" aria-labelledby="new-windows-title">
+  <div class="row row--between">
+    <h2 class="section-title section-title--lg" id="new-windows-title">Новые окна</h2>
+    <button type="button" class="btn btn--ghost btn--sm" data-windows-reset>Сбросить по шаблону</button>
+  </div>
+  <span class="small muted">Время можно поменять у любого окна — длительность пересчитается</span>
+
+  {% if error %}<p class="field__error" role="alert">{{ error }}</p>{% endif %}
+  {% if windows or edited %}<input type="hidden" name="windows" value="1">{% endif %}
+
+  {% for w in windows %}
+    <div class="window-row{% if w.error %} window-row--error{% endif %}" data-window>
+      <div class="window-row__main">
+        <input class="input window-row__time" type="time" name="win_start" value="{{ w.start }}" step="300" aria-label="Начало окна">
+        <span class="window-row__dash" aria-hidden="true">–</span>
+        <input class="input window-row__time" type="time" name="win_end" value="{{ w.end }}" step="300" aria-label="Конец окна">
+        <span class="window-row__len">{{ w.len }}</span>
+        <button type="button" class="chip chip--kind{% if w.group %} chip--group{% endif %}" data-kind-toggle>{{ w.kind_label }}</button>
+        <input type="hidden" name="win_kind" value="{{ w.kind }}">
+        <span class="grow"></span>
+        <button type="button" class="btn btn--ghost btn--sm window-row__remove" data-window-remove>Убрать</button>
+      </div>
+      {% if w.error %}<span class="field__error window-row__error" role="alert">{{ w.error }}</span>{% endif %}
+    </div>
+  {% endfor %}
+  <button type="button" class="btn btn--dashed btn--sm window-add" data-window-add>+ Добавить окно</button>
+
+  <div class="panel slots-summary">
+    <span class="slots-summary__text">{{ summary }}</span>
+    <label class="checkbox">
+      <input type="checkbox" name="notify"{% if notify %} checked{% endif %}>
+      Отправить клиентам уведомление о новой записи
+    </label>
+  </div>
+  <button type="submit" class="btn btn--primary btn--lg btn--block" data-create{% if not can_create %} disabled{% endif %}>Создать запись</button>
+</section>

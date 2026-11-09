@@ -1,9 +1,10 @@
 """Вся бизнес-логика записи. Вьюхи ничего не проверяют сами — только вызывают эти функции."""
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
+from typing import NamedTuple
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.urls import reverse
 from django.utils import timezone
 
@@ -17,8 +18,10 @@ from . import dates
 from .models import Booking, Slot, TimeTemplate
 
 ACTIVE = Booking.Status.ACTIVE
-DURATIONS = (45, 60, 90)
+DURATION_MIN, DURATION_MAX = 15, 240
+DURATIONS = (45, 60, 90)  # пресеты; «Своя» — любое целое DURATION_MIN..DURATION_MAX
 TAKEN_MESSAGE = "Это время только что заняли — выберите другое"
+PAST_MESSAGE = "Это время уже прошло — выберите другое"
 TODAY_NO_CANCEL = "Тренировка сегодня — отменить уже нельзя"
 
 
@@ -46,8 +49,9 @@ def _active_count(slot) -> int:
     return slot.bookings.filter(status=ACTIVE).count()
 
 
-def _slot_started(slot, now: datetime) -> bool:
-    return timeutil.local_dt(slot.date, slot.start_time) <= now
+def slot_started(slot, now: datetime | None = None) -> bool:
+    """Окно уже началось (начало <= сейчас по Алматы)."""
+    return timeutil.local_dt(slot.date, slot.start_time) <= (now or timeutil.now_local())
 
 
 def _day_conflict(client, d: date, exclude_pk=None):
@@ -66,7 +70,7 @@ def _state(slot, active_count: int, my_booking, now: datetime) -> str:
     """my_booking — активная запись клиента на день окна (или None)."""
     if my_booking is not None and my_booking.slot_id == slot.pk:
         return "mine"
-    if _slot_started(slot, now):
+    if slot_started(slot, now):
         return "blocked"
     if active_count >= slot.capacity:
         return "full"
@@ -112,8 +116,8 @@ def book(client, slot_id) -> Booking:
             raise BookingError("Это окно больше недоступно — выберите другое")
         if slot.kind != kind:
             raise BookingError("Это окно для другого типа занятий")
-        if _slot_started(slot, timeutil.now_local()):
-            raise BookingError("Это время уже прошло — выберите другое")
+        if slot_started(slot, timeutil.now_local()):
+            raise BookingError(PAST_MESSAGE)
         existing = _day_conflict(client, slot.date)
         if existing is not None:
             if existing.slot_id == slot.pk:
@@ -223,6 +227,8 @@ def coach_book(client_id, slot_id) -> Booking:
         slot = Slot.objects.select_for_update().filter(pk=slot_id).first()
         if slot is None:
             raise BookingError("Окно не найдено")
+        if slot_started(slot):
+            raise BookingError(PAST_MESSAGE)
         if slot.kind != client_kind(client):
             raise BookingError("У клиента другой тип занятий")
         _check_place(slot, client)
@@ -238,7 +244,7 @@ def move_targets(booking, d: date) -> list:
 
 
 def move_targets_many(bookings, d: date) -> dict:
-    """move_targets для нескольких записей разом: {booking.pk: [Slot]} — два запроса на всех."""
+    """move_targets для нескольких записей разом: {booking.pk: [Slot]} — два запроса на всех. Начавшиеся окна не предлагаются."""
     bookings = list(bookings)
     result = {b.pk: [] for b in bookings}
     if d < timeutil.today() or not bookings:
@@ -247,8 +253,9 @@ def move_targets_many(bookings, d: date) -> dict:
     for cid, pk in (Booking.objects.filter(date=d, status=ACTIVE, client_id__in={b.client_id for b in bookings})
                     .values_list("client_id", "pk")):
         busy[cid].add(pk)
+    now = timeutil.now_local()
     free = [s for s in Slot.objects.filter(date=d).annotate(active=Count("bookings", filter=Q(bookings__status=ACTIVE)))
-            if s.active < s.capacity]
+            if s.active < s.capacity and not slot_started(s, now)]
     for b in bookings:
         if busy[b.client_id] - {b.pk}:
             continue
@@ -267,6 +274,8 @@ def coach_move(booking_id, new_slot_id) -> Booking:
             raise BookingError("Окно не найдено")
         if slot.pk == old_slot.pk:
             raise BookingError("Клиент уже записан на это окно")
+        if slot_started(slot):
+            raise BookingError(PAST_MESSAGE)
         if slot.kind != old_slot.kind:
             raise BookingError("Можно перенести только в окно того же типа")
         _check_place(slot, booking.client, exclude_pk=booking.pk)
@@ -295,11 +304,14 @@ def coach_cancel(booking_id) -> Booking:
     return booking
 
 
+RESTORABLE = (Booking.Status.CANCELLED_BY_COACH, Booking.Status.NO_SHOW)
+
+
 def coach_restore(booking_id) -> Booking:
-    """Вернуть отменённую инструктором тренировку, если место и день клиента свободны."""
+    """Вернуть отменённую инструктором тренировку или снять «Не пришёл», если место и день клиента свободны."""
     with transaction.atomic():
         booking = _lock_booking(booking_id)
-        if booking.status != Booking.Status.CANCELLED_BY_COACH:
+        if booking.status not in RESTORABLE:
             raise BookingError("Вернуть можно только отменённую тренировку")
         slot = Slot.objects.select_for_update().get(pk=booking.slot_id)
         _check_place(slot, booking.client, exclude_pk=booking.pk)
@@ -318,7 +330,7 @@ def coach_remove(booking_id) -> Booking:
     """Убрать с тренировки: строка исчезает из окна, ДЗ за этот день снова нужно."""
     with transaction.atomic():
         booking = _lock_booking(booking_id)
-        if booking.status not in (ACTIVE, Booking.Status.CANCELLED_BY_COACH):
+        if booking.status not in (ACTIVE, *RESTORABLE):
             raise BookingError("Запись уже не активна")
         booking.status, booking.attended = Booking.Status.REMOVED_BY_COACH, False
         booking.save(update_fields=["status", "attended"])
@@ -338,6 +350,34 @@ def toggle_attended(booking_id) -> Booking:
     return booking
 
 
+def mark_no_show(booking_id) -> Booking:
+    """«Не пришёл»: только активная запись на начавшееся окно. Клиенту — уведомление, ДЗ за день снова нужно."""
+    with transaction.atomic():
+        booking = _lock_booking(booking_id)
+        if booking.status != ACTIVE:
+            raise BookingError("Запись не активна")
+        if not slot_started(booking.slot):
+            raise BookingError("Тренировка ещё не началась")
+        booking.status, booking.attended = Booking.Status.NO_SHOW, False
+        booking.save(update_fields=["status", "attended"])
+    notify(booking.client, Notification.Kind.NO_SHOW,
+           f"Вы не пришли на тренировку {dates.slot_when(booking.slot)} — пришлите ДЗ за этот день",
+           _link("client_homework"))
+    return booking
+
+
+def attendance(booking, now: datetime | None = None) -> str:
+    """Для отображения: «auto» — активна и окно началось; «marked» — ранняя ручная отметка;
+    «waiting» — активна до начала; «no_show»; «cancelled» — остальные статусы."""
+    if booking.status == Booking.Status.NO_SHOW:
+        return "no_show"
+    if booking.status != ACTIVE:
+        return "cancelled"
+    if slot_started(booking.slot, now):
+        return "auto"
+    return "marked" if booking.attended else "waiting"
+
+
 def bookable_clients(slot) -> list:
     """Активные клиенты типа окна, не записанные в этот день, — по фамилии."""
     busy = Booking.objects.filter(date=slot.date, status=ACTIVE).values("client_id")
@@ -345,7 +385,77 @@ def bookable_clients(slot) -> list:
                 .exclude(pk__in=busy).order_by("last_name", "first_name", "pk"))
 
 
+# ---------- расписание инструктора по дням ----------
+
+SHOWN_STATUSES = (ACTIVE, Booking.Status.CANCELLED_BY_COACH, Booking.Status.NO_SHOW)
+
+
+def schedule_days(today: date) -> list:
+    """Полоса «Дни, на которые созданы записи»: сегодня (всегда) и каждый будущий день с окнами.
+    → [{"date", "label", "people"}], people — число активных записей."""
+    people = defaultdict(int)
+    for d, n in (Slot.objects.filter(date__gte=today).values("date")
+                 .annotate(people=Count("bookings", filter=Q(bookings__status=ACTIVE)))
+                 .values_list("date", "people")):
+        people[d] += n
+    days = sorted(set(people) | {today})
+    return [{"date": d, "label": "Сегодня" if d == today else f"{dates.WEEKDAYS_SHORT[d.weekday()]} {d.day}",
+             "people": people[d]} for d in days]
+
+
+def day_rows(d: date, now: datetime) -> list:
+    """Окна дня для расписания инструктора: люди (активные, отменённые инструктором, «Не пришёл») с attendance,
+    заполненность, кандидаты «+ Записать клиента» (только у не начавшихся окон), цели переноса."""
+    people_qs = (Booking.objects.filter(status__in=SHOWN_STATUSES)
+                 .select_related("client", "client__profile").order_by("created_at", "pk"))
+    slots = list(Slot.objects.filter(date=d).prefetch_related(
+        Prefetch("bookings", queryset=people_qs, to_attr="shown")).order_by("start_time"))
+    all_targets = move_targets_many([b for s in slots for b in s.shown if b.status == ACTIVE], d)
+    is_today = d == now.date()
+    rows = []
+    for slot in slots:
+        started = slot_started(slot, now)
+        active = sum(1 for b in slot.shown if b.status == ACTIVE)
+        group = slot.kind == LessonType.GROUP
+        people = []
+        for booking in slot.shown:
+            booking.slot = slot
+            state = attendance(booking, now)
+            is_active = booking.status == ACTIVE
+            targets = all_targets.get(booking.pk, []) if is_active else []
+            people.append({
+                "booking": booking, "client": booking.client, "attendance": state,
+                "active": is_active, "cancelled": state == "cancelled", "no_show": state == "no_show",
+                "can_attend": is_today and state in ("waiting", "marked"),
+                "can_no_show": state == "auto",
+                "targets": [{"slot": t, "label": dates.time_range(t.start_time, t.end_time)} for t in targets],
+            })
+        can_add = slot.capacity - active > 0 and not started
+        kind_word = "групповыми" if group else "индивидуальными"
+        day_word = "сегодня" if is_today else "в этот день"
+        rows.append({
+            "slot": slot, "start": dates.hm(slot.start_time), "end": dates.hm(slot.end_time),
+            "started": started, "group": group,
+            "tag": f"Группа · {active} из {slot.capacity}" if group else "Индивидуальная",
+            "people": people, "empty": not people, "can_add": can_add,
+            "candidates": bookable_clients(slot) if can_add else [],
+            "add_hint": f"Клиенты с {kind_word} занятиями, не записанные {day_word}:",
+        })
+    return rows
+
+
 # ---------- создание окон ----------
+
+class Window(NamedTuple):
+    """Новое окно: начало, конец, тип занятий."""
+    start: time
+    end: time
+    kind: str
+
+
+END_BEFORE_START = "Конец должен быть позже начала"
+TOO_SHORT = f"Окно короче {DURATION_MIN} минут"
+
 
 def _minutes(t: time) -> int:
     return t.hour * 60 + t.minute
@@ -355,52 +465,121 @@ def _time(m: int) -> time:
     return time(m // 60, m % 60)
 
 
-def slice_interval(start: time, end: time, duration_min: int) -> list:
-    """Интервал → [(начало, конец), …] по длительности; хвост короче длительности отбрасывается."""
+def parse_duration(value) -> int:
+    """Длительность занятия в минутах: целое DURATION_MIN..DURATION_MAX, иначе ValueError."""
+    minutes = int(str(value).strip())
+    if not DURATION_MIN <= minutes <= DURATION_MAX:
+        raise ValueError(f"Длительность — от {DURATION_MIN} до {DURATION_MAX} минут")
+    return minutes
+
+
+def build_windows(start: time, end: time, duration_min: int, kind) -> list:
+    """Нарезка шаблона на окна подряд по длительности; хвост короче длительности отбрасывается."""
     result, t = [], _minutes(start)
     if duration_min <= 0:
         return result
     while t + duration_min <= _minutes(end):
-        result.append((_time(t), _time(t + duration_min)))
+        result.append(Window(_time(t), _time(t + duration_min), kind))
         t += duration_min
     return result
 
 
-def preview_slots(days, start: time, end: time, duration_min: int, kind) -> list:
-    """Окна для каждого дня: [{date, start, end, kind, exists}] — exists, если окно с этим началом уже есть."""
-    days = sorted(set(d for d in days if d >= timeutil.today()))
-    parts = slice_interval(start, end, duration_min)
-    existing = set(Slot.objects.filter(date__in=days).values_list("date", "start_time"))
-    return [{"date": d, "start": s, "end": e, "kind": kind, "exists": (d, s) in existing}
-            for d in days for s, e in parts]
+def _overlap(a_start, a_end, b_start, b_end) -> bool:
+    """Полуоткрытые интервалы: 12:00–13:00 и 13:00–14:00 не пересекаются."""
+    return a_start < b_end and b_start < a_end
 
 
-def create_slots(items, notify_clients: bool) -> int:
-    """Создаёт окна (существующие и прошедшие дни пропускаются); уведомляет клиентов нужного типа. → число созданных."""
+def window_conflicts(day: date, windows) -> dict:
+    """Ошибки новых окон дня: {индекс окна: текст} — неверный интервал или пересечение
+    с другим новым окном или с уже созданным окном этого дня."""
+    result = {}
+    for i, w in enumerate(windows):
+        if w.end <= w.start:
+            result[i] = END_BEFORE_START
+        elif _minutes(w.end) - _minutes(w.start) < DURATION_MIN:
+            result[i] = TOO_SHORT
+    valid = [i for i in range(len(windows)) if i not in result]
+    existing = list(Slot.objects.filter(date=day).order_by("start_time"))
+    for i in valid:
+        w = windows[i]
+        other = next((windows[j] for j in valid
+                      if j != i and _overlap(w.start, w.end, windows[j].start, windows[j].end)), None)
+        if other is not None:
+            result[i] = f"Пересекается с {dates.time_range(other.start, other.end)}"
+            continue
+        slot = next((s for s in existing if _overlap(w.start, w.end, s.start_time, s.end_time)), None)
+        if slot is not None:
+            result[i] = f"Пересекается с {dates.time_range(slot.start_time, slot.end_time)}"
+    return result
+
+
+def create_windows(days, windows, notify_clients: bool) -> int:
+    """Создаёт набор окон на каждый день (прошедшие дни пропускаются). Любое пересечение — BookingError,
+    ничего не создаётся. Клиентам нужного типа с notify_new_slots — уведомление. → число созданных."""
     today = timeutil.today()
+    days = sorted(set(d for d in days if d >= today))
+    windows = list(windows)
     created_by_kind = defaultdict(set)
     count = 0
     with transaction.atomic():
-        for item in items:
-            if item.get("exists") or item["date"] < today:
-                continue
-            kind = item["kind"] if item["kind"] in LessonType.values else LessonType.INDIVIDUAL
-            _, made = Slot.objects.get_or_create(
-                date=item["date"], start_time=item["start"],
-                defaults={"end_time": item["end"], "kind": kind, "capacity": capacity_for(kind)},
-            )
-            if made:
+        for d in days:
+            conflicts = window_conflicts(d, windows)
+            if conflicts:
+                first = min(conflicts)
+                w = windows[first]
+                raise BookingError(f"{dates.day_short(d)}, {dates.time_range(w.start, w.end)}: {conflicts[first]}")
+        for d in days:
+            for w in windows:
+                kind = w.kind if w.kind in LessonType.values else LessonType.INDIVIDUAL
+                try:
+                    with transaction.atomic():
+                        Slot.objects.create(date=d, start_time=w.start, end_time=w.end, kind=kind,
+                                            capacity=capacity_for(kind))
+                except IntegrityError:
+                    raise BookingError(f"{dates.day_short(d)}: окно на {dates.hm(w.start)} уже есть")
                 count += 1
-                created_by_kind[kind].add(item["date"])
+                created_by_kind[kind].add(d)
     if notify_clients and count:
         clients = (User.objects.filter(role=User.Role.CLIENT, is_active=True,
                                        profile__lesson_type__in=list(created_by_kind),
                                        profile__notify_new_slots=True).select_related("profile"))
         for client in clients:
-            days = created_by_kind[client.profile.lesson_type]
-            notify(client, Notification.Kind.SLOTS_OPENED, f"Открыта запись на {dates.dates_list(days)}",
+            opened = created_by_kind[client.profile.lesson_type]
+            notify(client, Notification.Kind.SLOTS_OPENED, f"Открыта запись на {dates.dates_list(opened)}",
                    _link("client_booking"))
     return count
+
+
+def existing_slots(days) -> dict:
+    """Уже созданные окна выбранных дней: {date: [{"slot", "people": [User], "started"}]}; дни без окон не входят."""
+    now = timeutil.now_local()
+    active = Booking.objects.filter(status=ACTIVE).select_related("client").order_by("created_at", "pk")
+    slots = (Slot.objects.filter(date__in=list(days)).order_by("date", "start_time")
+             .prefetch_related(Prefetch("bookings", queryset=active, to_attr="active_list")))
+    result = defaultdict(list)
+    for s in slots:
+        result[s.date].append({"slot": s, "people": [b.client for b in s.active_list],
+                               "started": slot_started(s, now)})
+    return dict(result)
+
+
+def delete_slot(slot_id) -> list:
+    """Удалить не начавшееся окно. Активным клиентам — уведомление об отмене (пришлите ДЗ); записи удаляются
+    вместе с окном. → уведомлённые клиенты."""
+    with transaction.atomic():
+        slot = Slot.objects.select_for_update().filter(pk=slot_id).first()
+        if slot is None:
+            raise BookingError("Окно не найдено")
+        if slot_started(slot):
+            raise BookingError("Окно уже началось — удалить нельзя")
+        people = [b.client for b in slot.bookings.filter(status=ACTIVE).select_related("client")
+                  .order_by("created_at", "pk")]
+        when = dates.slot_when(slot)
+        slot.delete()
+    for client in people:
+        notify(client, Notification.Kind.CANCELLED_BY_COACH,
+               f"Тренировка {when} отменена — пришлите ДЗ за этот день", _link("client_homework"))
+    return people
 
 
 # ---------- шаблоны времени ----------

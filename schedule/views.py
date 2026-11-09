@@ -2,7 +2,6 @@ from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.db.models import Prefetch
 from django.http import Http404, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -11,10 +10,12 @@ from django.views.decorators.http import require_GET, require_POST
 from accounts.decorators import client_required, coach_required
 from accounts.models import LessonType
 from core import timeutil
+from core.grammar import verb
 from core.htmx import hx_toast
 from bot import reminders
 from homework import services as homework_services
 from homework.models import Homework
+from notifications.services import log_action
 from stats import services as stats_services
 
 from . import dates, services
@@ -169,13 +170,12 @@ def client_cancel(request, booking_id):
     return _board_response(request, f"Запись на {dates.day_short(booking.date)} отменена")
 
 
-# ---------- инструктор: «Сегодня» ----------
+# ---------- инструктор: «Расписание» ----------
 
 DONE_TOAST = "Готово — клиент получит уведомление"
-HW_REMINDER_AT = "20:00"
 NOT_SUBMITTED_CHIPS = 4
 PENDING_SHOWN = 3
-ACTIONS = ("attend", "move", "cancel", "restore", "remove")
+ACTIONS = ("attend", "move", "cancel", "restore", "remove", "no_show")
 
 
 def _greeting(now):
@@ -206,43 +206,40 @@ def _short_name(user):
     return f"{user.first_name} {user.last_name[:1]}." if user.last_name else user.first_name
 
 
-def _day_rows(today):
-    """Окна дня: люди (активные и отменённые инструктором), заполненность, кандидаты, цели переноса."""
-    people_qs = Booking.objects.filter(
-        status__in=(Booking.Status.ACTIVE, Booking.Status.CANCELLED_BY_COACH)
-    ).select_related("client", "client__profile").order_by("created_at", "pk")
-    slots = Slot.objects.filter(date=today).prefetch_related(
-        Prefetch("bookings", queryset=people_qs, to_attr="shown")).order_by("start_time")
-    slots = list(slots)
-    all_targets = services.move_targets_many(
-        [b for s in slots for b in s.shown if b.status == Booking.Status.ACTIVE], today)
-    rows = []
-    for slot in slots:
-        active = sum(1 for b in slot.shown if b.status == Booking.Status.ACTIVE)
-        group = slot.kind == LessonType.GROUP
-        people = []
-        for booking in slot.shown:
-            is_active = booking.status == Booking.Status.ACTIVE
-            targets = all_targets.get(booking.pk, []) if is_active else []
-            people.append({
-                "booking": booking, "client": booking.client, "active": is_active, "cancelled": not is_active,
-                "targets": [{"slot": t, "label": dates.time_range(t.start_time, t.end_time)} for t in targets],
-            })
-        free = slot.capacity - active
-        rows.append({
-            "slot": slot, "start": dates.hm(slot.start_time), "end": dates.hm(slot.end_time),
-            "group": group, "tag": f"Группа · {active} из {slot.capacity}" if group else "Индивидуальная",
-            "people": people, "empty": not people, "can_add": free > 0,
-            "candidates": services.bookable_clients(slot) if free > 0 else [],
-            "add_hint": ("Клиенты с групповыми занятиями, не записанные сегодня:" if group
-                         else "Клиенты с индивидуальными занятиями, не записанные сегодня:"),
-        })
-    return rows
+def _who(user):
+    """Имя в строке «Мои действия» — без склонения: «клиента Тимур Нургалиев»."""
+    return f"клиента {user.display_name}"
 
 
-def _today_context(request):
+def _day_link(d):
+    return f"{reverse('coach_today')}?day={d.isoformat()}"
+
+
+def _schedule_day(raw, today):
+    """Выбранный день расписания: сегодня или будущий; прошлое и мусор — сегодня."""
+    d = _parse_date(raw)
+    return d if d is not None and d >= today else today
+
+
+def _view_day(request, today):
+    return _schedule_day(request.POST.get("view_day") or request.GET.get("view_day") or request.GET.get("day"), today)
+
+
+def _day_strip(today, day):
+    strip = services.schedule_days(today)
+    if all(item["date"] != day for item in strip):
+        strip.append({"date": day, "label": f"{dates.WEEKDAYS_SHORT[day.weekday()]} {day.day}", "people": 0})
+        strip.sort(key=lambda item: item["date"])
+    for item in strip:
+        item.update(iso=item["date"].isoformat(), selected=item["date"] == day, count=f"{item['people']} чел.",
+                    aria=dates.day_full(item["date"]))
+    return strip
+
+
+def _today_context(request, day=None):
     now = timeutil.now_local()
     today = now.date()
+    day = day or today
     kpis = stats_services.coach_today_kpis()
     pending = []
     for hw in homework_services.pending_queue()[:PENDING_SHOWN]:
@@ -251,6 +248,7 @@ def _today_context(request):
                         "duration": f"{sec // 60}:{sec % 60:02d}"})
     waiting = reminders.hw_pending_clients(today)
     reminded = reminders.reminded_today_ids(today)
+    names = [_short_name(c) for c in waiting]
     n = len(waiting)
     return {
         "today": today, "date_label": dates.day_full(today),
@@ -258,33 +256,43 @@ def _today_context(request):
         "kpi": kpis,
         "people_label": f"{kpis['clients']} {dates.plural(kpis['clients'], 'клиент', 'клиента', 'клиентов')}"
                         f" · свободных окон: {kpis['free_slots']}",
-        "rows": _day_rows(today),
+        "day": day, "day_iso": day.isoformat(), "is_today": day == today,
+        "day_title": dates.schedule_title(day, today), "days": _day_strip(today, day),
+        "rows": services.day_rows(day, now),
         "pending": pending, "pending_total": kpis["pending"],
         "waiting_count": n, "waiting_label": f"{n} {dates.plural(n, 'человек', 'человека', 'человек')}",
-        "waiting_chips": [_short_name(c) for c in waiting[:NOT_SUBMITTED_CHIPS]],
-        "waiting_more": max(n - NOT_SUBMITTED_CHIPS, 0),
+        "waiting_chips": names[:NOT_SUBMITTED_CHIPS], "waiting_rest": names[NOT_SUBMITTED_CHIPS:],
         "all_reminded": bool(waiting) and all(c.pk in reminded for c in waiting),
-        "reminder_at": HW_REMINDER_AT, "reminded_label": _reminded_text(n),
+        "reminded_label": _reminded_text(n),
     }
 
 
 def render_today_body(request, toast=None):
-    response = render(request, "schedule/partials/today_body.html", _today_context(request))
+    day = _view_day(request, timeutil.today())
+    response = render(request, "schedule/partials/today_body.html", _today_context(request, day))
     return hx_toast(response, toast) if toast else response
 
 
 def _today_response(request, toast=None, error=False):
-    """HTMX — заменяем #today-body; без JS — сообщение и редирект."""
+    """HTMX — заменяем #today-body (выбранный день — из view_day); без JS — сообщение и редирект на тот же день."""
     if _is_htmx(request):
         return render_today_body(request, toast)
     if toast:
         (messages.error if error else messages.success)(request, toast)
+    day = _view_day(request, timeutil.today())
+    if day != timeutil.today():
+        return redirect(_day_link(day))
     return redirect("coach_today")
 
 
 @coach_required
 def coach_today(request):
-    return render(request, "coach/today.html", _today_context(request))
+    """«Расписание»: ?day=YYYY-MM-DD — будущий день; HTMX получает только #today-body."""
+    day = _schedule_day(request.GET.get("day"), timeutil.today())
+    ctx = _today_context(request, day)
+    if _is_htmx(request):
+        return render(request, "schedule/partials/today_body.html", ctx)
+    return render(request, "coach/today.html", ctx)
 
 
 def _int(raw):
@@ -294,25 +302,53 @@ def _int(raw):
         return None
 
 
+def _move_text(client, old_slot, new_slot):
+    if old_slot.date == new_slot.date:
+        day = "сегодня" if new_slot.date == timeutil.today() else dates.day_when(new_slot.date)
+        return (f"перенесли {_who(client)} с {dates.hm(old_slot.start_time)} на {dates.hm(new_slot.start_time)}"
+                f" ({day})")
+    return f"перенесли {_who(client)} с {dates.slot_when(old_slot)} на {dates.slot_when(new_slot)}"
+
+
+def _action_text(action, client, slot):
+    when = dates.slot_when(slot)
+    if action == "cancel":
+        return f"отменили тренировку {_who(client)} {when} — {verb(client, 'ему', 'ей')} отправлен запрос ДЗ"
+    if action == "restore":
+        return f"вернули тренировку {_who(client)} {when}"
+    if action == "remove":
+        return f"убрали {_who(client)} с тренировки {when}"
+    return (f"отметили, что {client.display_name} {verb(client, 'не пришёл', 'не пришла')} "
+            f"на тренировку {when}")
+
+
 @coach_required
 @require_POST
 def coach_booking_action(request, pk, action):
     if action not in ACTIONS:
         raise Http404
+    before = Booking.objects.select_related("slot", "client").filter(pk=pk).first()
     try:
+        if before is None:
+            raise services.BookingError("Запись не найдена")
         if action == "attend":
-            services.toggle_attended(pk)
+            booking = services.toggle_attended(pk)
+            log_action(("отметили приход " if booking.attended else "сняли отметку прихода ") + _who(before.client),
+                       _day_link(before.date))
             return _today_response(request)
         if action == "move":
             slot_id = _int(request.POST.get("slot"))
             if slot_id is None:
                 raise services.BookingError("Выберите время")
-            services.coach_move(pk, slot_id)
+            booking = services.coach_move(pk, slot_id)
+            text = _move_text(before.client, before.slot, booking.slot)
         else:
             {"cancel": services.coach_cancel, "restore": services.coach_restore,
-             "remove": services.coach_remove}[action](pk)
+             "remove": services.coach_remove, "no_show": services.mark_no_show}[action](pk)
+            text = _action_text(action, before.client, before.slot)
     except services.BookingError as e:
         return _today_response(request, e.message, error=True)
+    log_action(text, _day_link(booking.date if action == "move" else before.date))
     return _today_response(request, DONE_TOAST)
 
 
@@ -323,9 +359,10 @@ def coach_slot_book(request, slot_id):
     try:
         if client_id is None:
             raise services.BookingError("Клиент не найден")
-        services.coach_book(client_id, slot_id)
+        booking = services.coach_book(client_id, slot_id)
     except services.BookingError as e:
         return _today_response(request, e.message, error=True)
+    log_action(f"записали {_who(booking.client)} на {dates.slot_when(booking.slot)}", _day_link(booking.date))
     return _today_response(request, DONE_TOAST)
 
 
@@ -348,6 +385,8 @@ def coach_move_targets(request, pk):
 @require_POST
 def coach_remind_all(request):
     sent = reminders.remind_all_now()
+    if sent:
+        log_action(f"отправили напоминание о ДЗ {sent} {dates.plural(sent, 'клиенту', 'клиентам', 'клиентам')}")
     text = _reminded_text(sent)
     if _is_htmx(request):
         return render_today_body(request, text)
@@ -357,15 +396,64 @@ def coach_remind_all(request):
 
 # ---------- инструктор: «Создать запись» ----------
 
-def _key(d, t):
-    return f"{d.isoformat()}|{dates.hm(t)}"
+DURATION_CHOICES = (("45", "45 мин"), ("60", "1 час"), ("90", "1,5 часа"), ("custom", "Своя"))
+DURATION_ERROR = (f"Длительность — от {services.DURATION_MIN} до {services.DURATION_MAX} минут")
+KIND_LABEL = {LessonType.INDIVIDUAL: "Индивидуальная", LessonType.GROUP: "Группа · до 2"}
+KIND_SHORT = {LessonType.INDIVIDUAL: "Индивид.", LessonType.GROUP: "Группа"}
+LAST_START = time(23, 55)
+
+
+def _windows_from(data):
+    """Набор новых окон из формы (списки win_start / win_end / win_kind). Пустое время — 00:00 (ошибка у строки)."""
+    starts, ends, kinds = data.getlist("win_start"), data.getlist("win_end"), data.getlist("win_kind")
+    windows = []
+    for i, raw in enumerate(starts):
+        start = _parse_time(raw) or time(0)
+        end = _parse_time(ends[i] if i < len(ends) else None) or time(0)
+        kind = kinds[i] if i < len(kinds) and kinds[i] in LessonType.values else LessonType.INDIVIDUAL
+        windows.append(services.Window(start, end, kind))
+    return windows
+
+
+def _next_window(windows, start, duration, kind):
+    """«+ Добавить окно»: сразу после последнего окна, той же длительности."""
+    begin = windows[-1].end if windows else start
+    minutes = min(begin.hour * 60 + begin.minute + duration, LAST_START.hour * 60 + LAST_START.minute)
+    return services.Window(begin, time(minutes // 60, minutes % 60), kind)
+
+
+def _existing_groups(picked):
+    existing = services.existing_slots(picked) if picked else {}
+    groups = []
+    for d in picked:
+        items = existing.get(d, [])
+        if not items:
+            continue
+        rows = []
+        for item in items:
+            slot, people = item["slot"], item["people"]
+            names = ", ".join(p.display_name for p in people)
+            booked_word = (verb(people[0], "Записан", "Записана") if len(people) == 1 else "Записаны") if people else ""
+            rows.append({
+                "slot": slot, "label": dates.time_range(slot.start_time, slot.end_time),
+                "kind_label": KIND_SHORT.get(slot.kind, slot.get_kind_display()),
+                "group": slot.kind == LessonType.GROUP, "started": item["started"], "booked": bool(people),
+                "who": f"{booked_word}: {names}" if people else "Свободно",
+                "names": names, "booked_word": booked_word.lower(),
+                "notice": "клиент получит" if len(people) == 1 else "клиенты получат",
+                "when": f"{dates.day_short(d)}, {dates.time_range(slot.start_time, slot.end_time)}",
+            })
+        groups.append({"date": d, "title": dates.day_when(d), "count": dates.windows_count(len(rows)), "rows": rows})
+    return groups
 
 
 def _slot_form(data, coach):
-    """Разбор формы «Создать запись» (GET-предпросмотр и POST создания) → контекст и окна к созданию."""
+    """Разбор формы «Создать запись» (GET-предпросмотр, POST создания и удаления окна).
+    → (контекст, выбранные дни, набор новых окон)."""
     today = timeutil.today()
     allowed = [today + timedelta(days=i) for i in range(CREATE_DAYS)]
-    picked = {d for d in (_parse_date(raw) for raw in data.getlist("days")) if d in allowed}
+    picked = sorted({d for d in (_parse_date(raw) for raw in data.getlist("days")) if d in allowed})
+    with_slots = set(Slot.objects.filter(date__in=allowed).values_list("date", flat=True))
     templates = list(TimeTemplate.objects.filter(coach=coach))
     by_id = {str(t.pk): t for t in templates}
 
@@ -379,74 +467,96 @@ def _slot_form(data, coach):
     else:
         start, end = by_id[tpl].start_time, by_id[tpl].end_time
 
-    try:
-        duration = int(data.get("duration", 60))
-    except ValueError:
-        duration = 60
-    if duration not in services.DURATIONS:
-        duration = 60
+    choice = data.get("duration") or "60"
+    minutes_raw = (data.get("minutes") or "").strip()
+    error = ""
+    if choice == "custom":
+        try:
+            duration = services.parse_duration(minutes_raw)
+        except ValueError:
+            duration, error = 60, DURATION_ERROR
+    else:
+        choice = choice if choice in dict(DURATION_CHOICES) else "60"
+        duration = int(choice)
     kind = data.get("kind") if data.get("kind") in LessonType.values else LessonType.INDIVIDUAL
     notify_on = ("notify" in data) if data.get("sent") else True
 
-    error = services.INTERVAL_ERROR if end <= start else ""
-    off = set(data.getlist("off"))
-    rows, to_create = [], []
-    if not error:
-        for item in services.preview_slots(sorted(picked), start, end, duration, kind):
-            key = _key(item["date"], item["start"])
-            override = data.get(f"kind_{key}")
-            if override in LessonType.values:
-                item["kind"] = override
-            item.update(key=key, off=key in off, override=override if override in LessonType.values else "",
-                        label=dates.time_range(item["start"], item["end"]))
-            rows.append(item)
-            if not item["off"] and not item["exists"]:
-                to_create.append(item)
+    edited = data.get("windows") == "1"
+    if edited:
+        windows = _windows_from(data)
+    else:
+        if not error and end <= start:
+            error = services.INTERVAL_ERROR
+        windows = [] if error else services.build_windows(start, end, duration, kind)
+    if data.get("add") == "1":
+        windows.append(_next_window(windows, start, duration, kind))
+        edited = True
 
-    groups = []
-    for item in rows:
-        if not groups or groups[-1]["date"] != item["date"]:
-            groups.append({"date": item["date"], "title": dates.day_short(item["date"]), "rows": []})
-        groups[-1]["rows"].append(item)
+    conflicts = {}
+    for d in picked:
+        for i, message in services.window_conflicts(d, windows).items():
+            conflicts.setdefault(i, message)
+    rows = [{"index": i, "start": dates.hm(w.start), "end": dates.hm(w.end), "kind": w.kind,
+             "kind_label": KIND_LABEL.get(w.kind, ""), "group": w.kind == LessonType.GROUP,
+             "len": dates.length(dates.minutes_between(w.start, w.end)) if w.end > w.start else "—",
+             "error": conflicts.get(i, "")} for i, w in enumerate(windows)]
 
-    day_list = ", ".join(f"{dates.WEEKDAYS_SHORT[d.weekday()]} {d.day}" for d in sorted(picked))
+    day_list = ", ".join(f"{dates.WEEKDAYS_SHORT[d.weekday()]} {d.day}" for d in picked)
     if not picked:
         summary = "Выберите хотя бы один день"
     elif error:
         summary = error
-    elif not rows:
-        summary = "В этот интервал не помещается ни одно занятие."
+    elif not windows:
+        summary = "Добавьте хотя бы одно окно" if edited else "В этот интервал не помещается ни одно занятие."
+    elif conflicts:
+        summary = "Окна пересекаются — поправьте время"
     else:
-        summary = f"Будет создано {dates.windows_count(len(to_create))}: {day_list}"
+        summary = f"Будет создано {dates.windows_count(len(windows) * len(picked))}: {day_list}"
 
-    return {
+    ctx = {
         "day_options": [{"iso": d.isoformat(), "label": dates.WEEKDAYS_SHORT[d.weekday()], "num": d.day,
-                         "aria": dates.day_full(d), "checked": d in picked} for d in allowed],
+                         "aria": dates.day_full(d), "checked": d in picked, "dot": d in with_slots}
+                        for d in allowed],
         "templates": templates, "tpl": tpl,
         "custom_start": dates.hm(custom_start), "custom_end": dates.hm(custom_end),
-        "durations": services.DURATIONS, "duration": duration,
+        "durations": DURATION_CHOICES, "duration": choice, "minutes": minutes_raw if choice == "custom" else str(duration),
+        "duration_min": services.DURATION_MIN, "duration_max": services.DURATION_MAX,
         "kinds": [(LessonType.INDIVIDUAL, "Индивидуальные"), (LessonType.GROUP, "Групповые (до 2)")],
         "kind": kind, "notify": notify_on,
-        "range_label": f"{dates.time_range(start, end)} · {duration} мин",
-        "groups": groups, "has_days": bool(picked), "error": error,
-        "summary": summary, "can_create": bool(to_create),
-    }, to_create
+        "existing": _existing_groups(picked), "windows": rows, "edited": edited,
+        "has_days": bool(picked), "error": error,
+        "summary": summary, "can_create": bool(picked and windows and not conflicts and not error),
+    }
+    return ctx, picked, windows
+
+
+def _created_text(count, days, windows, notified):
+    where = dates.day_when(days[0]) if len(days) == 1 else dates.dates_list(days)
+    span = dates.time_range(min(w.start for w in windows), max(w.end for w in windows))
+    text = f"создали {dates.windows_count(count)} на {where} ({span})"
+    return text + (" и отправили уведомление клиентам" if notified else "")
 
 
 @coach_required
 def coach_create_slots(request):
     if request.method == "POST":
-        ctx, items = _slot_form(request.POST, request.user)
-        if not items:
-            messages.error(request, ctx["summary"] if ctx["error"] or not ctx["has_days"]
-                           else "Нечего создавать — все окна убраны или уже есть")
+        ctx, days, windows = _slot_form(request.POST, request.user)
+        if not ctx["can_create"]:
+            messages.error(request, ctx["summary"] if not ctx["summary"].startswith("Будет")
+                           else "Нечего создавать")
             return redirect("coach_create_slots")
-        created = services.create_slots(items, notify_clients=ctx["notify"])
+        try:
+            created = services.create_windows(days, windows, notify_clients=ctx["notify"])
+        except services.BookingError as e:
+            messages.error(request, e.message)
+            return redirect("coach_create_slots")
+        if created:
+            log_action(_created_text(created, days, windows, ctx["notify"]), _day_link(days[0]))
         messages.success(request, f"Создано {dates.windows_count(created)}")
         query = urlencode({"created": created, "notified": int(ctx["notify"])})
         return redirect(f"{reverse('coach_create_slots')}?{query}")
 
-    ctx, _ = _slot_form(QueryDict(), request.user)
+    ctx, _, _ = _slot_form(QueryDict(), request.user)
     created = request.GET.get("created")
     if created and created.isdigit():
         ctx["created_text"] = (f"Запись создана: {dates.windows_count(int(created))}. "
@@ -458,12 +568,34 @@ def coach_create_slots(request):
 @coach_required
 @require_GET
 def coach_slots_preview(request):
-    ctx, _ = _slot_form(request.GET, request.user)
+    ctx, _, _ = _slot_form(request.GET, request.user)
     return render(request, "schedule/partials/slots_preview.html", ctx)
 
 
+@coach_required
+@require_POST
+def coach_slot_delete(request, slot_id):
+    """«Убрать» уже созданное окно (с записью — после «Удалить окно?»). HTMX — правая колонка с тостом."""
+    slot = Slot.objects.filter(pk=slot_id).first()
+    error = False
+    try:
+        if slot is None:
+            raise services.BookingError("Окно не найдено")
+        services.delete_slot(slot_id)
+    except services.BookingError as e:
+        toast, error = e.message, True
+    else:
+        log_action(f"удалили окно {dates.hm(slot.start_time)} на {dates.day_when(slot.date)}", _day_link(slot.date))
+        toast = "Окно удалено"
+    if _is_htmx(request):
+        ctx, _, _ = _slot_form(request.POST, request.user)
+        return hx_toast(render(request, "schedule/partials/slots_preview.html", ctx), toast)
+    (messages.error if error else messages.success)(request, toast)
+    return redirect("coach_create_slots")
+
+
 def _template_chips(request, data, selected=None, toast=None):
-    ctx, _ = _slot_form(data, request.user)
+    ctx, _, _ = _slot_form(data, request.user)
     if selected is not None:
         ctx["tpl"] = selected
     response = render(request, "schedule/partials/template_chips.html", ctx)
@@ -480,11 +612,15 @@ def coach_template_create(request):
         template = services.save_template(request.user, start, end)
     except services.BookingError as e:
         return _template_chips(request, request.POST, selected="custom", toast=e.message)
+    log_action(f"сохранили шаблон {template}")
     return _template_chips(request, request.POST, selected=str(template.pk), toast="Шаблон сохранён")
 
 
 @coach_required
 @require_POST
 def coach_template_delete(request, pk):
+    template = TimeTemplate.objects.filter(coach=request.user, pk=pk).first()
     services.delete_template(request.user, pk)
+    if template is not None:
+        log_action(f"удалили шаблон {template}")
     return _template_chips(request, request.POST, toast="Шаблон удалён")

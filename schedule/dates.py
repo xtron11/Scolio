@@ -66,3 +66,23 @@ def plural(n: int, one: str, few: str, many: str) -> str:
 def windows_count(n: int) -> str:
     """«1 окно», «3 окна», «5 окон»."""
     return f"{n} {plural(n, 'окно', 'окна', 'окон')}"
+
+
+def day_when(d: date) -> str:
+    """«пт, 13 ноября» — для строк ленты и заголовков «Уже создано · …»."""
+    return f"{WEEKDAYS_SHORT[d.weekday()].lower()}, {day_month(d)}"
+
+
+def length(minutes: int) -> str:
+    """Длительность окна: «45 мин», «1 ч», «1 ч 45 мин»."""
+    hours, rest = divmod(max(minutes, 0), 60)
+    if not hours:
+        return f"{rest} мин"
+    return f"{hours} ч {rest} мин" if rest else f"{hours} ч"
+
+
+def schedule_title(d: date, today: date) -> str:
+    """Заголовок дня в расписании: «Сегодня, понедельник 9 ноября» / «Среда, 11 ноября»."""
+    if d == today:
+        return f"Сегодня, {WEEKDAYS_FULL[d.weekday()].lower()} {day_month(d)}"
+    return day_full(d)

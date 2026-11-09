@@ -4,7 +4,7 @@
 {% block content %}
 <div>
   <h1 class="page-title page-title--lg">Создать запись</h1>
-  <p class="page-subtitle">Выберите дни и время — клиенты получат уведомление и смогут записаться</p>
+  <p class="page-subtitle">Выберите дни и шаблон, затем поправьте время любого окна справа</p>
 </div>
 
 {% if created_text %}
@@ -20,29 +20,33 @@
       hx-params="not csrfmiddlewaretoken">
   {% csrf_token %}
   <input type="hidden" name="sent" value="1">
+  {# Кнопка по умолчанию — выключена: Enter в поле времени не отправляет форму (и не жмёт «Убрать» без JS). #}
+  <button type="submit" hidden disabled aria-hidden="true" tabindex="-1"></button>
   <section class="card card--lg slots-panel">
     <fieldset class="slots-step">
       <legend class="slots-step__title">1. Дни</legend>
       <div class="day-grid">
         {% for d in day_options %}
           <label class="day-pick" title="{{ d.aria }}">
-            <input type="checkbox" name="days" value="{{ d.iso }}" class="visually-hidden"{% if d.checked %} checked{% endif %} aria-label="{{ d.aria }}">
+            <input type="checkbox" name="days" value="{{ d.iso }}" class="visually-hidden"{% if d.checked %} checked{% endif %} aria-label="{{ d.aria }}{% if d.dot %} — уже есть окна{% endif %}">
             <span class="day-pick__label">{{ d.label }}</span>
             <span class="day-pick__num">{{ d.num }}</span>
+            <span class="day-pick__dot{% if d.dot %} day-pick__dot--on{% endif %}" aria-hidden="true"></span>
           </label>
         {% endfor %}
       </div>
+      <span class="slots-legend"><span class="slots-legend__dot" aria-hidden="true"></span>точка — на этот день уже есть созданные окна</span>
     </fieldset>
 
     <fieldset class="slots-step">
-      <legend class="slots-step__title">2. Время — шаблон</legend>
+      <legend class="slots-step__title">2. Шаблон времени</legend>
       {% include "schedule/partials/template_chips.html" %}
       <div class="custom-range">
         <label class="field">С
-          <input class="input input--time" type="time" name="start" value="{{ custom_start }}" step="1800">
+          <input class="input input--time" type="time" name="start" value="{{ custom_start }}" step="300">
         </label>
         <label class="field">До
-          <input class="input input--time" type="time" name="end" value="{{ custom_end }}" step="1800">
+          <input class="input input--time" type="time" name="end" value="{{ custom_end }}" step="300">
         </label>
         <button type="button" class="btn btn--outline" hx-post="{% url 'coach_template_create' %}" hx-target="#tpl-chips" hx-swap="outerHTML">Сохранить как шаблон</button>
       </div>
@@ -50,11 +54,16 @@
 
     <fieldset class="slots-step">
       <legend class="slots-step__title">3. Длительность занятия</legend>
-      <div class="chips chips--gap">
-        {% for m in durations %}
-          <label class="pick-chip"><input type="radio" name="duration" value="{{ m }}" class="visually-hidden"{% if m == duration %} checked{% endif %}>{{ m }} мин</label>
+      <div class="chips chips--gap duration-picks">
+        {% for value, label in durations %}
+          <label class="pick-chip"><input type="radio" name="duration" value="{{ value }}" class="visually-hidden"{% if value == "custom" %} id="dur-custom"{% endif %}{% if value == duration %} checked{% endif %}>{{ label }}</label>
         {% endfor %}
+        <label class="duration-custom">
+          <input class="input input--minutes" type="number" name="minutes" value="{{ minutes }}" min="{{ duration_min }}" max="{{ duration_max }}" step="5" aria-label="Длительность в минутах">
+          мин
+        </label>
       </div>
+      <span class="small muted">Например, 105 — это 1 час 45 минут</span>
     </fieldset>
 
     <fieldset class="slots-step">
@@ -68,9 +77,9 @@
     </fieldset>
   </section>
 
-  <section class="card card--lg slots-panel slots-panel--preview" id="slots-preview" aria-live="polite">
+  <div class="slots-side" id="slots-preview" aria-live="polite">
     {% include "schedule/partials/slots_preview.html" %}
-  </section>
+  </div>
 </form>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/slots.js' %}" defer></script>{% endblock %}

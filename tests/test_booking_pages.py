@@ -187,9 +187,9 @@ def coach(client, coach_user):
 def test_create_page_renders(coach, coach_user):
     TimeTemplate.objects.create(coach=coach_user, start_time=time(12), end_time=time(16))
     html = coach.get(reverse("coach_create_slots")).content.decode()
-    assert "Создать запись" in html and "1. Дни" in html and "2. Время — шаблон" in html
+    assert "Создать запись" in html and "1. Дни" in html and "2. Шаблон времени" in html
     assert "12:00–16:00" in html and "+ Свой интервал" in html
-    assert "45 мин" in html and "90 мин" in html and "Групповые (до 2)" in html
+    assert "45 мин" in html and "1,5 часа" in html and "Групповые (до 2)" in html
     assert "Выберите хотя бы один день" in html
     assert "Отправить клиентам уведомление о новой записи" in html
     assert html.count('name="days"') == 14
@@ -206,15 +206,15 @@ def test_preview_does_not_send_csrf_token_in_url(coach):
     assert params and params.group(1).startswith("not ") and "csrfmiddlewaretoken" in params.group(1)
 
 
-def test_preview_marks_existing_and_counts(coach):
+def test_preview_existing_conflict_and_counts(coach):
     slot(d=THU, start=time(13), end=time(14))
-    r = coach.get(reverse("coach_slots_preview"), {
-        "sent": "1", "days": ["2026-11-12", "2026-11-13"], "tpl": "custom", "start": "12:00", "end": "14:00",
-        "duration": "60", "kind": "individual", "notify": "on"})
-    html = r.content.decode()
-    assert "уже есть" in html
-    assert "Будет создано 3 окна: Чт 12, Пт 13" in html
-    assert "12:00–14:00 · 60 мин" in html
+    query = {"sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "14:00",
+             "duration": "60", "kind": "individual", "notify": "on"}
+    html = coach.get(reverse("coach_slots_preview"), query).content.decode()
+    assert "Уже создано · чт, 12 ноября" in html and "Пересекается с 13:00–14:00" in html
+    query["days"] = ["2026-11-13", "2026-11-14"]
+    html = coach.get(reverse("coach_slots_preview"), query).content.decode()
+    assert "Будет создано 4 окна: Пт 13, Сб 14" in html
 
 
 def test_preview_interval_error(coach):
@@ -223,12 +223,13 @@ def test_preview_interval_error(coach):
     assert "Конец интервала должен быть позже начала" in html and "disabled" in html
 
 
-def test_create_with_overrides_and_notify(coach, me, make_client):
+def test_create_with_kinds_and_notify(coach, me, make_client):
     g = make_client(phone="+77050000001", first_name="Гр", last_name="Группа", lesson_type=LessonType.GROUP)
     r = coach.post(reverse("coach_create_slots"), {
         "sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "15:00",
-        "duration": "60", "kind": "individual", "notify": "on",
-        "kind_2026-11-12|13:00": "group", "off": ["2026-11-12|14:00"]}, follow=True)
+        "duration": "60", "kind": "individual", "notify": "on", "windows": "1",
+        "win_start": ["12:00", "13:00"], "win_end": ["13:00", "14:00"], "win_kind": ["individual", "group"]},
+        follow=True)
     assert list(Slot.objects.values_list("start_time", "kind", "capacity")) == [
         (time(12), "individual", 1), (time(13), "group", 2)]
     html = r.content.decode()
@@ -242,7 +243,7 @@ def test_create_without_notify(coach, me):
     coach.post(reverse("coach_create_slots"), {
         "sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "13:00", "duration": "60",
         "kind": "individual"})
-    assert Slot.objects.count() == 1 and not Notification.objects.exists()
+    assert Slot.objects.count() == 1 and not Notification.objects.filter(user=me).exists()
 
 
 def test_templates_save_and_delete(coach, coach_user):

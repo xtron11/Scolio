@@ -268,42 +268,35 @@ def test_toggle_attended(ind):
 
 # ---------- нарезка и создание окон ----------
 
-def test_slice_interval_drops_short_tail():
-    assert services.slice_interval(time(12), time(16), 90) == [(time(12), time(13, 30)), (time(13, 30), time(15))]
-    assert services.slice_interval(time(9), time(12), 60) == [(time(9), time(10)), (time(10), time(11)), (time(11), time(12))]
-    assert services.slice_interval(time(17), time(17, 30), 45) == []
+def test_build_windows_drops_short_tail():
+    W = services.Window
+    ind = LessonType.INDIVIDUAL
+    assert services.build_windows(time(12), time(16), 90, ind) == [W(time(12), time(13, 30), ind),
+                                                                   W(time(13, 30), time(15), ind)]
+    assert [(w.start, w.end) for w in services.build_windows(time(9), time(12), 60, ind)] == [
+        (time(9), time(10)), (time(10), time(11)), (time(11), time(12))]
+    assert services.build_windows(time(17), time(17, 30), 45, ind) == []
 
 
-def test_preview_marks_existing(db):
-    slot(d=THU, start=time(13), end=time(14))
-    items = services.preview_slots([THU, FRI], time(12), time(14), 60, LessonType.INDIVIDUAL)
-    assert [(i["date"], i["start"], i["exists"]) for i in items] == [
-        (THU, time(12), False), (THU, time(13), True), (FRI, time(12), False), (FRI, time(13), False)]
-    assert all(i["kind"] == "individual" and i["end"].hour == i["start"].hour + 1 for i in items)
-
-
-def test_create_slots_skips_existing_and_notifies_matching(ind, make_client, grp, clock):
+def test_create_windows_notifies_matching(ind, make_client, grp, clock):
     off = make_client(phone="+77013334455", first_name="Без", last_name="Оповещений", notify_new_slots=False)
     g = grp(1)
-    slot(d=THU, start=time(13), end=time(14))
-    items = services.preview_slots([THU, FRI], time(12), time(14), 60, LessonType.INDIVIDUAL)
-    created = services.create_slots(items, notify_clients=True)
-    assert created == 3
+    windows = services.build_windows(time(12), time(14), 60, LessonType.INDIVIDUAL)
+    assert services.create_windows([THU, FRI], windows, notify_clients=True) == 4
     assert Slot.objects.filter(date=FRI, start_time=time(12), capacity=1).exists()
     n = Notification.objects.get(user=ind)
     assert n.kind == "slots_opened" and n.text == "Открыта запись на 12, 13 ноября" and n.link == "/booking/"
     assert not Notification.objects.filter(user__in=[off, g]).exists()
 
-    group_item = dict(items[0], date=FRI, start=time(15), end=time(16), kind=LessonType.GROUP, exists=False)
-    assert services.create_slots([group_item], notify_clients=False) == 1
+    group = [services.Window(time(15), time(16), LessonType.GROUP)]
+    assert services.create_windows([FRI], group, notify_clients=False) == 1
     assert Slot.objects.get(date=FRI, start_time=time(15)).capacity == 2
     assert not Notification.objects.filter(user=g).exists()
 
 
-def test_create_slots_group_notifies_only_group(ind, grp):
+def test_create_windows_group_notifies_only_group(ind, grp):
     g = grp(1)
-    items = services.preview_slots([FRI], time(12), time(13), 60, LessonType.GROUP)
-    assert services.create_slots(items, notify_clients=True) == 1
+    windows = services.build_windows(time(12), time(13), 60, LessonType.GROUP)
+    assert services.create_windows([FRI], windows, notify_clients=True) == 1
     assert Notification.objects.get(user=g).text == "Открыта запись на 13 ноября"
     assert not Notification.objects.filter(user=ind).exists()
-
