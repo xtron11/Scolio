@@ -108,13 +108,19 @@
     });
   }
 
-  // label[role=button] — открыть выбор файла с клавиатуры
-  root.addEventListener("keydown", function (e) {
-    var pick = e.target.closest("[data-hw-pick]");
+  // label[role=button] — открыть выбор файла с клавиатуры (и «Заменить видео» в истории)
+  document.addEventListener("keydown", function (e) {
+    var pick = e.target.closest && e.target.closest("[data-hw-pick]");
     if (pick && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       input.click();
     }
+  });
+
+  // «Заменить видео» из истории: прогресс загрузки — в карточке «Сегодня», показать её
+  document.addEventListener("click", function (e) {
+    var pick = e.target.closest && e.target.closest("[data-hw-pick]");
+    if (pick && !root.contains(pick)) root.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   /** Длительность из метаданных видео (секунды); null — не прочиталось. */

@@ -1,9 +1,11 @@
-{# Время напоминания о ДЗ: 19:00 / 20:00 / 21:00 / Выкл. Сохраняется сразу (HTMX, ответ заменяет группу). #}
-<form class="segmented segmented--plain" role="group" aria-label="Время напоминания" method="post"
-      action="{% url 'client_notify_settings' %}" hx-post="{% url 'client_notify_settings' %}" hx-target="this" hx-swap="outerHTML">
+{# Время напоминания о ДЗ: варианты клиента (по времени, до 3) + «Выкл.». Сохраняется сразу (HTMX, ответ заменяет группу; сюда же приходит ответ циферблата). Контекст: profile, remind_times. #}
+<form class="segmented segmented--plain remind-times" id="remind-times" role="group" aria-label="Время напоминания" method="post"
+      action="{% url 'client_notify_settings' %}" hx-post="{% url 'client_notify_settings' %}" hx-target="this" hx-swap="outerHTML" data-remind>
   {% csrf_token %}
-  {% for value, label in remind_choices %}
+  {% for value in remind_times %}
     <button type="submit" name="remind_hw_at" value="{{ value }}" class="segmented__item"
-            aria-pressed="{% if profile.remind_hw_at == value %}true{% else %}false{% endif %}">{{ label }}</button>
+            aria-pressed="{% if profile.remind_hw_at == value %}true{% else %}false{% endif %}">{{ value }}</button>
   {% endfor %}
+  <button type="submit" name="remind_hw_at" value="off" class="segmented__item"
+          aria-pressed="{% if profile.remind_hw_at == 'off' %}true{% else %}false{% endif %}">Выкл.</button>
 </form>

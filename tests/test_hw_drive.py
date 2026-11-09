@@ -158,10 +158,11 @@ def test_coach_sidebar_shows_drive_usage(fake, client, coach_user):
     assert 'style="width: 21%"' in html
 
 
-def test_replace_deletes_old_drive_file(fake, client_user):
+def test_replace_deletes_old_drive_file(fake, client_user, django_capture_on_commit_callbacks):
     from homework import services
     services.save_homework(client_user, MON, "1OldFile", 100, "drive")
-    services.save_homework(client_user, MON, "1NewFile", 120, "drive")
+    with django_capture_on_commit_callbacks(execute=True):  # V03: старый файл удаляется после commit
+        services.save_homework(client_user, MON, "1NewFile", 120, "drive")
     assert ("DELETE", f"{storage.DRIVE_FILES}/1OldFile") in [(c[0], c[1]) for c in fake.calls]
     assert Homework.objects.get().drive_file_id == "1NewFile"
 

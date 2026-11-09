@@ -88,9 +88,6 @@ def default_remind_options() -> list:
 
 
 class ClientProfile(models.Model):
-    # Временно: старый набор кнопок для экрана настроек клиента; экран переходит на remind_options (таск 03).
-    REMIND_CHOICES = [("19:00", "19:00"), ("20:00", "20:00"), ("21:00", "21:00"), ("off", "Выкл.")]
-
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     lesson_type = models.CharField("тип занятий", max_length=10, choices=LessonType.choices, default=LessonType.INDIVIDUAL)
     telegram_chat_id = models.BigIntegerField(null=True, blank=True)

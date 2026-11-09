@@ -1,4 +1,4 @@
-"""Бизнес-логика ДЗ: проверка загрузки, сохранение (с заменой), проверка инструктором, очередь."""
+"""Бизнес-логика ДЗ: проверка загрузки, сохранение (с заменой), удаление клиентом, проверка инструктором, очередь."""
 import logging
 
 from django.db import transaction
@@ -26,6 +26,10 @@ NOT_VIDEO = "Это не видео — выберите видеофайл"
 UNAVAILABLE = "Загрузка временно недоступна: инструктор не подключил Google Диск"
 ALREADY_CHECKED = "ДЗ за сегодня уже проверено — заменить видео нельзя"
 CHECKED_TOAST = "Проверено — клиент получит уведомление"
+DELETED_BY_CLIENT = "Клиент удалил это видео"
+ALREADY_DELETED = "Видео уже удалено"
+CHECKED_NO_DELETE = "ДЗ уже проверено — удалить видео нельзя"
+DELETED_TOAST = "Видео удалено"
 
 
 class HomeworkError(Exception):
@@ -70,15 +74,41 @@ def save_homework(client, date, file_id, duration_sec, storage_name) -> Homework
         hw.uploaded_at = timeutil.now_local()
         hw.save()
     if old and old[1] and old != (storage_name, file_id):
-        backend = storage_mod.storage_for(old[0])
-        if backend is not None:
-            backend.delete(old[1])
+        _delete_file_on_commit(*old)
     if old is None:
         text = f"{verb(client, 'загрузил', 'загрузила')} ДЗ ({duration_mss(duration_sec)})"
     else:
         text = f"{verb(client, 'заменил', 'заменила')} видео ДЗ ({duration_mss(duration_sec)})"
     notify_coach(Notification.Kind.HW_UPLOADED, client, text, link=f"{reverse('coach_review')}?hw={hw.pk}")
     return hw
+
+
+def _delete_file_on_commit(storage_name, file_id) -> None:
+    """Файл из хранилища удаляется только после фиксации транзакции; ошибки хранилища — только в лог."""
+    def run():
+        try:
+            backend = storage_mod.storage_for(storage_name)
+            if backend is not None:
+                backend.delete(file_id)
+        except Exception:  # noqa: BLE001 — запись в базе уже удалена/заменена, файл не должен ронять запрос
+            logger.exception("Не удалось удалить файл ДЗ %s:%s", storage_name, file_id)
+    transaction.on_commit(run)
+
+
+def delete_homework(client, hw_id) -> None:
+    """Клиент удаляет своё ДЗ «На проверке» (любой даты): строка — сразу, файл — после commit; инструктору — в ленту."""
+    with transaction.atomic():
+        hw = Homework.objects.select_for_update().filter(pk=hw_id, client=client).first()
+        if hw is None:
+            raise HomeworkError(ALREADY_DELETED)
+        if hw.status != Homework.Status.PENDING:
+            raise HomeworkError(CHECKED_NO_DELETE)
+        storage_name, file_id, day = hw.storage, hw.drive_file_id, hw.date
+        hw.delete()
+        if file_id:
+            _delete_file_on_commit(storage_name, file_id)
+    notify_coach(Notification.Kind.HW_UPLOADED, client,
+                 f"{verb(client, 'удалил', 'удалила')} ДЗ за {day_month(day)}")
 
 
 def duration_mss(sec) -> str:
@@ -103,9 +133,12 @@ def checked_text(hw: Homework) -> str:
 
 
 def check_homework(hw_id, note) -> Homework:
-    """status=checked, checked_at, заметка; клиенту — notify(hw_checked). Повторно не уведомляет."""
+    """status=checked, checked_at, заметка; клиенту — notify(hw_checked). Повторно не уведомляет.
+    Клиент успел удалить видео → HomeworkError(DELETED_BY_CLIENT)."""
     with transaction.atomic():
-        hw = Homework.objects.select_for_update().select_related("client").get(pk=hw_id)
+        hw = Homework.objects.select_for_update().select_related("client").filter(pk=hw_id).first()
+        if hw is None:
+            raise HomeworkError(DELETED_BY_CLIENT)
         if hw.status == Homework.Status.CHECKED:
             return hw
         hw.status = Homework.Status.CHECKED

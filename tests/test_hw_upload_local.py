@@ -103,10 +103,11 @@ def test_local_put_of_other_client_is_refused(logged, make_client, client):
     assert r.status_code == 404
 
 
-def test_replace_pending_video_deletes_old_file(logged, me, env):
+def test_replace_pending_video_deletes_old_file(logged, me, env, django_capture_on_commit_callbacks):
     upload(logged)
     old = Path(env) / Homework.objects.get(client=me).drive_file_id
-    upload(logged, data=b"new-video-bytes", duration=90)
+    with django_capture_on_commit_callbacks(execute=True):  # V03: старый файл удаляется после commit
+        upload(logged, data=b"new-video-bytes", duration=90)
     hw = Homework.objects.get(client=me)
     assert hw.duration_sec == 90
     assert (Path(env) / hw.drive_file_id).read_bytes() == b"new-video-bytes"

@@ -31,12 +31,11 @@ def logged(client, client_user):
 def test_settings_page_shows_readonly_data(logged, client_user, coach_user):
     html = logged.get(reverse("client_settings")).content.decode()
     assert "Сапарова Айгерим" in html and "+7 701 111 22 33" in html
-    assert "Аккаунт создан" in html and "Данные меняет инструктор" in html
+    assert "Аккаунт создан" in html and "Имя и телефон меняет инструктор" in html
     assert 'name="last_name"' not in html  # данные только для чтения
     assert ">АС<" in html  # без аватара — инициалы
-    # контакт инструктора из БД
-    assert "Алия · +7 701 999 88 77" in html
-    assert 'href="tel:+77019998877"' in html and "https://wa.me/77019998877" in html
+    # карточка инструктора из БД (V03: только фото/инициал и имя)
+    assert "Ваш инструктор" in html and "Алия" in html
     # выход через шторку подтверждения
     assert "Выйти из аккаунта" in html and "Точно выйти?" in html
     assert f'action="{reverse("logout")}"' in html
@@ -116,10 +115,11 @@ def test_avatar_rejects_over_10mb(logged, client_user):
 
 @pytest.mark.parametrize("field", ["notify_telegram", "notify_lesson_reminder", "notify_new_slots"])
 def test_toggle_saved_immediately(logged, client_user, field):
+    """V03 (G02): сервер записывает присланное значение — без on выключено, с on=1 включено."""
     resp = logged.post(reverse("client_notify_settings"), {"field": field}, HTTP_HX_REQUEST="true")
     assert resp.status_code == 200
     assert getattr(ClientProfile.objects.get(user=client_user), field) is False
-    logged.post(reverse("client_notify_settings"), {"field": field}, HTTP_HX_REQUEST="true")
+    logged.post(reverse("client_notify_settings"), {"field": field, "on": "1"}, HTTP_HX_REQUEST="true")
     assert getattr(ClientProfile.objects.get(user=client_user), field) is True
 
 

@@ -39,7 +39,7 @@
     <div class="info-row"><span class="info-row__label">Телефон</span><span class="info-row__value">{{ u.phone|phone }}</span></div>
     <div class="info-row"><span class="info-row__label">Аккаунт создан</span><span class="info-row__value">{{ u.date_joined|date:"j E Y" }}</span></div>
   </div>
-  <span class="tiny muted">Данные меняет инструктор</span>
+  <span class="tiny muted">Имя и телефон меняет инструктор</span>
 </section>
 {% endwith %}
 
@@ -53,6 +53,19 @@
         <span class="settings-row__sub">Только если ДЗ не сдано и не было тренировки</span>
       </div>
       {% include "accounts/partials/remind_times.html" %}
+      <button type="button" class="btn btn--outline remind-custom" data-clock-open aria-haspopup="dialog" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Выбрать своё время
+      </button>
+      <noscript>
+        <form class="row remind-noscript" method="post" action="{% url 'client_notify_settings' %}">
+          {% csrf_token %}
+          <label class="visually-hidden" for="remind-custom-time">Своё время</label>
+          <input class="input" id="remind-custom-time" type="time" name="remind_custom" step="300" required>
+          <button type="submit" class="btn btn--secondary">Добавить</button>
+        </form>
+      </noscript>
+      <span class="tiny muted">Можно держать до 3 вариантов — новое время заменит самое старое из них</span>
     </div>
   </div>
 </section>
@@ -71,14 +84,12 @@
 </section>
 
 {% if coach %}
-<section class="card stack coach-contact">
-  <span class="settings-row__title">Инструктор</span>
-  <span class="small coach-contact__line">{{ coach.first_name }} · {{ coach.phone|phone }}</span>
-  <div class="row row--wrap">
-    <a class="btn btn--sm btn--secondary" href="tel:{{ coach.phone }}">Позвонить</a>
-    <a class="btn btn--sm btn--secondary" href="https://wa.me/{{ coach_wa }}" target="_blank" rel="noopener">Написать в WhatsApp</a>
+<section class="card coach-card" aria-label="Ваш инструктор">
+  <span class="avatar avatar--alt coach-card__avatar"{% if coach.avatar %} role="img" aria-label="Фото инструктора"{% endif %}>{% if coach.avatar %}<img src="{{ coach.avatar.url }}" alt="">{% else %}{{ coach.first_name|first|upper }}{% endif %}</span>
+  <div class="coach-card__body">
+    <span class="coach-card__label">Ваш инструктор</span>
+    <span class="coach-card__name">{{ coach.first_name }}</span>
   </div>
-  <span class="tiny muted">Если нужно изменить данные</span>
 </section>
 {% endif %}
 
@@ -88,5 +99,7 @@
 </button>
 {% url 'logout' as logout_url %}
 {% include "components/sheet.html" with id="logout-sheet" title="Точно выйти?" action=logout_url confirm_label="Выйти" cancel_label="Остаться" danger=True %}
+{% include "accounts/partials/clock_dialog.html" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>
+<script src="{% static 'js/clock.js' %}" defer></script>{% endblock %}

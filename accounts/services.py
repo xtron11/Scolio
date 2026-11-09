@@ -56,3 +56,54 @@ def coach_settings(user):
 
     settings_obj, _ = CoachSettings.objects.get_or_create(user=user)
     return settings_obj
+
+
+# ---------- время напоминания о ДЗ ----------
+
+REMIND_MAX = 3
+REMIND_OFF = "off"
+BAD_REMIND_TIME = "Выберите время от 00:00 до 23:55 с шагом 5 минут"
+UNKNOWN_REMIND_TIME = "Такого времени нет в списке — выберите его на циферблате"
+
+
+def parse_remind_time(value) -> str:
+    """«ЧЧ:ММ» (00:00–23:55, минуты кратны 5 — cron раз в 5 минут) → нормализованная строка; иначе ValueError."""
+    parts = (value or "").strip().split(":")
+    if len(parts) != 2 or not all(p.isdigit() and 1 <= len(p) <= 2 for p in parts):
+        raise ValueError(BAD_REMIND_TIME)
+    hour, minute = int(parts[0]), int(parts[1])
+    if hour > 23 or minute > 59 or minute % 5:
+        raise ValueError(BAD_REMIND_TIME)
+    return f"{hour:02d}:{minute:02d}"
+
+
+def _locked_profile(profile) -> ClientProfile:
+    return ClientProfile.objects.select_for_update().get(pk=profile.pk)
+
+
+def add_remind_time(profile, hhmm) -> tuple:
+    """Своё время: уже есть — только выбирается; новое — в конец, сверх REMIND_MAX вытесняется самое старое.
+    Возвращает (выбранное, вытесненное или None)."""
+    value = parse_remind_time(hhmm)
+    with transaction.atomic():
+        fresh = _locked_profile(profile)
+        options = list(fresh.remind_options or [])
+        replaced = None
+        if value not in options:
+            options.append(value)
+            if len(options) > REMIND_MAX:
+                replaced = options.pop(0)
+        fresh.remind_options = options
+        fresh.remind_hw_at = value
+        fresh.save(update_fields=["remind_options", "remind_hw_at"])
+    profile.remind_options, profile.remind_hw_at = options, value
+    return value, replaced
+
+
+def set_remind_time(profile, value) -> None:
+    """Выбор из remind_options или «off»; иначе ValueError."""
+    profile.refresh_from_db(fields=["remind_options"])  # список мог смениться в другой вкладке
+    if value != REMIND_OFF and value not in (profile.remind_options or []):
+        raise ValueError(UNKNOWN_REMIND_TIME)
+    profile.remind_hw_at = value
+    profile.save(update_fields=["remind_hw_at"])

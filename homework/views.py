@@ -73,6 +73,8 @@ def _history(client, today, now) -> list:
             "meta": f"{duration_label(h.duration_sec)} · {'проверено' if checked else 'отправлено'} {when}",
             "video_url": reverse("homework_video", args=[h.pk]), "note": h.coach_note,
             "note_title": "Заметка инструктора",
+            "pk": h.pk, "sheet_id": f"hw-delete-{h.pk}",
+            "can_delete": not checked, "can_replace": not checked and h.date == today,
         })
     trainings = (Booking.objects.filter(client=client, status=Booking.Status.ACTIVE, date__gte=since, date__lt=today)
                  .exclude(date__in=hw_dates).select_related("slot"))
@@ -205,6 +207,20 @@ def upload_finish(request):
     return JsonResponse({"ok": True, "redirect": reverse("client_homework")})
 
 
+@client_required
+@require_POST
+def homework_delete(request, pk):
+    """«Удалить видео» из шторки подтверждения: своё ДЗ «На проверке»; чужое — 404."""
+    get_object_or_404(Homework, pk=pk, client=request.user)
+    try:
+        services.delete_homework(request.user, pk)
+    except services.HomeworkError as exc:
+        messages.error(request, exc.message)
+    else:
+        messages.success(request, services.DELETED_TOAST)
+    return redirect("client_homework")
+
+
 @login_required
 @require_GET
 def homework_video(request, pk):
@@ -263,17 +279,21 @@ def coach_review(request):
 @require_POST
 def coach_review_check(request):
     hw_id = _int(request.POST.get("hw"))
-    if hw_id is None or not Homework.objects.filter(pk=hw_id).exists():
+    if hw_id is None:
         raise Http404
-    services.check_homework(hw_id, request.POST.get("note", ""))
+    try:
+        services.check_homework(hw_id, request.POST.get("note", ""))
+        toast, ok = services.CHECKED_TOAST, True
+    except services.HomeworkError as exc:  # клиент удалил видео, пока его смотрели
+        toast, ok = exc.message, False
     context = _review_context()
     next_url = reverse("coach_review") + (f"?hw={context['cur']['hw'].pk}" if context["cur"] else "")
     if _is_htmx(request):
         context["oob_badge"] = True
         resp = render(request, "homework/partials/review.html", context)
         resp["HX-Push-Url"] = next_url
-        return hx_toast(resp, services.CHECKED_TOAST)
-    messages.success(request, services.CHECKED_TOAST)
+        return hx_toast(resp, toast)
+    (messages.success if ok else messages.error)(request, toast)
     return redirect(next_url)
 
 

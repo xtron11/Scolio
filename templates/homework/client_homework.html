@@ -81,7 +81,10 @@
             Отправлено! Инструктор скоро посмотрит
           </div>
           {% if today_hw %}
-            <label for="hw-file" class="btn--link hw-today__link" role="button" tabindex="0" data-hw-pick>Заменить видео</label>
+            <div class="hw-actions">
+              <label for="hw-file" class="btn--link hw-today__link" role="button" tabindex="0" data-hw-pick>Заменить видео</label>
+              <button type="button" class="btn--link hw-actions__delete" data-sheet-open="hw-delete-{{ today_hw.pk }}">Удалить видео</button>
+            </div>
           {% endif %}
         </div>
         <template data-hw-texts>{"network": "Не удалось загрузить — проверьте интернет и попробуйте ещё раз", "long": "{{ long_video_text|escapejs }}", "big": "{{ too_big_text|escapejs }}", "unreadable": "Не получилось прочитать видео — выберите другой файл"}</template>
@@ -131,11 +134,28 @@
             <span class="hw-note__text">{{ h.note|note_html }}</span>
           </div>
         {% endif %}
+        {% if h.can_delete %}
+          <div class="hw-actions">
+            {% if h.can_replace and upload_available %}
+              <label for="hw-file" class="btn--link" role="button" tabindex="0" data-hw-pick>Заменить видео</label>
+            {% endif %}
+            <button type="button" class="btn--link hw-actions__delete" data-sheet-open="{{ h.sheet_id }}">Удалить видео</button>
+          </div>
+        {% endif %}
       </div>
     </details>
   {% empty %}
     <p class="muted">Здесь появятся ваши видео и заметки инструктора</p>
   {% endfor %}
 </section>
+
+{% for h in history %}{% if h.can_delete %}
+  {% url 'homework_delete' h.pk as delete_url %}
+  {% if h.can_replace %}
+    {% include "components/sheet.html" with id=h.sheet_id title="Удалить видео?" text="Инструктор его не увидит, а сегодняшнюю домашку нужно будет загрузить заново." action=delete_url confirm_label="Удалить" cancel_label="Отмена" danger=True %}
+  {% else %}
+    {% include "components/sheet.html" with id=h.sheet_id title="Удалить видео?" summary_value=h.label text="Инструктор его не увидит, а этот день станет пропуском." action=delete_url confirm_label="Удалить" cancel_label="Отмена" danger=True %}
+  {% endif %}
+{% endif %}{% endfor %}
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/homework.js' %}" defer></script>{% endblock %}

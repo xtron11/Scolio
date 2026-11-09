@@ -1,6 +1,13 @@
-{# Строка-переключатель уведомлений; меняется сразу (HTMX, ответ заменяет строку). Контекст: t {field,title,sub,on}, profile. #}
-<form class="settings-row" method="post" action="{% url 'client_notify_settings' %}"
-      hx-post="{% url 'client_notify_settings' %}" hx-trigger="change" hx-target="this" hx-swap="outerHTML">
+{% comment %}
+Строка-переключатель уведомлений; сохраняется сразу (HTMX, ответ заменяет строку).
+Шлёт видимое значение: field=<поле> и on=1, если включён (нет on — выключен); сервер присваивает, а не переворачивает.
+Контекст: t {field,title,sub,on}; profile (для строки notify_telegram — его telegram_chat_id);
+toggle_action — URL формы (по умолчанию client_notify_settings; у инструктора — свой).
+{% endcomment %}
+{% url 'client_notify_settings' as client_toggle_action %}
+{% with action=toggle_action|default:client_toggle_action %}
+<form class="settings-row" method="post" action="{{ action }}"
+      hx-post="{{ action }}" hx-trigger="change" hx-target="this" hx-swap="outerHTML">
   {% csrf_token %}
   <input type="hidden" name="field" value="{{ t.field }}">
   <div class="settings-row__text">
@@ -15,8 +22,9 @@
     {% endif %}
   </div>
   <label class="switch">
-    <input type="checkbox" name="on" aria-labelledby="toggle-{{ t.field }}"{% if t.on %} checked{% endif %}>
+    <input type="checkbox" name="on" value="1" aria-labelledby="toggle-{{ t.field }}"{% if t.on %} checked{% endif %}>
     <span class="switch__track" aria-hidden="true"></span>
   </label>
-  <noscript><button type="submit" class="btn btn--sm btn--secondary">Переключить</button></noscript>
+  <noscript><button type="submit" class="btn btn--sm btn--secondary">Сохранить</button></noscript>
 </form>
+{% endwith %}

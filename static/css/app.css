@@ -1056,3 +1056,81 @@ a.hw-tile:hover { color: var(--text); border-color: var(--primary); }
   .existing-row__time { width: auto; }
   .window-row__time { min-width: 0; flex: 1 1 90px; }
 }
+
+/* === V03: своё время напоминания (циферблат), карточка «Ваш инструктор», замена и удаление ДЗ === */
+.remind-times {
+  --seg-on-shadow: inset 0 0 0 1px var(--primary);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0; background: transparent;
+}
+.remind-times .segmented__item { padding: 0; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.remind-custom { border-style: dashed; width: 100%; }
+.remind-custom[hidden] { display: none; }
+.remind-noscript { gap: 8px; }
+.remind-noscript .input { flex: 1; }
+
+.coach-card { display: flex; align-items: center; gap: 12px; border-radius: 20px; }
+.coach-card__avatar { width: var(--tap); height: var(--tap); font-size: 15px; }
+.coach-card__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.coach-card__label { font-size: 13px; color: var(--text-2); }
+.coach-card__name { font-size: 15px; font-weight: 700; }
+
+/* диалог-циферблат */
+.clock-backdrop {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: var(--overlay); animation: fadeIn 0.2s ease-out both;
+}
+.clock-backdrop[hidden] { display: none; }
+.clock {
+  width: 100%; max-width: 320px; background: var(--surface); border-radius: 24px; overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.clock__head { display: flex; flex-direction: column; gap: 4px; padding: 20px 24px 18px; background: var(--primary); color: var(--on-primary); }
+.clock__title { font-size: 13px; font-weight: 700; opacity: 0.85; }
+.clock__time { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 56px; font-weight: 700; line-height: 1; }
+.clock__colon { opacity: 0.8; }
+.clock__part {
+  min-width: var(--tap); min-height: var(--tap); padding: 4px 8px;
+  border: 0; border-radius: var(--radius-btn); background: transparent; color: inherit; opacity: 0.6;
+  font: inherit; cursor: pointer;
+}
+.clock__part[aria-pressed="true"] { background: var(--on-primary-soft); opacity: 1; }
+.clock__part:focus-visible { outline: 2px solid var(--on-primary); outline-offset: 2px; }
+.clock__body { padding: 16px 0 8px; display: flex; flex-direction: column; align-items: center; }
+.clock__dial-view, .clock__inputs { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.clock__dial-view[hidden], .clock__inputs[hidden] { display: none; }
+.clock__hint { font-size: 13px; font-weight: 700; color: var(--text-2); }
+.clock__dial { position: relative; width: 288px; max-width: calc(100vw - 64px); aspect-ratio: 1; border-radius: 50%; background: var(--divider); }
+.clock__hand {
+  position: absolute; left: 50%; top: 50%; width: 2px; background: var(--primary);
+  transform-origin: 50% 100%; pointer-events: none;
+}
+.clock__hand[hidden] { display: none; }
+.clock__center { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--primary); }
+.clock__num {
+  position: absolute; width: var(--tap); height: var(--tap); margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2);
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--text);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.clock__num--inner { font-size: 13px; color: var(--text-2); }
+.clock__num[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.clock__num:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.clock__fields { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; }
+.clock__field { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.clock__input { width: 88px; min-height: 64px; text-align: center; font-size: 36px; font-weight: 700; }
+.clock__field-label { font-size: 12px; font-weight: 700; color: var(--text-2); }
+.clock__colon--input { font-size: 36px; font-weight: 700; line-height: 64px; color: var(--text-2); }
+.clock__note { font-size: 12px; color: var(--text-2); padding: 0 24px; text-align: center; }
+.clock__actions { display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
+.clock__spacer { flex: 1; }
+.clock__btn { text-transform: uppercase; font-weight: 800; }
+.clock__btn.btn--ghost { color: var(--primary); }
+.clock__kbd { color: var(--text-2); }
+.clock__kbd[aria-pressed="false"] .clock__kbd-icon--dial,
+.clock__kbd[aria-pressed="true"] .clock__kbd-icon--keys { display: none; }
+
+/* «Заменить видео» / «Удалить видео» у ДЗ «На проверке» */
+.hw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.hw-actions .btn--link { display: inline-flex; align-items: center; font-weight: 700; cursor: pointer; }
+.hw-actions .btn--link.hw-actions__delete { color: var(--danger); }

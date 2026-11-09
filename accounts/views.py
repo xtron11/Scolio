@@ -7,7 +7,6 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from core.htmx import hx_toast
-from core.phone import wa_digits
 
 from . import services
 from .avatar import delete_avatar, save_avatar
@@ -64,23 +63,24 @@ def toggle_row(profile, field) -> dict:
 
 
 def _remind_ctx(profile):
-    return {"profile": profile, "remind_choices": ClientProfile.REMIND_CHOICES}
+    return {"profile": profile, "remind_times": sorted(profile.remind_options or [])}
 
 
 def _settings_context(request, **extra):
     profile = client_profile(request.user)
-    coach = services.get_coach()
     ctx = {
-        "profile": profile,
         "toggles": [toggle_row(profile, f) for f in NOTIFY_FIELDS],
-        "remind_choices": ClientProfile.REMIND_CHOICES,
-        "coach": coach,
-        "coach_wa": wa_digits(coach.phone) if coach else "",
+        "coach": services.get_coach(),
         "password_form": PasswordChangeForm(request.user),
         "avatar_error": None,
+        **_remind_ctx(profile),
     }
     ctx.update(extra)
     return ctx
+
+
+def _is_htmx(request) -> bool:
+    return bool(request.headers.get("HX-Request"))
 
 
 @client_required
@@ -111,20 +111,38 @@ def client_avatar_delete(request):
 @client_required
 @require_POST
 def client_notify_settings(request):
-    """HTMX: переключатель (field=<поле>) или время напоминания о ДЗ (remind_hw_at=…). Сохраняется сразу."""
+    """Сохраняется сразу. HTMX: переключатель (field + on, если включён — значение присваивается, не переворачивается),
+    время напоминания из списка (remind_hw_at) или своё (remind_custom=ЧЧ:ММ). Без HTMX — возврат на настройки."""
     profile = client_profile(request.user)
     field = request.POST.get("field")
     if field in NOTIFY_FIELDS:
-        setattr(profile, field, not getattr(profile, field))
+        setattr(profile, field, bool(request.POST.get("on")))
         profile.save(update_fields=[field])
+        if not _is_htmx(request):
+            return redirect("client_settings")
         return render(request, "accounts/partials/notify_toggle.html",
                       {"t": toggle_row(profile, field), "profile": profile})
-    remind = request.POST.get("remind_hw_at")
-    if remind in dict(ClientProfile.REMIND_CHOICES):
-        profile.remind_hw_at = remind
-        profile.save(update_fields=["remind_hw_at"])
-        return render(request, "accounts/partials/remind_times.html", _remind_ctx(profile))
-    return render(request, "accounts/partials/remind_times.html", _remind_ctx(profile), status=400)
+    toast = None
+    try:
+        if "remind_custom" in request.POST:
+            selected, replaced = services.add_remind_time(profile, request.POST["remind_custom"])
+            toast = f"Добавлено {selected} вместо {replaced}" if replaced else f"Напоминание в {selected}"
+        elif "remind_hw_at" in request.POST:
+            services.set_remind_time(profile, request.POST["remind_hw_at"])
+        else:
+            raise ValueError(services.BAD_REMIND_TIME)
+    except ValueError as exc:
+        if not _is_htmx(request):
+            messages.error(request, str(exc))
+            return render(request, "accounts/settings.html", _settings_context(request), status=400)
+        resp = render(request, "accounts/partials/remind_times.html", _remind_ctx(profile), status=400)
+        return hx_toast(resp, str(exc))
+    if not _is_htmx(request):
+        if toast:
+            messages.success(request, toast)
+        return redirect("client_settings")
+    resp = render(request, "accounts/partials/remind_times.html", _remind_ctx(profile))
+    return hx_toast(resp, toast) if toast else resp
 
 
 @client_required
