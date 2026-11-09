@@ -16,7 +16,8 @@
 {% endif %}
 
 <form id="slots-form" class="coach-grid slots-form" method="post" action="{% url 'coach_create_slots' %}"
-      hx-get="{% url 'coach_slots_preview' %}" hx-trigger="change, slots:refresh" hx-target="#slots-preview" hx-swap="innerHTML" hx-sync="this:replace">
+      hx-get="{% url 'coach_slots_preview' %}" hx-trigger="change, slots:refresh" hx-target="#slots-preview" hx-swap="innerHTML" hx-sync="this:replace"
+      hx-params="not csrfmiddlewaretoken">
   {% csrf_token %}
   <input type="hidden" name="sent" value="1">
   <section class="card card--lg slots-panel">

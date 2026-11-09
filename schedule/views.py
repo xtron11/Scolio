@@ -213,6 +213,9 @@ def _day_rows(today):
     ).select_related("client", "client__profile").order_by("created_at", "pk")
     slots = Slot.objects.filter(date=today).prefetch_related(
         Prefetch("bookings", queryset=people_qs, to_attr="shown")).order_by("start_time")
+    slots = list(slots)
+    all_targets = services.move_targets_many(
+        [b for s in slots for b in s.shown if b.status == Booking.Status.ACTIVE], today)
     rows = []
     for slot in slots:
         active = sum(1 for b in slot.shown if b.status == Booking.Status.ACTIVE)
@@ -220,7 +223,7 @@ def _day_rows(today):
         people = []
         for booking in slot.shown:
             is_active = booking.status == Booking.Status.ACTIVE
-            targets = services.move_targets(booking, today) if is_active else []
+            targets = all_targets.get(booking.pk, []) if is_active else []
             people.append({
                 "booking": booking, "client": booking.client, "active": is_active, "cancelled": not is_active,
                 "targets": [{"slot": t, "label": dates.time_range(t.start_time, t.end_time)} for t in targets],

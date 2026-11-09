@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -12,9 +13,13 @@ _env_file = BASE_DIR / ".env"
 if _env_file.exists():
     environ.Env.read_env(str(_env_file))
 
-# Dev-значение: используется, только если SECRET_KEY не задан в .env.
-SECRET_KEY = env("SECRET_KEY", default="") or "django-insecure-scolio-dev-only-change-me"
 DEBUG = env("DEBUG")
+SECRET_KEY = env("SECRET_KEY", default="")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("SECRET_KEY не задан в .env — без него боевой режим (DEBUG=False) не стартует")
+    # Dev-значение: только при DEBUG=True и пустом SECRET_KEY.
+    SECRET_KEY = "django-insecure-scolio-dev-only-change-me"
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "[::1]"])
 
 SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
@@ -72,6 +77,10 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": env.db("DATABASE_URL", default=f"sqlite:///{(BASE_DIR / 'db.sqlite3').as_posix()}"),
 }
+if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
+    # BEGIN IMMEDIATE: две одновременные записи на последнее место ждут друг друга,
+    # а не падают с «database is locked» (select_for_update на SQLite — no-op).
+    DATABASES["default"].setdefault("OPTIONS", {})["transaction_mode"] = "IMMEDIATE"
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "login"

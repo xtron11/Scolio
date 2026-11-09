@@ -11,6 +11,7 @@ from django.db import transaction
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.decorators import client_required, coach_required
@@ -278,8 +279,19 @@ def coach_review_check(request):
 
 # ---------- Google Диск: подключение ----------
 
+def _safe_url(request, url):
+    """Адрес возврата — только на свой хост, иначе «Сегодня»."""
+    if url and url_has_allowed_host_and_scheme(url, {request.get_host()}, require_https=request.is_secure()):
+        return url
+    return reverse("coach_today")
+
+
 def _back(request):
-    return redirect(request.session.pop("drive_oauth_next", None) or reverse("coach_today"))
+    return redirect(_safe_url(request, request.session.pop("drive_oauth_next", None)))
+
+
+def _back_to_referer(request):
+    return redirect(_safe_url(request, request.META.get("HTTP_REFERER")))
 
 
 @coach_required
@@ -287,12 +299,10 @@ def _back(request):
 def drive_connect(request):
     if not drive_configured():
         messages.error(request, NOT_CONFIGURED)
-        return redirect(request.META.get("HTTP_REFERER") or reverse("coach_today"))
+        return _back_to_referer(request)
     state = secrets.token_urlsafe(24)
     request.session[OAUTH_STATE_KEY] = state
-    referer = request.META.get("HTTP_REFERER") or ""
-    if referer.startswith(settings.SITE_URL) or referer.startswith("/"):
-        request.session["drive_oauth_next"] = referer
+    request.session["drive_oauth_next"] = _safe_url(request, request.META.get("HTTP_REFERER"))
     return redirect(oauth.auth_url(state))
 
 
@@ -335,4 +345,4 @@ def drive_disconnect(request):
     from .storage import QUOTA_CACHE_KEY
     cache.delete(QUOTA_CACHE_KEY)
     messages.success(request, "Google Диск отключён")
-    return redirect(request.META.get("HTTP_REFERER") or reverse("coach_today"))
+    return _back_to_referer(request)

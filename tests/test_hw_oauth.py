@@ -111,3 +111,33 @@ def test_client_cannot_connect(client, client_user, configured):
     client.force_login(client_user)
     r = client.get(reverse("drive_connect"))
     assert r.status_code == 302 and "google.com" not in r.url
+
+
+# ---------- F1: возврат только на свой хост ----------
+
+EVIL = "http://localhost:8000.evil.com/coach/review/"
+
+
+def test_callback_does_not_return_to_foreign_host(coach, configured):
+    coach.get(reverse("drive_connect"), HTTP_REFERER=EVIL)
+    r = coach.get(reverse("drive_callback"), {"error": "access_denied", "state": coach.session["drive_oauth_state"]})
+    assert r.url == reverse("coach_today")
+
+
+def test_callback_returns_to_own_page(coach, configured):
+    coach.get(reverse("drive_connect"), HTTP_REFERER="http://testserver/coach/review/")
+    r = coach.get(reverse("drive_callback"), {"error": "access_denied", "state": coach.session["drive_oauth_state"]})
+    assert r.url == "http://testserver/coach/review/"
+
+
+def test_connect_not_configured_does_not_return_to_foreign_host(coach, settings):
+    settings.GOOGLE_CLIENT_ID = ""
+    r = coach.get(reverse("drive_connect"), HTTP_REFERER=EVIL)
+    assert r.url == reverse("coach_today")
+
+
+def test_disconnect_does_not_return_to_foreign_host(coach):
+    r = coach.post(reverse("drive_disconnect"), HTTP_REFERER=EVIL)
+    assert r.url == reverse("coach_today")
+    r = coach.post(reverse("drive_disconnect"), HTTP_REFERER="/coach/review/")
+    assert r.url == "/coach/review/"

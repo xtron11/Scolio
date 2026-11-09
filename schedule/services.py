@@ -169,6 +169,16 @@ def homework_required(client, d: date) -> bool:
     return _day_conflict(client, d) is None
 
 
+def homework_required_ids(clients, d: date) -> set:
+    """То же, что homework_required, для списка клиентов — одним запросом броней на дату."""
+    clients = [c for c in clients if d >= timezone.localtime(c.date_joined).date()]
+    if not clients:
+        return set()
+    booked = set(Booking.objects.filter(date=d, status=ACTIVE, client_id__in=[c.pk for c in clients])
+                 .values_list("client_id", flat=True))
+    return {c.pk for c in clients if c.pk not in booked}
+
+
 # ---------- действия инструктора ----------
 
 def _link(name):
@@ -211,13 +221,26 @@ def coach_book(client_id, slot_id) -> Booking:
 
 def move_targets(booking, d: date) -> list:
     """Окна того же типа со свободным местом на дату d (кроме текущего); на другой день — если клиент там не записан."""
-    if d < timeutil.today():
-        return []
-    if _day_conflict(booking.client, d, exclude_pk=booking.pk) is not None:
-        return []
-    slots = (Slot.objects.filter(date=d, kind=booking.slot.kind).exclude(pk=booking.slot_id)
-             .annotate(active=Count("bookings", filter=Q(bookings__status=ACTIVE))))
-    return [s for s in slots if s.active < s.capacity]
+    return move_targets_many([booking], d)[booking.pk]
+
+
+def move_targets_many(bookings, d: date) -> dict:
+    """move_targets для нескольких записей разом: {booking.pk: [Slot]} — два запроса на всех."""
+    bookings = list(bookings)
+    result = {b.pk: [] for b in bookings}
+    if d < timeutil.today() or not bookings:
+        return result
+    busy = defaultdict(set)  # клиент → его активные записи на дату d
+    for cid, pk in (Booking.objects.filter(date=d, status=ACTIVE, client_id__in={b.client_id for b in bookings})
+                    .values_list("client_id", "pk")):
+        busy[cid].add(pk)
+    free = [s for s in Slot.objects.filter(date=d).annotate(active=Count("bookings", filter=Q(bookings__status=ACTIVE)))
+            if s.active < s.capacity]
+    for b in bookings:
+        if busy[b.client_id] - {b.pk}:
+            continue
+        result[b.pk] = [s for s in free if s.kind == b.slot.kind and s.pk != b.slot_id]
+    return result
 
 
 def coach_move(booking_id, new_slot_id) -> Booking:

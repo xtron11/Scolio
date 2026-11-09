@@ -65,3 +65,18 @@ def test_every_screen_opens_with_data(client, capsys):
         assert client.get(reverse(name)).status_code == 200, name
     html = client.get(reverse("coach_clients")).content.decode()
     assert "Сапарова" in html and "Нурланова" in html
+
+
+@pytest.mark.django_db
+def test_reset_keeps_slots_created_by_coach(capsys):
+    from datetime import time, timedelta
+
+    from core import timeutil
+    _seed(capsys)
+    today = timeutil.today()
+    own = Slot.objects.create(date=today + timedelta(days=1), start_time=time(9), end_time=time(10))
+    past = Slot.objects.create(date=today - timedelta(days=3), start_time=time(18), end_time=time(19))
+    demo_slots = Slot.objects.exclude(pk__in=[own.pk, past.pk]).count()
+    _seed(capsys, "--reset")
+    assert Slot.objects.filter(pk__in=[own.pk, past.pk]).count() == 2
+    assert Slot.objects.count() == demo_slots + 2

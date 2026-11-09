@@ -75,9 +75,8 @@ class Command(BaseCommand):
         for hw in Homework.objects.filter(client__in=users, storage="local"):
             storage.delete(hw.drive_file_id)
         users.delete()  # записи, ДЗ, уведомления, шаблоны уходят каскадом
-        today = timeutil.today()
-        Slot.objects.filter(date__gte=today - timedelta(days=HISTORY_DAYS + 1),
-                            date__lte=today + timedelta(days=FUTURE_DAYS + 1), bookings__isnull=True).delete()
+        # только окна, созданные сидом (метка is_demo), и только без чужих записей
+        Slot.objects.filter(is_demo=True, bookings__isnull=True).delete()
 
     # ---------- создание ----------
 
@@ -118,7 +117,7 @@ class Command(BaseCommand):
             for hour, kind in SLOT_STARTS:
                 slot, _ = Slot.objects.get_or_create(
                     date=d, start_time=time(hour),
-                    defaults={"end_time": time(hour + 1), "kind": kind, "capacity": capacity_for(kind)})
+                    defaults={"end_time": time(hour + 1), "kind": kind, "capacity": capacity_for(kind), "is_demo": True})
                 slots[(d, hour)] = slot
         return slots
 

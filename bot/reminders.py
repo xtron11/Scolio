@@ -10,7 +10,7 @@ from notifications.models import Notification
 from notifications.services import notify
 from schedule import dates
 from schedule.models import Booking
-from schedule.services import homework_required
+from schedule.services import homework_required_ids
 
 HW_TEXT = "Не забудьте загрузить ДЗ за сегодня"
 LESSON_REMINDER_FROM = time(18, 0)
@@ -21,7 +21,9 @@ def hw_pending_clients(today) -> list:
     done = set(Homework.objects.filter(date=today).values_list("client_id", flat=True))
     clients = (User.objects.filter(role=User.Role.CLIENT, is_active=True)
                .select_related("profile").order_by("last_name", "first_name", "pk"))
-    return [c for c in clients if c.pk not in done and homework_required(c, today)]
+    clients = [c for c in clients if c.pk not in done]
+    required = homework_required_ids(clients, today)
+    return [c for c in clients if c.pk in required]
 
 
 def reminded_today_ids(today) -> set:
@@ -36,8 +38,10 @@ def _send_hw(client) -> None:
 
 
 def remind_all_now() -> int:
-    """Кнопка инструктора: hw_reminder каждому, кто сегодня ещё не сдал (и кому ДЗ нужно)."""
-    clients = hw_pending_clients(timeutil.today())
+    """Кнопка инструктора: hw_reminder каждому, кто сегодня ещё не сдал (и кому ДЗ нужно) и кому сегодня не напоминали."""
+    today = timeutil.today()
+    reminded = reminded_today_ids(today)
+    clients = [c for c in hw_pending_clients(today) if c.pk not in reminded]
     for client in clients:
         _send_hw(client)
     return len(clients)

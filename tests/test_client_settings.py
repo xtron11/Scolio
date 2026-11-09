@@ -75,10 +75,43 @@ def test_avatar_rejects_not_image(logged, client_user):
     assert not client_user.avatar
 
 
+def _huge_png(width, height):
+    """Настоящий PNG (1 бит, все нули) огромного размера — файл маленький, пикселей много."""
+    import struct
+    import zlib
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    row = b"\x00" * (1 + (width + 7) // 8)
+    comp = zlib.compressobj(9)
+    idat = b"".join(comp.compress(row) for _ in range(height)) + comp.flush()
+    ihdr = struct.pack(">IIBBBBB", width, height, 1, 0, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+
+
+@pytest.mark.parametrize("size", [(20000, 20000), (7000, 7000)])
+def test_avatar_rejects_too_many_pixels(logged, client_user, size):
+    data = _huge_png(*size)
+    assert len(data) < 10 * 1024 * 1024
+    resp = logged.post(reverse("client_avatar"),
+                       {"avatar": SimpleUploadedFile("bomb.png", data, content_type="image/png")})
+    assert resp.status_code == 400 and AVATAR_ERROR in resp.content.decode()
+    client_user.refresh_from_db()
+    assert not client_user.avatar
+
+
 def test_avatar_rejects_over_10mb(logged, client_user):
-    big = SimpleUploadedFile("big.png", b"\x89PNG" + b"0" * (10 * 1024 * 1024 + 1), content_type="image/png")
+    import os
+    buf = io.BytesIO()
+    # шум не сжимается: настоящий PNG 1900×1900 RGB > 10 МБ, пикселей немного
+    Image.frombytes("RGB", (1900, 1900), os.urandom(1900 * 1900 * 3)).save(buf, format="PNG", compress_level=0)
+    assert buf.tell() > 10 * 1024 * 1024
+    big = SimpleUploadedFile("big.png", buf.getvalue(), content_type="image/png")
     resp = logged.post(reverse("client_avatar"), {"avatar": big})
     assert resp.status_code == 400 and AVATAR_ERROR in resp.content.decode()
+    client_user.refresh_from_db()
+    assert not client_user.avatar
 
 
 @pytest.mark.parametrize("field", ["notify_telegram", "notify_lesson_reminder", "notify_new_slots"])

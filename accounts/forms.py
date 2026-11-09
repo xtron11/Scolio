@@ -36,6 +36,7 @@ class LoginForm(forms.Form):
 PHONE_TAKEN = "Этот телефон уже занят другим аккаунтом"
 AVATAR_ERROR = "Нужна фотография JPG или PNG до 10 МБ"
 AVATAR_MAX_BYTES = 10 * 1024 * 1024
+AVATAR_MAX_PIXELS = 40_000_000  # больше — отказ до декодирования (защита от «бомбы»)
 
 
 class ClientDataForm(forms.Form):
@@ -78,10 +79,13 @@ class AvatarForm(forms.Form):
             raise forms.ValidationError(AVATAR_ERROR)
         try:
             image = Image.open(f)
-            image.verify()
             if image.format not in ("JPEG", "PNG"):
                 raise forms.ValidationError(AVATAR_ERROR)
-        except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
+            width, height = image.size
+            if width * height > AVATAR_MAX_PIXELS:
+                raise forms.ValidationError(AVATAR_ERROR)
+            image.verify()
+        except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError, ValueError):
             raise forms.ValidationError(AVATAR_ERROR)
         f.seek(0)
         return f

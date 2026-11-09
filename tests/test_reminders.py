@@ -154,3 +154,13 @@ def test_send_reminders_command_prints_counts(joined_long_ago, clock, capsys):
     clock(MON, time(20, 0))
     call_command("send_reminders")
     assert "ДЗ: 1, тренировки: 0" in capsys.readouterr().out
+
+
+def test_remind_all_now_twice_does_not_duplicate(joined_long_ago, make_client, clock):
+    other = make_client(phone="+77010000008")
+    other.date_joined = timeutil.local_dt(date(2026, 10, 1), time(9, 0))
+    other.save()
+    clock(MON, time(20, 30))
+    assert reminders.run(timeutil.now_local())["hw"] == 2  # авто уже напомнило обоим
+    assert reminders.remind_all_now() == 0
+    assert kinds(joined_long_ago, "hw_reminder") == 1 and kinds(other, "hw_reminder") == 1

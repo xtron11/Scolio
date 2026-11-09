@@ -23,6 +23,7 @@ class Slot(models.Model):
     end_time = models.TimeField()
     kind = models.CharField(max_length=10, choices=LessonType.choices, default=LessonType.INDIVIDUAL)
     capacity = models.PositiveSmallIntegerField(default=1)
+    is_demo = models.BooleanField(default=False, editable=False)  # создано seed_demo — его удаляет --reset
 
     class Meta:
         ordering = ["date", "start_time"]

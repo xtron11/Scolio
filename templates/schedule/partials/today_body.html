@@ -48,7 +48,7 @@
               {% if row.candidates %}
                 <span class="add-panel__hint">{{ row.add_hint }}</span>
                 {% for c in row.candidates %}
-                  <button type="button" class="chip-btn" hx-post="{% url 'coach_slot_book' row.slot.pk %}" hx-vals='{"client": "{{ c.pk }}"}'>{{ c.display_name }}</button>
+                  <button type="button" class="chip" hx-post="{% url 'coach_slot_book' row.slot.pk %}" hx-vals='{"client": "{{ c.pk }}"}'>{{ c.display_name }}</button>
                 {% endfor %}
               {% else %}
                 <span class="add-panel__hint">Нет свободных клиентов подходящего типа</span>
@@ -73,9 +73,9 @@
                     <span class="menu-panel__title">Перенести на другое время</span>
                     <div class="menu-panel__chips">
                       {% for t in p.targets %}
-                        <button type="button" class="chip-btn chip-btn--primary" hx-post="{% url 'coach_booking_action' p.booking.pk 'move' %}" hx-vals='{"slot": "{{ t.slot.pk }}"}'>{{ t.label }}</button>
+                        <button type="button" class="chip chip--primary" hx-post="{% url 'coach_booking_action' p.booking.pk 'move' %}" hx-vals='{"slot": "{{ t.slot.pk }}"}'>{{ t.label }}</button>
                       {% endfor %}
-                      <button type="button" class="chip-btn chip-btn--dashed" data-toggle="day-{{ p.booking.pk }}" aria-expanded="false" aria-controls="day-{{ p.booking.pk }}">Другой день…</button>
+                      <button type="button" class="chip chip--dashed" data-toggle="day-{{ p.booking.pk }}" aria-expanded="false" aria-controls="day-{{ p.booking.pk }}">Другой день…</button>
                     </div>
                     <div class="other-day" id="day-{{ p.booking.pk }}" hidden>
                       <label class="other-day__label" for="day-input-{{ p.booking.pk }}">Дата</label>

@@ -21,7 +21,7 @@
         {% if s.exists %}
           <span class="status">уже есть</span>
         {% else %}
-          <button type="button" class="kind-pill kind-pill--{{ s.kind }}" data-kind-toggle="{{ s.key }}" data-kind="{{ s.kind }}">{% if s.kind == "group" %}Группа · до 2{% else %}Индивидуальная{% endif %}</button>
+          <button type="button" class="chip chip--kind{% if s.kind == 'group' %} chip--group{% endif %}" data-kind-toggle="{{ s.key }}" data-kind="{{ s.kind }}">{% if s.kind == "group" %}Группа · до 2{% else %}Индивидуальная{% endif %}</button>
           {% if s.override %}<input type="hidden" name="kind_{{ s.key }}" value="{{ s.override }}">{% endif %}
           <span class="grow"></span>
           <button type="button" class="btn btn--ghost btn--sm preview-row__off" data-off-toggle="{{ s.key }}">{% if s.off %}Вернуть{% else %}Убрать{% endif %}</button>

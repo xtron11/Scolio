@@ -150,10 +150,11 @@ def coach_today_kpis() -> dict:
                      if sum(1 for b in s.bookings.all() if b.status == Booking.Status.ACTIVE) < s.capacity)
     clients = list(_active_clients())
     days = _load(clients)
+    required = schedule_services.homework_required_ids(clients, today)
     hw_done = hw_required = 0
     rates = []
     for c in clients:
-        if schedule_services.homework_required(c, today):
+        if c.pk in required:
             hw_required += 1
             if today in days[c.pk].hw:
                 hw_done += 1

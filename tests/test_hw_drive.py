@@ -164,3 +164,34 @@ def test_replace_deletes_old_drive_file(fake, client_user):
     services.save_homework(client_user, MON, "1NewFile", 120, "drive")
     assert ("DELETE", f"{storage.DRIVE_FILES}/1OldFile") in [(c[0], c[1]) for c in fake.calls]
     assert Homework.objects.get().drive_file_id == "1NewFile"
+
+
+# ---------- F1: один файл — одно ДЗ ----------
+
+def _finish(logged, file_id):
+    s = logged.post(reverse("homework_upload_start"),
+                    {"size": 1000, "mime": "video/mp4", "duration": 200, "filename": "v.mp4"}).json()
+    return logged.post(reverse("homework_upload_finish"), {"ticket": s["ticket"], "file_id": file_id})
+
+
+def test_finish_rejects_file_already_used_for_other_date(fake, logged, client_user):
+    old = Homework.objects.create(client=client_user, date=date(2026, 11, 8), drive_file_id="1AbCdEfGhIjK",
+                                  duration_sec=10, storage="drive")
+    r = _finish(logged, "1AbCdEfGhIjK")
+    assert r.status_code == 400 and r.json()["error"] == storage.UPLOAD_LOST
+    assert list(Homework.objects.all()) == [old]
+    assert not [c for c in fake.calls if c[0] == "DELETE"]
+
+
+def test_finish_rejects_file_of_other_client(fake, logged, client_user, make_client):
+    other = make_client(phone="+77015556677")
+    Homework.objects.create(client=other, date=MON, drive_file_id="1AbCdEfGhIjK", duration_sec=10, storage="drive")
+    r = _finish(logged, "1AbCdEfGhIjK")
+    assert r.status_code == 400 and r.json()["error"] == storage.UPLOAD_LOST
+    assert not Homework.objects.filter(client=client_user).exists()
+
+
+def test_same_file_for_same_day_is_still_accepted(fake, logged, client_user):
+    assert _finish(logged, "1AbCdEfGhIjK").status_code == 200
+    assert _finish(logged, "1AbCdEfGhIjK").status_code == 200
+    assert Homework.objects.get().drive_file_id == "1AbCdEfGhIjK"

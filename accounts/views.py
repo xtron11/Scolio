@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
-from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -145,34 +144,8 @@ def client_password(request):
 
 # ---------- клиенты у инструктора ----------
 
-def _plural(n, one, few, many):
-    if n % 10 == 1 and n % 100 != 11:
-        return one
-    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
-        return few
-    return many
-
-
 def _client_form_ctx(form):
     return {"form": form, "lesson_types": LessonType.choices, "password_alphabet": services.PASSWORD_ALPHABET}
-
-
-@coach_required
-def coach_clients(request):
-    clients = (User.objects.filter(role=User.Role.CLIENT, is_active=True)
-               .select_related("profile").order_by("last_name", "first_name"))
-    counts = clients.aggregate(
-        total=Count("pk"),
-        individual=Count("pk", filter=Q(profile__lesson_type=LessonType.INDIVIDUAL)),
-        group=Count("pk", filter=Q(profile__lesson_type=LessonType.GROUP)),
-    )
-    total = counts["total"]
-    count_label = (f"{total} {_plural(total, 'клиент', 'клиента', 'клиентов')} · "
-                   f"{counts['individual']} индивидуальных, {counts['group']} в группах")
-    ctx = _client_form_ctx(NewClientForm(initial={"password": services.generate_password(),
-                                                  "lesson_type": LessonType.INDIVIDUAL}))
-    ctx.update({"clients": clients, "count_label": count_label})
-    return render(request, "coach/clients.html", ctx)
 
 
 def _credentials_ctx(user, password, title):

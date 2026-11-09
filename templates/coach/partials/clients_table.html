@@ -30,7 +30,7 @@
             </div>
           </td>
           <td>
-            <button type="button" class="type-btn type-btn--{{ r.lesson_type }}" aria-label="Сменить тип занятий"
+            <button type="button" class="chip chip--kind{% if r.lesson_type == 'group' %} chip--group{% endif %}" aria-label="Сменить тип занятий"
                     data-type-toggle data-url="{% url 'coach_client_toggle_type' r.pk %}" data-name="{{ r.name }}"
                     data-from="{{ r.type_short }}" data-to="{% if r.lesson_type == 'group' %}Индивидуальные{% else %}Группа{% endif %}">{{ r.type_short }} ⇄</button>
           </td>

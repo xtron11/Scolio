@@ -50,6 +50,10 @@ def save_homework(client, date, file_id, duration_sec, storage_name) -> Homework
     if duration_sec > MAX_DURATION_SEC:
         raise HomeworkError(LONG_VIDEO)
     with transaction.atomic():
+        reused = (Homework.objects.filter(storage=storage_name, drive_file_id=file_id)
+                  .exclude(client=client, date=date).exists())
+        if reused:  # чужой файл или ДЗ за другой день: не привязываем и не удаляем
+            raise HomeworkError(storage_mod.UPLOAD_LOST)
         hw = Homework.objects.select_for_update().filter(client=client, date=date).first()
         old = None
         if hw is None:

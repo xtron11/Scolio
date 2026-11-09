@@ -234,3 +234,45 @@ def test_remind_all_sends_and_updates_panel(coach, make_client):
 def test_remind_all_singular(coach, make_client):
     old_client(make_client)
     assert toast(coach.post(reverse("coach_remind_all"), **HX)) == "Напоминание отправлено 1 клиенту"
+
+
+# ---------- F1: число запросов не растёт с числом клиентов ----------
+
+def _fill_day(make_client, n_clients, prefix):
+    clients = [old_client(make_client, phone=f"+77{prefix}{i:08d}", last_name=f"Клиент{i:02d}",
+                          lesson_type=LessonType.GROUP if i % 2 else LessonType.INDIVIDUAL)
+               for i in range(n_clients)]
+    return clients
+
+
+def _get_today_queries(coach):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    with CaptureQueriesContext(connection) as ctx:
+        assert coach.get(reverse("coach_today")).status_code == 200
+    return len(ctx.captured_queries)
+
+
+def test_today_queries_do_not_grow_with_clients(coach, make_client, django_assert_max_num_queries):
+    ind, grp = slot(start=time(9)), slot(start=time(12), kind=LessonType.GROUP)
+    slot(start=time(15))  # пустое окно — кандидаты на запись
+    first = _fill_day(make_client, 5, "0")
+    book(first[0], ind)
+    book(first[1], grp)
+    Homework.objects.create(client=first[4], date=MON, drive_file_id="f-0", duration_sec=60)
+    few = _get_today_queries(coach)
+    # ещё 25 клиентов: сдали ДЗ, не сдали, в очереди на проверку
+    more = _fill_day(make_client, 25, "1")
+    for c in more[:10]:
+        Homework.objects.create(client=c, date=MON, drive_file_id=f"f-{c.pk}", duration_sec=60)
+    book(more[1], grp)  # вторая запись в группе — свои цели переноса
+    with django_assert_max_num_queries(few):
+        coach.get(reverse("coach_today"))
+
+
+def test_remind_all_double_press_does_not_duplicate(coach, make_client):
+    users = [old_client(make_client, phone=f"+7701000030{i}") for i in range(2)]
+    coach.post(reverse("coach_remind_all"), **HX)
+    coach.post(reverse("coach_remind_all"), **HX)
+    assert [Notification.objects.filter(user=u, kind="hw_reminder").count() for u in users] == [1, 1]

@@ -195,6 +195,17 @@ def test_create_page_renders(coach, coach_user):
     assert html.count('name="days"') == 14
 
 
+
+def test_preview_does_not_send_csrf_token_in_url(coach):
+    """Предпросмотр — GET формы: токен CSRF не должен попадать в адрес /coach/slots/preview/."""
+    import re
+    html = coach.get(reverse("coach_create_slots")).content.decode()
+    form = re.search(r'<form id="slots-form"[^>]*>', html).group(0)
+    assert reverse("coach_slots_preview") in form
+    params = re.search(r'hx-params="([^"]*)"', form)
+    assert params and params.group(1).startswith("not ") and "csrfmiddlewaretoken" in params.group(1)
+
+
 def test_preview_marks_existing_and_counts(coach):
     slot(d=THU, start=time(13), end=time(14))
     r = coach.get(reverse("coach_slots_preview"), {
