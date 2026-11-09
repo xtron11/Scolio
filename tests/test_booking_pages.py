@@ -211,7 +211,9 @@ def test_preview_existing_conflict_and_counts(coach):
     query = {"sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "14:00",
              "duration": "60", "kind": "individual", "notify": "on"}
     html = coach.get(reverse("coach_slots_preview"), query).content.decode()
-    assert "Уже создано · чт, 12 ноября" in html and "Пересекается с 13:00–14:00" in html
+    # F1: нарезка по шаблону не предлагает окно поверх созданного 13:00–14:00
+    assert "Уже создано · чт, 12 ноября" in html and "Пересекается" not in html
+    assert "Будет создано 1 окно: Чт 12" in html
     query["days"] = ["2026-11-13", "2026-11-14"]
     html = coach.get(reverse("coach_slots_preview"), query).content.decode()
     assert "Будет создано 4 окна: Пт 13, Сб 14" in html

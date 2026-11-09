@@ -143,12 +143,26 @@ def test_delete_view_redirects_with_toast(logged, env, me, django_capture_on_com
     assert not path.exists()
 
 
-def test_delete_view_get_not_allowed_and_foreign_404(logged, env, make_client):
+def test_delete_view_get_not_allowed_and_foreign_reveals_nothing(logged, env, make_client):
+    """Чужой id отвечает так же, как несуществующий: ничего не раскрывает и ничего не удаляет."""
     other = make_client(phone="+77015556677")
-    foreign, _ = make_hw(env, other)
+    foreign, fpath = make_hw(env, other)
     assert logged.get(reverse("homework_delete", args=[foreign.pk])).status_code == 405
-    assert logged.post(reverse("homework_delete", args=[foreign.pk])).status_code == 404
-    assert Homework.objects.filter(pk=foreign.pk).exists()
+    resp = logged.post(reverse("homework_delete", args=[foreign.pk]), follow=True)
+    missing = logged.post(reverse("homework_delete", args=[foreign.pk + 1000]), follow=True)
+    for r in (resp, missing):
+        assert r.redirect_chain[-1][0] == reverse("client_homework")
+        assert "Видео уже удалено" in r.content.decode()
+    assert Homework.objects.filter(pk=foreign.pk).exists() and fpath.exists()
+
+
+def test_delete_view_repeated_post_toasts_already_deleted(logged, env, me, django_capture_on_commit_callbacks):
+    hw, _ = make_hw(env, me)
+    with django_capture_on_commit_callbacks(execute=True):
+        logged.post(reverse("homework_delete", args=[hw.pk]))
+    again = logged.post(reverse("homework_delete", args=[hw.pk]), follow=True)
+    assert again.redirect_chain[-1][0] == reverse("client_homework")
+    assert "Видео уже удалено" in again.content.decode()
 
 
 def test_delete_view_checked_refused(logged, env, me):

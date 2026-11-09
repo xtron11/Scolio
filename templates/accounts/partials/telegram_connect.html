@@ -1,9 +1,12 @@
-{% load bot_tags %}{# Привязка Telegram: кнопка шлёт POST на telegram_link и уводит на одноразовую ссылку t.me/<бот>?start=<токен>. #}
+{% load bot_tags %}{# Привязка Telegram: своя форма (не внутри формы переключателя) — POST на telegram_link, затем одноразовая ссылка t.me/<бот>?start=<токен>. #}
 <div class="tg-connect">
   {% bot_configured as bot_ready %}
   {% if bot_ready %}
     <span class="tg-connect__text">Бот ещё не подключён — уведомления приходят только на сайт</span>
-    <button type="submit" class="btn btn--sm btn--outline" formaction="{% url 'telegram_link' %}" formmethod="post">Подключить Telegram</button>
+    <form method="post" action="{% url 'telegram_link' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--sm btn--outline">Подключить Telegram</button>
+    </form>
   {% else %}
     <span class="tg-connect__text">Бот не настроен — уведомления приходят только на сайт</span>
     <button type="button" class="btn btn--sm btn--outline" disabled>Подключить Telegram</button>

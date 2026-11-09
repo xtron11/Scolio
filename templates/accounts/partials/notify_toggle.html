@@ -1,15 +1,13 @@
 {% comment %}
-Строка-переключатель уведомлений; сохраняется сразу (HTMX, ответ заменяет строку).
+Строка-переключатель уведомлений; сохраняется сразу (HTMX, ответ заменяет всю строку).
 Шлёт видимое значение: field=<поле> и on=1, если включён (нет on — выключен); сервер присваивает, а не переворачивает.
+Форма переключателя обнимает только сам переключатель: кнопки Telegram — отдельные формы рядом (вложенных форм нет).
 Контекст: t {field,title,sub,on}; profile (для строки notify_telegram — его telegram_chat_id);
 toggle_action — URL формы (по умолчанию client_notify_settings; у инструктора — свой).
 {% endcomment %}
 {% url 'client_notify_settings' as client_toggle_action %}
 {% with action=toggle_action|default:client_toggle_action %}
-<form class="settings-row" method="post" action="{{ action }}"
-      hx-post="{{ action }}" hx-trigger="change" hx-target="this" hx-swap="outerHTML">
-  {% csrf_token %}
-  <input type="hidden" name="field" value="{{ t.field }}">
+<div class="settings-row">
   <div class="settings-row__text">
     <span class="settings-row__title" id="toggle-{{ t.field }}">{{ t.title }}</span>
     <span class="settings-row__sub">{{ t.sub }}</span>
@@ -21,10 +19,15 @@ toggle_action — URL формы (по умолчанию client_notify_settings
       {% endif %}
     {% endif %}
   </div>
-  <label class="switch">
-    <input type="checkbox" name="on" value="1" aria-labelledby="toggle-{{ t.field }}"{% if t.on %} checked{% endif %}>
-    <span class="switch__track" aria-hidden="true"></span>
-  </label>
-  <noscript><button type="submit" class="btn btn--sm btn--secondary">Сохранить</button></noscript>
-</form>
+  <form class="settings-row__toggle" method="post" action="{{ action }}"
+        hx-post="{{ action }}" hx-trigger="change" hx-target="closest .settings-row" hx-swap="outerHTML">
+    {% csrf_token %}
+    <input type="hidden" name="field" value="{{ t.field }}">
+    <label class="switch">
+      <input type="checkbox" name="on" value="1" aria-labelledby="toggle-{{ t.field }}"{% if t.on %} checked{% endif %}>
+      <span class="switch__track" aria-hidden="true"></span>
+    </label>
+    <noscript><button type="submit" class="btn btn--sm btn--secondary">Сохранить</button></noscript>
+  </form>
+</div>
 {% endwith %}

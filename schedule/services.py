@@ -455,6 +455,7 @@ class Window(NamedTuple):
 
 END_BEFORE_START = "Конец должен быть позже начала"
 TOO_SHORT = f"Окно короче {DURATION_MIN} минут"
+PAST_WINDOW = "Это время уже прошло"
 
 
 def _minutes(t: time) -> int:
@@ -490,14 +491,17 @@ def _overlap(a_start, a_end, b_start, b_end) -> bool:
 
 
 def window_conflicts(day: date, windows) -> dict:
-    """Ошибки новых окон дня: {индекс окна: текст} — неверный интервал или пересечение
-    с другим новым окном или с уже созданным окном этого дня."""
+    """Ошибки новых окон дня: {индекс окна: текст} — неверный интервал, начало сегодня уже наступило
+    или пересечение с другим новым окном или с уже созданным окном этого дня."""
     result = {}
+    now = timeutil.now_local()
     for i, w in enumerate(windows):
         if w.end <= w.start:
             result[i] = END_BEFORE_START
         elif _minutes(w.end) - _minutes(w.start) < DURATION_MIN:
             result[i] = TOO_SHORT
+        elif day < now.date() or (day == now.date() and w.start <= now.time()):
+            result[i] = PAST_WINDOW
     valid = [i for i in range(len(windows)) if i not in result]
     existing = list(Slot.objects.filter(date=day).order_by("start_time"))
     for i in valid:
@@ -511,6 +515,12 @@ def window_conflicts(day: date, windows) -> dict:
         if slot is not None:
             result[i] = f"Пересекается с {dates.time_range(slot.start_time, slot.end_time)}"
     return result
+
+
+def free_windows(days, windows) -> list:
+    """Окна набора, не пересекающиеся с уже созданными окнами ни одного из дней (для нарезки по шаблону)."""
+    existing = [(s.start_time, s.end_time) for s in Slot.objects.filter(date__in=list(days))]
+    return [w for w in windows if not any(_overlap(w.start, w.end, a, b) for a, b in existing)]
 
 
 def create_windows(days, windows, notify_clients: bool) -> int:

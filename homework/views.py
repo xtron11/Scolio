@@ -207,8 +207,8 @@ def upload_finish(request):
 @client_required
 @require_POST
 def homework_delete(request, pk):
-    """«Удалить видео» из шторки подтверждения: своё ДЗ «На проверке»; чужое — 404."""
-    get_object_or_404(Homework, pk=pk, client=request.user)
+    """«Удалить видео» из шторки подтверждения: своё ДЗ «На проверке». Уже удалённое, несуществующее и чужое —
+    одинаково: на «Домашки» с тостом «Видео уже удалено» (сервис ищет только среди своих)."""
     try:
         services.delete_homework(request.user, pk)
     except services.HomeworkError as exc:

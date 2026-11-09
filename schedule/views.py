@@ -487,7 +487,8 @@ def _slot_form(data, coach):
     else:
         if not error and end <= start:
             error = services.INTERVAL_ERROR
-        windows = [] if error else services.build_windows(start, end, duration, kind)
+        # Нарезка по шаблону не предлагает окон поверх уже созданных (хотя бы в одном из выбранных дней).
+        windows = [] if error else services.free_windows(picked, services.build_windows(start, end, duration, kind))
     if data.get("add") == "1":
         windows.append(_next_window(windows, start, duration, kind))
         edited = True
@@ -508,6 +509,8 @@ def _slot_form(data, coach):
         summary = error
     elif not windows:
         summary = "Добавьте хотя бы одно окно" if edited else "В этот интервал не помещается ни одно занятие."
+    elif conflicts and all(m == services.PAST_WINDOW for m in conflicts.values()):
+        summary = services.PAST_MESSAGE
     elif conflicts:
         summary = "Окна пересекаются — поправьте время"
     else:
