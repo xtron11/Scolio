@@ -1,0 +1,52 @@
+{# Таблица клиентов (HTMX-фрагмент). Ответ на HTMX несёт и скрытые поля сортировки формы фильтров (oob). #}
+{% load ui %}
+{% if oob %}
+  <input type="hidden" name="sort" id="clients-sort" value="{{ f.sort }}" hx-swap-oob="true">
+  <input type="hidden" name="dir" id="clients-dir" value="{{ dir }}" hx-swap-oob="true">
+{% endif %}
+{% if rows %}
+  <table class="table clients-table">
+    <thead>
+      <tr>
+        {% for c in columns %}
+          <th scope="col" aria-sort="{{ c.aria }}">
+            <button type="button" class="sort-btn{% if c.active %} is-active{% endif %}"
+                    hx-get="{% url 'coach_clients_table' %}" hx-vals='{"sort": "{{ c.key }}", "dir": "{{ c.next_dir }}"}'
+                    hx-include="#clients-filter" hx-target="#clients-table" hx-swap="innerHTML">{{ c.label }} <span aria-hidden="true">{{ c.arrow }}</span></button>
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>
+            <div class="row">
+              <span class="avatar{% if r.pk|divisibleby:2 %} avatar--peach{% else %} avatar--alt{% endif %}">{% if r.client.avatar %}<img src="{{ r.client.avatar.url }}" alt="">{% else %}{{ r.client.initials }}{% endif %}</span>
+              <div class="stack clients-list__who">
+                <a class="clients-list__name" href="{% url 'coach_client_edit' r.pk %}">{{ r.name }}</a>
+                <span class="tiny muted">{{ r.phone|phone }}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <button type="button" class="type-btn type-btn--{{ r.lesson_type }}" aria-label="Сменить тип занятий"
+                    data-type-toggle data-url="{% url 'coach_client_toggle_type' r.pk %}" data-name="{{ r.name }}"
+                    data-from="{{ r.type_short }}" data-to="{% if r.lesson_type == 'group' %}Индивидуальные{% else %}Группа{% endif %}">{{ r.type_short }} ⇄</button>
+          </td>
+          <td>
+            <div class="hw-meter">
+              <div class="bar bar--hw"><div class="bar__fill{% if r.low %} bar__fill--low{% endif %}" style="width: {{ r.pct }}%"></div></div>
+              <span class="hw-meter__label">{% if r.hw_y %}{{ r.hw_x }} из {{ r.hw_y }}{% else %}нет данных{% endif %}</span>
+            </div>
+          </td>
+          <td class="clients-table__streak">{{ r.streak_label }}</td>
+          <td>{{ r.trainings_label }}</td>
+          <td class="muted">{{ r.last_label }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="clients-empty">Никого не нашли</p>
+{% endif %}

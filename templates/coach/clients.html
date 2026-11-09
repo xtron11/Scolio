@@ -1,6 +1,5 @@
 {% extends "coach/base.html" %}
 {% load static ui %}
-{# Простой список клиентов (таск 02); таблицу статистики строит таск 05. #}
 {% block title %}Клиенты и статистика · Scolio{% endblock %}
 {% block content %}
 <div class="coach-head">
@@ -14,36 +13,54 @@
   </button>
 </div>
 
-{% if clients %}
-  <div class="card card--flush table-wrap">
-    <table class="table clients-list">
-      <thead><tr><th scope="col">Клиент</th><th scope="col">Тип занятий</th></tr></thead>
-      <tbody>
-        {% for c in clients %}
-          <tr>
-            <td>
-              <div class="row">
-                <span class="avatar{% if forloop.counter|divisibleby:2 %} avatar--peach{% else %} avatar--alt{% endif %}">{% if c.avatar %}<img src="{{ c.avatar.url }}" alt="">{% else %}{{ c.initials }}{% endif %}</span>
-                <div class="stack clients-list__who">
-                  <a class="clients-list__name" href="{% url 'coach_client_edit' c.pk %}">{{ c.full_name }}</a>
-                  <span class="tiny muted">{{ c.phone|phone }}</span>
-                </div>
-              </div>
-            </td>
-            <td>
-              {% with lt=c.profile.lesson_type %}
-                <span class="status status--{{ lt|default:'individual' }}">{% if lt == "group" %}Группа{% else %}Индивидуальные{% endif %}</span>
-              {% endwith %}
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+<form class="clients-filters" id="clients-filter" method="get" action="{% url 'coach_clients' %}"
+      hx-get="{% url 'coach_clients_table' %}" hx-trigger="change, input delay:300ms from:#clients-q, submit"
+      hx-target="#clients-table" hx-swap="innerHTML" hx-push-url="false">
+  <div class="segmented segmented--tabs" role="group" aria-label="Период">
+    {% for p in periods %}
+      <label class="segmented__item"><input type="radio" name="period" value="{{ p }}"{% if f.period == p %} checked{% endif %}>{{ p }} дней</label>
+    {% endfor %}
   </div>
-{% else %}
-  <div class="empty">Клиентов пока нет — добавьте первого.</div>
-{% endif %}
+  <div class="segmented segmented--tabs" role="group" aria-label="Фильтр по типу">
+    {% for value, label in kinds %}
+      <label class="segmented__item"><input type="radio" name="type" value="{{ value }}"{% if f.kind == value %} checked{% endif %}>{{ label }}</label>
+    {% endfor %}
+  </div>
+  <label class="chip chip--toggle"><input type="checkbox" name="low" value="1"{% if f.low %} checked{% endif %}>Только отстающие</label>
+  <label class="clients-search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input type="search" id="clients-q" name="q" value="{{ f.q }}" placeholder="Поиск по имени или телефону" aria-label="Поиск клиента" autocomplete="off">
+  </label>
+  <input type="hidden" name="sort" id="clients-sort" value="{{ f.sort }}">
+  <input type="hidden" name="dir" id="clients-dir" value="{{ dir }}">
+  <noscript><button type="submit" class="btn btn--outline">Показать</button></noscript>
+</form>
+
+<div class="card card--flush table-wrap" id="clients-table">
+  {% include "coach/partials/clients_table.html" %}
+</div>
+<p class="tiny muted">ДЗ считается без дней тренировок · оранжевым отмечены те, кто сдаёт меньше половины · нажмите на заголовок колонки, чтобы отсортировать</p>
+
+{# Подтверждение смены типа занятий: текст и адрес подставляет stats.js #}
+<div class="sheet-backdrop" id="type-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="type-sheet-title">
+    <span class="sheet__handle" aria-hidden="true"></span>
+    <h2 class="sheet__title" id="type-sheet-title">Сменить тип занятий?</h2>
+    <div class="sheet__summary">
+      <span class="sheet__summary-label" data-type-name></span>
+      <span class="sheet__summary-value" data-type-change></span>
+    </div>
+    <p class="sheet__text">Уже сделанные записи на тренировки останутся как есть — изменятся только новые.</p>
+    <div class="sheet__actions">
+      <form method="post" action="" data-type-form hx-post="" hx-target="#clients-table" hx-swap="innerHTML" hx-include="#clients-filter">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--lg btn--block btn--primary">Сменить тип</button>
+      </form>
+      <button type="button" class="btn btn--lg btn--block btn--ghost" data-sheet-close>Не менять</button>
+    </div>
+  </div>
+</div>
 
 {% include "components/sheet.html" with id="add-client" title="Новый клиент" body_template="coach/partials/client_form.html" cancel_label="Закрыть" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script><script src="{% static 'js/stats.js' %}" defer></script>{% endblock %}
