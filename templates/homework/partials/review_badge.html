@@ -1,2 +1,3 @@
-{# Счётчик «Проверка ДЗ» в боковом меню: число видео на проверке (context processor nav). oob — обновление после «Проверено». #}
-<span id="review-badge" class="review-badge"{% if oob %} hx-swap-oob="true"{% endif %}>{% if pending_hw_count %}<span class="badge sidenav__badge">{{ pending_hw_count }}</span>{% endif %}</span>
+{# Счётчик «Проверка ДЗ»: число видео на проверке (context processor nav). place: "nav" (по умолчанию) — боковое меню, "tab" — нижняя панель телефона. oob — после «Проверено» обновляются оба. #}
+{% if place == "tab" and not oob %}<span id="review-tab-badge" class="review-badge">{% if pending_hw_count %}<span class="badge tabbar__badge">{{ pending_hw_count }}</span>{% endif %}</span>{% else %}<span id="review-badge" class="review-badge"{% if oob %} hx-swap-oob="true"{% endif %}>{% if pending_hw_count %}<span class="badge sidenav__badge">{{ pending_hw_count }}</span>{% endif %}</span>{% if oob %}
+<span id="review-tab-badge" class="review-badge" hx-swap-oob="true">{% if pending_hw_count %}<span class="badge tabbar__badge">{{ pending_hw_count }}</span>{% endif %}</span>{% endif %}{% endif %}

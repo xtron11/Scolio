@@ -1,9 +1,11 @@
-"""Напоминания: ДЗ (в выбранное клиентом время) и тренировка накануне вечером. Повторный запуск не дублирует."""
+"""Напоминания: ДЗ (в выбранное клиентом время), тренировка накануне вечером, утренняя сводка инструктору.
+Повторный запуск не дублирует."""
 from datetime import datetime, time, timedelta
 
 from django.urls import reverse
 
 from accounts.models import User
+from accounts.services import coach_settings, get_coach
 from core import timeutil
 from homework.models import Homework
 from notifications.models import Notification
@@ -90,5 +92,51 @@ def _run_lessons(now) -> int:
     return sent
 
 
+# ---------- утренняя сводка инструктора ----------
+
+def morning_text(today) -> str:
+    """«Сегодня 2 тренировки: 12:00 Айгерим Сапарова, 13:00 Дана Касымова, Мария Лим · ДЗ ждут проверки: 7».
+    Тренировка — окно с активными записями; люди группы — через запятую после времени окна."""
+    bookings = (Booking.objects.filter(date=today, status=Booking.Status.ACTIVE)
+                .select_related("slot", "client").order_by("slot__start_time", "created_at", "pk"))
+    by_slot = {}
+    for b in bookings:
+        by_slot.setdefault(b.slot_id, (b.slot, []))[1].append(b.client.display_name)
+    pending = Homework.objects.filter(status=Homework.Status.PENDING).count()
+    queue = f"ДЗ ждут проверки: {pending}"
+    if not by_slot:
+        return f"Сегодня тренировок нет · {queue}"
+    n = len(by_slot)
+    parts = [f"{dates.hm(slot.start_time)} {', '.join(names)}" for slot, names in by_slot.values()]
+    return f"Сегодня {n} {dates.plural(n, 'тренировка', 'тренировки', 'тренировок')}: {', '.join(parts)} · {queue}"
+
+
+def _morning_time(raw):
+    if raw == "off":
+        return None
+    try:
+        return datetime.strptime(raw, "%H:%M").time()
+    except (TypeError, ValueError):
+        return None
+
+
+def _run_morning(now) -> int:
+    """Сводка инструктору один раз в день, при первом запуске не раньше выбранного времени; «Выкл.» — ничего.
+    Время проверяется здесь: notify() пропускает MORNING_SUMMARY в Telegram без переключателя."""
+    coach = get_coach()
+    if coach is None:
+        return 0
+    at = _morning_time(coach_settings(coach).morning_summary_at)
+    if at is None or now.time() < at:
+        return 0
+    start = timeutil.local_dt(now.date(), time(0, 0))
+    if Notification.objects.filter(user=coach, kind=Notification.Kind.MORNING_SUMMARY, created_at__gte=start,
+                                   created_at__lt=start + timedelta(days=1)).exists():
+        return 0
+    notify(coach, Notification.Kind.MORNING_SUMMARY, morning_text(now.date()),
+           f"{reverse('coach_today')}?day={now.date().isoformat()}")
+    return 1
+
+
 def run(now) -> dict:
-    return {"hw": _run_hw(now), "lesson": _run_lessons(now)}
+    return {"hw": _run_hw(now), "lesson": _run_lessons(now), "morning": _run_morning(now)}

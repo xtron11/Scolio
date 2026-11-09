@@ -12,6 +12,7 @@ from accounts.models import LessonType, User
 from accounts.views import client_profile
 from core import timeutil
 from core.htmx import hx_toast
+from notifications.services import log_action
 from schedule.dates import MONTHS_NOM, WEEKDAYS_SHORT, plural
 
 from . import services
@@ -204,6 +205,8 @@ def coach_client_toggle_type(request, pk):
     profile.lesson_type = (LessonType.INDIVIDUAL if profile.lesson_type == LessonType.GROUP
                            else LessonType.GROUP)
     profile.save(update_fields=["lesson_type"])  # будущие записи не трогаем
+    log_action(f"перевели клиента {client.display_name} "
+               + ("в группу" if profile.lesson_type == LessonType.GROUP else "на индивидуальные"))
     context = _table_context(_filters(request.POST))
     context["oob"] = True
     response = render(request, "coach/partials/clients_table.html", context)

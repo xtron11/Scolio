@@ -1134,3 +1134,17 @@ a.hw-tile:hover { color: var(--text); border-color: var(--primary); }
 .hw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .hw-actions .btn--link { display: inline-flex; align-items: center; font-weight: 700; cursor: pointer; }
 .hw-actions .btn--link.hw-actions__delete { color: var(--danger); }
+
+/* === V04: «Настройки» инструктора — профиль, пароль, уведомления, утренняя сводка (макеты 11, 17) === */
+.coach-settings__avatar-row { align-items: center; gap: 16px; }
+.coach-settings__avatar-body { gap: 6px; min-width: 0; }
+.coach-settings__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.coach-settings__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.coach-profile, .coach-password { gap: 12px; }
+.coach-settings__notify { gap: 4px; }
+.coach-settings__list { border: 0; padding: 0; }
+.morning-times { align-self: flex-start; flex-wrap: wrap; max-width: 100%; }
+.morning-times .segmented__item { flex: 0 1 auto; }
+@media (max-width: 480px) {
+  .coach-settings__pair { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,28 @@
+{# Профиль инструктора: Фамилия, Имя, Телефон (логин), «Аккаунт создан …», «Сохранить». HTMX-ответ заменяет форму. Контекст: profile_form; request.user. #}
+<form class="form coach-profile" method="post" action="{% url 'coach_profile_save' %}"
+      hx-post="{% url 'coach_profile_save' %}" hx-target="this" hx-swap="outerHTML" novalidate>
+  {% csrf_token %}
+  {% with f=profile_form %}
+  <div class="coach-settings__pair">
+    <label class="field{% if f.last_name.errors %} field--invalid{% endif %}">
+      Фамилия
+      <input class="input" type="text" name="last_name" value="{{ f.last_name.value|default_if_none:'' }}" maxlength="150" autocomplete="family-name" required>
+      {% for e in f.last_name.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+    </label>
+    <label class="field{% if f.first_name.errors %} field--invalid{% endif %}">
+      Имя
+      <input class="input" type="text" name="first_name" value="{{ f.first_name.value|default_if_none:'' }}" maxlength="150" autocomplete="given-name" required>
+      {% for e in f.first_name.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+    </label>
+  </div>
+  <label class="field{% if f.phone.errors %} field--invalid{% endif %}">
+    Телефон (логин)
+    <input class="input" type="tel" name="phone" value="{{ f.phone.value|default_if_none:'' }}" maxlength="32" autocomplete="tel" required>
+    {% for e in f.phone.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+  </label>
+  {% endwith %}
+  <div class="coach-settings__foot">
+    <span class="small muted">Аккаунт создан {{ request.user.date_joined|date:"j E Y" }}</span>
+    <button type="submit" class="btn btn--primary">Сохранить</button>
+  </div>
+</form>

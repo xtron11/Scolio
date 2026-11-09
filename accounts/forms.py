@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import authenticate
+from django.contrib.auth.forms import PasswordChangeForm
 
 from core.phone import PHONE_ERROR, normalize_phone
 
@@ -89,3 +90,23 @@ class AvatarForm(forms.Form):
             raise forms.ValidationError(AVATAR_ERROR)
         f.seek(0)
         return f
+
+
+class CoachProfileForm(forms.Form):
+    """Профиль инструктора (макет 11). Телефон проверяет accounts.services.update_coach_profile."""
+
+    last_name = forms.CharField(label="Фамилия", max_length=150)
+    first_name = forms.CharField(label="Имя", max_length=150)
+    phone = forms.CharField(label="Телефон (логин)", max_length=32)
+
+
+class CoachPasswordForm(PasswordChangeForm):
+    """Смена пароля инструктора: «Текущий» и «Новый» без повтора (макет 11); валидаторы паролей Django — те же."""
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        self.fields.pop("new_password2")
+
+    def clean(self):
+        self.validate_password_for_user(self.user, "new_password1")
+        return forms.Form.clean(self)

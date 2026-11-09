@@ -72,7 +72,7 @@
     </a>
     <a href="{% url 'coach_review' %}" class="tabbar__item"{% if tab == "coach_review" %} aria-current="page"{% endif %}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>
-      {% if pending_hw_count %}<span class="badge tabbar__badge">{{ pending_hw_count }}</span>{% endif %}
+      {% include "homework/partials/review_badge.html" with place="tab" %}
       Проверка
     </a>
     <a href="{% url 'coach_clients' %}" class="tabbar__item"{% if tab == "coach_clients" %} aria-current="page"{% endif %}>

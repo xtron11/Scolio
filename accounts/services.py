@@ -3,7 +3,7 @@ import secrets
 from urllib.parse import quote
 
 from django.conf import settings
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from core.phone import format_phone, normalize_phone, wa_digits
 
@@ -107,3 +107,26 @@ def set_remind_time(profile, value) -> None:
         raise ValueError(UNKNOWN_REMIND_TIME)
     profile.remind_hw_at = value
     profile.save(update_fields=["remind_hw_at"])
+
+
+# ---------- профиль инструктора ----------
+
+PHONE_TAKEN = "Этот номер уже занят"
+
+
+def update_coach_profile(user, first_name, last_name, phone) -> User:
+    """Фамилия, имя и телефон-логин инструктора. Неверный телефон — ValueError(PHONE_ERROR), занят — ValueError(PHONE_TAKEN).
+    Сессия не сбрасывается: её хэш зависит от пароля, а не от логина."""
+    normalized = normalize_phone(phone)
+    if User.objects.filter(phone=normalized).exclude(pk=user.pk).exists():
+        raise ValueError(PHONE_TAKEN)
+    user.first_name = (first_name or "").strip()
+    user.last_name = (last_name or "").strip()
+    user.phone = normalized
+    try:
+        with transaction.atomic():
+            user.save(update_fields=["first_name", "last_name", "phone"])
+    except IntegrityError:  # номер заняли между проверкой и сохранением
+        user.refresh_from_db(fields=["first_name", "last_name", "phone"])
+        raise ValueError(PHONE_TAKEN)
+    return user

@@ -99,11 +99,19 @@ def test_settings_page_shows_bot_not_configured(client, client_user, settings):
     assert "Бот не настроен" in html
 
 
-def test_telegram_link_is_post_only_and_client_only(client, client_user, coach_user, bot_env):
+def test_telegram_link_is_post_only_and_for_both_roles(client, client_user, coach_user, bot_env):
     client.force_login(client_user)
     assert client.get(reverse("telegram_link")).status_code == 405
     client.force_login(coach_user)
-    assert client.post(reverse("telegram_link")).status_code == 302
+    resp = client.post(reverse("telegram_link"))
+    assert resp.status_code == 302 and resp.url.startswith("https://t.me/scolio_test_bot?start=")
+    assert TelegramLinkToken.objects.filter(user=coach_user).exists()
+    assert not ClientProfile.objects.filter(user=coach_user).exists()
+
+
+def test_telegram_link_requires_login(client, db, bot_env):
+    resp = client.post(reverse("telegram_link"))
+    assert resp.status_code == 302 and "/login/" in resp.url
     assert not TelegramLinkToken.objects.exists()
 
 

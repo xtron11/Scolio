@@ -6,8 +6,8 @@ from core import timeutil
 
 
 class Command(BaseCommand):
-    help = "Отправляет напоминания о ДЗ (в выбранное клиентом время) и о тренировке завтра (с 18:00)"
+    help = "Отправляет напоминания о ДЗ (в выбранное клиентом время), о тренировке завтра (с 18:00) и утреннюю сводку инструктору"
 
     def handle(self, *args, **options):
         result = reminders.run(timeutil.now_local())
-        self.stdout.write(f"ДЗ: {result['hw']}, тренировки: {result['lesson']}")
+        self.stdout.write(f"ДЗ: {result['hw']}, тренировки: {result['lesson']}, сводка: {result['morning']}")

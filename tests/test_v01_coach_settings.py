@@ -1,4 +1,4 @@
-"""V01: каркас «Настройки» инструктора — заголовок, Google Диск, выход (профиль/пароль/уведомления — таск 04)."""
+"""V01: каркас «Настройки» инструктора — заголовок, Google Диск, выход (профиль/пароль/уведомления — см. test_v04_*)."""
 from django.urls import reverse
 
 
@@ -15,7 +15,7 @@ def test_coach_settings_page_skeleton(client, coach_user, settings):
     assert f'href="{reverse("drive_connect")}"' in html and "Подключить Google Диск" in html
     assert "Выйти из аккаунта" in html and 'data-sheet-open="logout-sheet"' in html
     assert f'action="{reverse("logout")}"' in html
-    assert ">Пароль<" not in html and "Сменить пароль" not in html  # до таска 04 разделов нет совсем
+    assert ">Пароль<" in html and "Сменить пароль" in html  # таск 04 добавил профиль, пароль, уведомления
 
 
 def test_coach_settings_drive_connected(client, coach_user, monkeypatch):

@@ -50,7 +50,7 @@ def joined_long_ago(client_user):
 
 def test_hw_reminder_waits_for_chosen_time(joined_long_ago, clock):
     clock(MON, time(19, 59))
-    assert reminders.run(timeutil.now_local()) == {"hw": 0, "lesson": 0}
+    assert reminders.run(timeutil.now_local()) == {"hw": 0, "lesson": 0, "morning": 0}
     clock(MON, time(20, 0))
     assert reminders.run(timeutil.now_local())["hw"] == 1
     note = Notification.objects.get(user=joined_long_ago, kind="hw_reminder")

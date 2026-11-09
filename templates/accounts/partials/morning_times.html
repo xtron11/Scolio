@@ -1,0 +1,9 @@
+{# «Утренняя сводка в»: 08:00 · 09:00 · 10:00 · Выкл. Сохраняется сразу (HTMX, ответ заменяет группу). Контекст: morning_at, morning_choices. #}
+<form class="segmented segmented--plain morning-times" role="group" aria-label="Время сводки" method="post"
+      action="{% url 'coach_notify_settings' %}" hx-post="{% url 'coach_notify_settings' %}" hx-target="this" hx-swap="outerHTML">
+  {% csrf_token %}
+  {% for value, label in morning_choices %}
+    <button type="submit" name="morning_summary_at" value="{{ value }}" class="segmented__item"
+            aria-pressed="{% if morning_at == value %}true{% else %}false{% endif %}">{{ label }}</button>
+  {% endfor %}
+</form>

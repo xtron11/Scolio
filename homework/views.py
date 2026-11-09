@@ -17,8 +17,9 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from accounts.decorators import client_required, coach_required
 from accounts.models import LessonType
 from core import timeutil
-from core.htmx import hx_toast
+from core.htmx import hx_toast, is_htmx
 from notifications.display import relative_time
+from notifications.services import log_action
 from schedule import services as schedule_services
 from schedule.dates import WEEKDAYS_FULL, day_month, day_short, hm, plural
 from schedule.models import Booking
@@ -36,10 +37,6 @@ UPLOAD_EXPIRED = "Загрузка устарела — попробуйте е�
 QUICK_PHRASES = ["Всё правильно, молодец!", "Следи за дыханием", "Чуть медленнее темп", "Плечи на одном уровне"]
 NOT_CONFIGURED = "Диск не настроен: заполните GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET в .env"
 OAUTH_STATE_KEY = "drive_oauth_state"
-
-
-def _is_htmx(request) -> bool:
-    return bool(request.headers.get("HX-Request")) and not request.headers.get("HX-History-Restore-Request")
 
 
 def duration_label(sec) -> str:
@@ -270,7 +267,7 @@ def _review_context(selected_id=None):
 @require_GET
 def coach_review(request):
     context = _review_context(_int(request.GET.get("hw")))
-    if _is_htmx(request):
+    if is_htmx(request):
         return render(request, "homework/partials/review.html", context)
     return render(request, "homework/coach_review.html", context)
 
@@ -281,14 +278,18 @@ def coach_review_check(request):
     hw_id = _int(request.POST.get("hw"))
     if hw_id is None:
         raise Http404
+    was_pending = Homework.objects.filter(pk=hw_id, status=Homework.Status.PENDING).exists()
     try:
-        services.check_homework(hw_id, request.POST.get("note", ""))
+        hw = services.check_homework(hw_id, request.POST.get("note", ""))
         toast, ok = services.CHECKED_TOAST, True
+        if was_pending:
+            log_action(f"проверили ДЗ клиента {hw.client.display_name}"
+                       + (" и оставили заметку" if hw.coach_note else ""))
     except services.HomeworkError as exc:  # клиент удалил видео, пока его смотрели
         toast, ok = exc.message, False
     context = _review_context()
     next_url = reverse("coach_review") + (f"?hw={context['cur']['hw'].pk}" if context["cur"] else "")
-    if _is_htmx(request):
+    if is_htmx(request):
         context["oob_badge"] = True
         resp = render(request, "homework/partials/review.html", context)
         resp["HX-Push-Url"] = next_url
@@ -351,6 +352,7 @@ def drive_callback(request):
         DriveFolder.objects.all().delete()
         DriveCredential.objects.create(refresh_token_encrypted=crypto.encrypt(refresh_token),
                                        connected_at=timeutil.now_local())
+    log_action("подключили Google Диск")
     messages.success(request, "Google Диск подключён")
     return _back(request)
 
@@ -358,11 +360,14 @@ def drive_callback(request):
 @coach_required
 @require_POST
 def drive_disconnect(request):
+    was_connected = DriveCredential.objects.exists()
     with transaction.atomic():
         DriveCredential.objects.all().delete()
         DriveFolder.objects.all().delete()
     from django.core.cache import cache
     from .storage import QUOTA_CACHE_KEY
     cache.delete(QUOTA_CACHE_KEY)
+    if was_connected:
+        log_action("отключили Google Диск")
     messages.success(request, "Google Диск отключён")
     return _back_to_referer(request)

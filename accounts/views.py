@@ -3,16 +3,19 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from core.htmx import hx_toast
+from core.htmx import hx_toast, is_htmx
+from core.phone import format_phone
+from notifications.services import log_action
 
 from . import services
 from .avatar import delete_avatar, save_avatar
 from .decorators import client_required, coach_required, role_home
-from .forms import AvatarForm, ClientDataForm, LoginForm, NewClientForm
-from .models import ClientProfile, LessonType, User
+from .forms import AvatarForm, ClientDataForm, CoachPasswordForm, CoachProfileForm, LoginForm, NewClientForm
+from .models import ClientProfile, CoachSettings, LessonType, User
 
 NOTIFY_TOGGLES = [
     ("notify_telegram", "Дублировать в Telegram", "Все уведомления придут и в бот"),
@@ -79,10 +82,6 @@ def _settings_context(request, **extra):
     return ctx
 
 
-def _is_htmx(request) -> bool:
-    return bool(request.headers.get("HX-Request"))
-
-
 @client_required
 def client_settings(request):
     return render(request, "accounts/settings.html", _settings_context(request))
@@ -118,7 +117,7 @@ def client_notify_settings(request):
     if field in NOTIFY_FIELDS:
         setattr(profile, field, bool(request.POST.get("on")))
         profile.save(update_fields=[field])
-        if not _is_htmx(request):
+        if not is_htmx(request):
             return redirect("client_settings")
         return render(request, "accounts/partials/notify_toggle.html",
                       {"t": toggle_row(profile, field), "profile": profile})
@@ -132,12 +131,12 @@ def client_notify_settings(request):
         else:
             raise ValueError(services.BAD_REMIND_TIME)
     except ValueError as exc:
-        if not _is_htmx(request):
+        if not is_htmx(request):
             messages.error(request, str(exc))
             return render(request, "accounts/settings.html", _settings_context(request), status=400)
         resp = render(request, "accounts/partials/remind_times.html", _remind_ctx(profile), status=400)
         return hx_toast(resp, str(exc))
-    if not _is_htmx(request):
+    if not is_htmx(request):
         if toast:
             messages.success(request, toast)
         return redirect("client_settings")
@@ -162,6 +161,11 @@ def client_password(request):
 
 # ---------- клиенты у инструктора ----------
 
+def lesson_word(lesson_type) -> str:
+    """Тип занятий в строке «Мои действия»: «индивидуальные» / «группа»."""
+    return "группа" if lesson_type == LessonType.GROUP else "индивидуальные"
+
+
 def _client_form_ctx(form):
     return {"form": form, "lesson_types": LessonType.choices, "password_alphabet": services.PASSWORD_ALPHABET}
 
@@ -182,6 +186,8 @@ def coach_client_create(request):
     data = form.cleaned_data
     user = services.create_client(data["first_name"], data["last_name"], data["phone"],
                                   data["lesson_type"], data["password"])
+    log_action(f"добавили клиента {user.display_name} ({lesson_word(data['lesson_type'])})",
+               reverse("coach_client_edit", args=[user.pk]))
     return render(request, "coach/partials/credentials.html",
                   _credentials_ctx(user, data["password"], "Аккаунт создан — отправьте данные клиенту"))
 
@@ -207,6 +213,7 @@ def coach_client_edit(request, pk):
             user.save(update_fields=["last_name", "first_name", "phone"])
             profile.lesson_type = data["lesson_type"]
             profile.save(update_fields=["lesson_type"])
+            log_action(f"изменили данные клиента {user.display_name}", reverse("coach_client_edit", args=[user.pk]))
             messages.success(request, "Данные клиента сохранены")
             return redirect("coach_client_edit", pk=user.pk)
     else:
@@ -224,13 +231,165 @@ def coach_client_edit(request, pk):
 def coach_client_reset_password(request, pk):
     user = _client_or_404(pk)
     password = services.set_new_password(user)
+    log_action(f"сбросили пароль клиенту {user.display_name}", reverse("coach_client_edit", args=[user.pk]))
     return render(request, "coach/partials/credentials.html",
                   _credentials_ctx(user, password, "Новый пароль — отправьте данные клиенту"))
 
 
+
+
 # ---------- настройки инструктора ----------
+
+COACH_TOGGLES = [
+    ("notify_telegram", "Дублировать в Telegram", "Все уведомления придут и в бот"),
+    ("notify_client_booked", "Клиент записался", "Сразу, как только кто-то занял окно"),
+    ("notify_client_cancelled", "Клиент отменил запись", "Чтобы успеть предложить время другому"),
+    ("notify_hw_uploaded", "Клиент загрузил ДЗ", "По каждому видео (иначе — только в сводке)"),
+]
+COACH_FIELDS = tuple(f for f, _, _ in COACH_TOGGLES)
+MORNING_LABELS = {"off": "Выкл."}
+PROFILE_SAVED = "Профиль сохранён"
+PASSWORD_SAVED = "Пароль изменён"
+
+
+def coach_toggle_row(cs, field) -> dict:
+    for f, title, sub in COACH_TOGGLES:
+        if f == field:
+            return {"field": f, "title": title, "sub": sub, "on": getattr(cs, f)}
+    raise KeyError(field)
+
+
+def _morning_ctx(cs) -> dict:
+    return {"morning_at": cs.morning_summary_at,
+            "morning_choices": [(v, MORNING_LABELS.get(v, v)) for v in CoachSettings.MORNING_CHOICES]}
+
+
+def _profile_initial(user) -> dict:
+    return {"last_name": user.last_name, "first_name": user.first_name, "phone": format_phone(user.phone)}
+
+
+def _coach_settings_context(request, **extra) -> dict:
+    cs = services.coach_settings(request.user)
+    ctx = {
+        "active_tab": "coach_settings_page",
+        "coach_settings": cs,
+        "toggles": [coach_toggle_row(cs, f) for f in COACH_FIELDS],
+        "profile_form": CoachProfileForm(initial=_profile_initial(request.user)),
+        "password_form": CoachPasswordForm(request.user),
+        "avatar_error": None,
+        **_morning_ctx(cs),
+    }
+    ctx.update(extra)
+    return ctx
+
 
 @coach_required
 def coach_settings_page(request):
-    """«Настройки» инструктора (макет 11): Google Диск и выход; профиль, пароль и уведомления — таск 04."""
-    return render(request, "accounts/coach_settings.html", {"active_tab": "coach_settings_page"})
+    """«Настройки» инструктора (макет 11): профиль, пароль, уведомления и сводка, Google Диск, выход."""
+    return render(request, "accounts/coach_settings.html", _coach_settings_context(request))
+
+
+@coach_required
+@require_POST
+def coach_profile_save(request):
+    """Фамилия, имя, телефон-логин. HTMX — фрагмент формы (с ошибками полей или тостом); сессия остаётся."""
+    user = request.user
+    form = CoachProfileForm(request.POST)
+    saved = False
+    if form.is_valid():
+        data = form.cleaned_data
+        try:
+            services.update_coach_profile(user, data["first_name"], data["last_name"], data["phone"])
+        except ValueError as exc:
+            form.add_error("phone", str(exc))
+        else:
+            saved = True
+    if saved:
+        log_action("обновили профиль")
+        form = CoachProfileForm(initial=_profile_initial(user))
+    if not is_htmx(request):
+        if saved:
+            messages.success(request, PROFILE_SAVED)
+            return redirect("coach_settings_page")
+        ctx = _coach_settings_context(request, profile_form=form)
+        return render(request, "accounts/coach_settings.html", ctx, status=400)
+    resp = render(request, "accounts/partials/coach_profile_form.html", {"profile_form": form})
+    return hx_toast(resp, PROFILE_SAVED) if saved else resp
+
+
+@coach_required
+@require_POST
+def coach_avatar(request):
+    form = AvatarForm(request.POST, request.FILES)
+    if not form.is_valid():
+        ctx = _coach_settings_context(request, avatar_error=form.errors["avatar"][0])
+        return render(request, "accounts/coach_settings.html", ctx, status=400)
+    save_avatar(request.user, form.cleaned_data["avatar"])
+    log_action("обновили фото")
+    messages.success(request, "Фото обновлено")
+    return redirect("coach_settings_page")
+
+
+@coach_required
+@require_POST
+def coach_avatar_delete(request):
+    if request.user.avatar:
+        delete_avatar(request.user)
+        log_action("удалили фото")
+    messages.success(request, "Фото удалено")
+    return redirect("coach_settings_page")
+
+
+@coach_required
+@require_POST
+def coach_password(request):
+    """«Текущий» + «Новый»; неверный текущий — ошибка поля; сессия сохраняется."""
+    form = CoachPasswordForm(request.user, request.POST)
+    saved = form.is_valid()
+    if saved:
+        form.save()
+        update_session_auth_hash(request, form.user)
+        log_action("сменили пароль")
+        form = CoachPasswordForm(request.user)
+    if not is_htmx(request):
+        if saved:
+            messages.success(request, PASSWORD_SAVED)
+            return redirect("coach_settings_page")
+        ctx = _coach_settings_context(request, password_form=form)
+        return render(request, "accounts/coach_settings.html", ctx, status=400)
+    resp = render(request, "accounts/partials/coach_password_form.html",
+                  {"password_form": form, "password_saved": saved})
+    return hx_toast(resp, PASSWORD_SAVED) if saved else resp
+
+
+@coach_required
+@require_POST
+def coach_notify_settings(request):
+    """Переключатель (field + on, если включён — значение присваивается) или время утренней сводки (morning_summary_at).
+    Сохраняется сразу; HTMX — фрагмент, без HTMX — возврат на настройки."""
+    cs = services.coach_settings(request.user)
+    field = request.POST.get("field")
+    if field in COACH_FIELDS:
+        value = bool(request.POST.get("on"))
+        if getattr(cs, field) != value:
+            setattr(cs, field, value)
+            cs.save(update_fields=[field])
+            row = coach_toggle_row(cs, field)
+            log_action(f"{'включили' if value else 'выключили'} «{row['title']}»")
+        if not is_htmx(request):
+            return redirect("coach_settings_page")
+        return render(request, "accounts/partials/notify_toggle.html",
+                      {"t": coach_toggle_row(cs, field), "profile": cs,
+                       "toggle_action": reverse("coach_notify_settings")})
+    at = request.POST.get("morning_summary_at")
+    status = 200
+    if at in CoachSettings.MORNING_CHOICES:
+        if cs.morning_summary_at != at:
+            cs.morning_summary_at = at
+            cs.save(update_fields=["morning_summary_at"])
+            log_action("утренняя сводка — выключена" if at == "off" else f"утренняя сводка — в {at}")
+    else:
+        status = 400
+    if not is_htmx(request):
+        return redirect("coach_settings_page")
+    return render(request, "accounts/partials/morning_times.html", _morning_ctx(cs), status=status)

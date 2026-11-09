@@ -4,8 +4,10 @@ from datetime import timedelta
 
 from django.conf import settings
 
-from accounts.models import ClientProfile
+from accounts.models import ClientProfile, CoachSettings
+from accounts.services import coach_settings
 from core import timeutil
+from notifications.services import log_action
 
 from .models import TelegramLinkToken
 
@@ -31,7 +33,7 @@ def create_link(user) -> str:
 
 
 def consume_start(token, chat_id) -> str:
-    """Обработка «/start <токен>»: сохраняет chat_id клиента, гасит токен, возвращает текст ответа."""
+    """Обработка «/start <токен>»: сохраняет chat_id (клиента или инструктора), гасит токен, возвращает текст ответа."""
     token = (token or "").strip()
     if not token:
         return GREETING_TEXT
@@ -40,15 +42,29 @@ def consume_start(token, chat_id) -> str:
             .filter(token=token, used_at__isnull=True).first())
     if link is None or now - link.created_at > TOKEN_TTL or not link.user.is_active:
         return EXPIRED_TEXT
-    profile, _ = ClientProfile.objects.get_or_create(user=link.user)
-    # один чат — один клиент: прежние привязки этого чата снимаются
-    ClientProfile.objects.filter(telegram_chat_id=chat_id).exclude(pk=profile.pk).update(telegram_chat_id=None)
-    profile.telegram_chat_id = chat_id
-    profile.save(update_fields=["telegram_chat_id"])
+    _attach_chat(link.user, chat_id)
     link.used_at = now
     link.save(update_fields=["used_at"])
+    if link.user.is_coach:
+        log_action("подключили Telegram")
     return LINKED_TEXT
 
 
+def _attach_chat(user, chat_id) -> None:
+    """chat_id — в профиль своей роли: инструктору CoachSettings (ClientProfile ей не создаётся), клиенту ClientProfile.
+    Один чат — один аккаунт: прежние привязки этого чата снимаются."""
+    if user.is_coach:
+        target = coach_settings(user)
+    else:
+        target, _ = ClientProfile.objects.get_or_create(user=user)
+    ClientProfile.objects.filter(telegram_chat_id=chat_id).exclude(user=user).update(telegram_chat_id=None)
+    CoachSettings.objects.filter(telegram_chat_id=chat_id).exclude(user=user).update(telegram_chat_id=None)
+    target.telegram_chat_id = chat_id
+    target.save(update_fields=["telegram_chat_id"])
+
+
 def unlink(user) -> None:
-    ClientProfile.objects.filter(user=user).update(telegram_chat_id=None)
+    if user.is_coach:
+        CoachSettings.objects.filter(user=user).update(telegram_chat_id=None)
+    else:
+        ClientProfile.objects.filter(user=user).update(telegram_chat_id=None)

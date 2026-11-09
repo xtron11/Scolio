@@ -1,11 +1,63 @@
 {% extends "coach/base.html" %}
-{% load ui homework_tags %}
+{% load static ui homework_tags %}
 {% block title %}Настройки · Scolio{% endblock %}
 {% block content %}
 <h1 class="page-title page-title--lg">Настройки</h1>
 
 <div class="coach-grid">
   <div class="stack coach-settings__col">
+    {% with u=request.user %}
+    <section class="card card--lg stack coach-settings__card">
+      <h2 class="coach-settings__title">Профиль</h2>
+      <div class="row coach-settings__avatar-row">
+        <span class="avatar avatar--xl"{% if u.avatar %} role="img" aria-label="Фото профиля"{% endif %}>{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="">{% else %}{{ u.initials }}{% endif %}</span>
+        <div class="stack coach-settings__avatar-body">
+          <div class="row row--wrap">
+            <form method="post" action="{% url 'coach_avatar' %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              <label class="btn btn--outline btn--sm file-btn">
+                {% if u.avatar %}Сменить фото{% else %}Загрузить фото{% endif %}
+                <input type="file" name="avatar" accept="image/jpeg,image/png" class="visually-hidden" data-autosubmit>
+              </label>
+              <noscript><button type="submit" class="btn btn--sm btn--secondary">Отправить</button></noscript>
+            </form>
+            {% if u.avatar %}
+              <form method="post" action="{% url 'coach_avatar_delete' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--sm btn--ghost">Удалить</button>
+              </form>
+            {% endif %}
+          </div>
+          <span class="tiny muted">Фото видят клиенты в своих настройках</span>
+          {% if avatar_error %}<span class="field__error" role="alert">{{ avatar_error }}</span>{% endif %}
+        </div>
+      </div>
+      {% include "accounts/partials/coach_profile_form.html" %}
+    </section>
+    {% endwith %}
+
+    <section class="card card--lg stack coach-settings__card">
+      <h2 class="coach-settings__title">Пароль</h2>
+      {% include "accounts/partials/coach_password_form.html" %}
+    </section>
+  </div>
+
+  <div class="stack coach-settings__col">
+    <section class="card card--lg stack coach-settings__card coach-settings__notify">
+      <h2 class="coach-settings__title">Уведомления</h2>
+      <div class="settings-list coach-settings__list">
+        {% url 'coach_notify_settings' as coach_toggle_action %}
+        {% for t in toggles %}{% include "accounts/partials/notify_toggle.html" with profile=coach_settings toggle_action=coach_toggle_action %}{% endfor %}
+        <div class="settings-row settings-row--column">
+          <div class="settings-row__text">
+            <span class="settings-row__title">Утренняя сводка в</span>
+            <span class="settings-row__sub">Кто сегодня придёт и сколько ДЗ ждёт проверки</span>
+          </div>
+          {% include "accounts/partials/morning_times.html" %}
+        </div>
+      </div>
+    </section>
+
     {# Google Диск — те же действия, что в боковой панели (homework/partials/drive_status.html) #}
     <section class="card card--lg stack coach-settings__card">
       <h2 class="coach-settings__title">Google Диск</h2>
@@ -50,3 +102,4 @@
 {% url 'logout' as logout_url %}
 {% include "components/sheet.html" with id="logout-sheet" title="Точно выйти?" action=logout_url confirm_label="Выйти" cancel_label="Остаться" danger=True %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endblock %}
