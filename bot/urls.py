@@ -1,4 +1,9 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
 
-# Маршруты Telegram (telegram_link, telegram_unlink, coach_remind_all) добавит таск «Сегодня и Telegram».
-urlpatterns = []
+from . import views
+
+# coach_remind_all живёт в schedule (кнопка на экране «Сегодня» обновляет его панели).
+urlpatterns = [
+    path("telegram/link/", views.telegram_link, name="telegram_link"),
+    path("telegram/unlink/", views.telegram_unlink, name="telegram_unlink"),
+]

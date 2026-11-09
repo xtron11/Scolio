@@ -2,8 +2,9 @@ from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.http import QueryDict
-from django.shortcuts import redirect, render
+from django.db.models import Prefetch
+from django.http import Http404, QueryDict
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
@@ -11,10 +12,13 @@ from accounts.decorators import client_required, coach_required
 from accounts.models import LessonType
 from core import timeutil
 from core.htmx import hx_toast
+from bot import reminders
+from homework import services as homework_services
 from homework.models import Homework
+from stats import services as stats_services
 
 from . import dates, services
-from .models import TimeTemplate
+from .models import Booking, Slot, TimeTemplate
 
 STRIP_DAYS = 7
 WEEKS_AHEAD = 4
@@ -165,12 +169,187 @@ def client_cancel(request, booking_id):
     return _board_response(request, f"Запись на {dates.day_short(booking.date)} отменена")
 
 
+# ---------- инструктор: «Сегодня» ----------
+
+DONE_TOAST = "Готово — клиент получит уведомление"
+HW_REMINDER_AT = "20:00"
+NOT_SUBMITTED_CHIPS = 4
+PENDING_SHOWN = 3
+ACTIONS = ("attend", "move", "cancel", "restore", "remove")
+
+
+def _greeting(now):
+    hour = now.hour
+    if hour < 5 or hour >= 22:
+        return "Доброй ночи"
+    if hour < 12:
+        return "Доброе утро"
+    if hour < 18:
+        return "Добрый день"
+    return "Добрый вечер"
+
+
+def _ago(dt, now):
+    minutes = max(int((now - dt).total_seconds() // 60), 0)
+    if minutes < 60:
+        return f"{minutes} мин"
+    if minutes < 24 * 60:
+        return f"{minutes // 60} ч"
+    return f"{minutes // (24 * 60)} дн"
+
+
+def _reminded_text(n):
+    return f"Напоминание отправлено {n} {dates.plural(n, 'клиенту', 'клиентам', 'клиентам')}"
+
+
+def _short_name(user):
+    return f"{user.first_name} {user.last_name[:1]}." if user.last_name else user.first_name
+
+
+def _day_rows(today):
+    """Окна дня: люди (активные и отменённые инструктором), заполненность, кандидаты, цели переноса."""
+    people_qs = Booking.objects.filter(
+        status__in=(Booking.Status.ACTIVE, Booking.Status.CANCELLED_BY_COACH)
+    ).select_related("client", "client__profile").order_by("created_at", "pk")
+    slots = Slot.objects.filter(date=today).prefetch_related(
+        Prefetch("bookings", queryset=people_qs, to_attr="shown")).order_by("start_time")
+    rows = []
+    for slot in slots:
+        active = sum(1 for b in slot.shown if b.status == Booking.Status.ACTIVE)
+        group = slot.kind == LessonType.GROUP
+        people = []
+        for booking in slot.shown:
+            is_active = booking.status == Booking.Status.ACTIVE
+            targets = services.move_targets(booking, today) if is_active else []
+            people.append({
+                "booking": booking, "client": booking.client, "active": is_active, "cancelled": not is_active,
+                "targets": [{"slot": t, "label": dates.time_range(t.start_time, t.end_time)} for t in targets],
+            })
+        free = slot.capacity - active
+        rows.append({
+            "slot": slot, "start": dates.hm(slot.start_time), "end": dates.hm(slot.end_time),
+            "group": group, "tag": f"Группа · {active} из {slot.capacity}" if group else "Индивидуальная",
+            "people": people, "empty": not people, "can_add": free > 0,
+            "candidates": services.bookable_clients(slot) if free > 0 else [],
+            "add_hint": ("Клиенты с групповыми занятиями, не записанные сегодня:" if group
+                         else "Клиенты с индивидуальными занятиями, не записанные сегодня:"),
+        })
+    return rows
+
+
+def _today_context(request):
+    now = timeutil.now_local()
+    today = now.date()
+    kpis = stats_services.coach_today_kpis()
+    pending = []
+    for hw in homework_services.pending_queue()[:PENDING_SHOWN]:
+        sec = int(hw.duration_sec or 0)
+        pending.append({"hw": hw, "client": hw.client, "ago": _ago(hw.uploaded_at, now),
+                        "duration": f"{sec // 60}:{sec % 60:02d}"})
+    waiting = reminders.hw_pending_clients(today)
+    reminded = reminders.reminded_today_ids(today)
+    n = len(waiting)
+    return {
+        "today": today, "date_label": dates.day_full(today),
+        "greeting": f"{_greeting(now)}, {request.user.first_name}",
+        "kpi": kpis,
+        "people_label": f"{kpis['clients']} {dates.plural(kpis['clients'], 'клиент', 'клиента', 'клиентов')}"
+                        f" · свободных окон: {kpis['free_slots']}",
+        "rows": _day_rows(today),
+        "pending": pending, "pending_total": kpis["pending"],
+        "waiting_count": n, "waiting_label": f"{n} {dates.plural(n, 'человек', 'человека', 'человек')}",
+        "waiting_chips": [_short_name(c) for c in waiting[:NOT_SUBMITTED_CHIPS]],
+        "waiting_more": max(n - NOT_SUBMITTED_CHIPS, 0),
+        "all_reminded": bool(waiting) and all(c.pk in reminded for c in waiting),
+        "reminder_at": HW_REMINDER_AT, "reminded_label": _reminded_text(n),
+    }
+
+
+def render_today_body(request, toast=None):
+    response = render(request, "schedule/partials/today_body.html", _today_context(request))
+    return hx_toast(response, toast) if toast else response
+
+
+def _today_response(request, toast=None, error=False):
+    """HTMX — заменяем #today-body; без JS — сообщение и редирект."""
+    if _is_htmx(request):
+        return render_today_body(request, toast)
+    if toast:
+        (messages.error if error else messages.success)(request, toast)
+    return redirect("coach_today")
+
+
 @coach_required
 def coach_today(request):
-    return render(request, "coach/placeholder.html", {
-        "kicker": timeutil.today(),
-        "title": f"Добрый день, {request.user.first_name}",
-    })
+    return render(request, "coach/today.html", _today_context(request))
+
+
+def _int(raw):
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+@coach_required
+@require_POST
+def coach_booking_action(request, pk, action):
+    if action not in ACTIONS:
+        raise Http404
+    try:
+        if action == "attend":
+            services.toggle_attended(pk)
+            return _today_response(request)
+        if action == "move":
+            slot_id = _int(request.POST.get("slot"))
+            if slot_id is None:
+                raise services.BookingError("Выберите время")
+            services.coach_move(pk, slot_id)
+        else:
+            {"cancel": services.coach_cancel, "restore": services.coach_restore,
+             "remove": services.coach_remove}[action](pk)
+    except services.BookingError as e:
+        return _today_response(request, e.message, error=True)
+    return _today_response(request, DONE_TOAST)
+
+
+@coach_required
+@require_POST
+def coach_slot_book(request, slot_id):
+    client_id = _int(request.POST.get("client"))
+    try:
+        if client_id is None:
+            raise services.BookingError("Клиент не найден")
+        services.coach_book(client_id, slot_id)
+    except services.BookingError as e:
+        return _today_response(request, e.message, error=True)
+    return _today_response(request, DONE_TOAST)
+
+
+@coach_required
+@require_GET
+def coach_move_targets(request, pk):
+    """«Другой день…»: окна выбранного дня, куда можно перенести запись (HTMX-фрагмент)."""
+    booking = get_object_or_404(Booking.objects.select_related("slot", "client"), pk=pk,
+                                status=Booking.Status.ACTIVE)
+    day = _parse_date(request.GET.get("day"))
+    targets = []
+    if day is not None:
+        targets = [{"slot": s, "label": dates.time_range(s.start_time, s.end_time)}
+                   for s in services.move_targets(booking, day)]
+    return render(request, "schedule/partials/move_targets.html",
+                  {"booking": booking, "targets": targets, "day_label": dates.day_short(day) if day else ""})
+
+
+@coach_required
+@require_POST
+def coach_remind_all(request):
+    sent = reminders.remind_all_now()
+    text = _reminded_text(sent)
+    if _is_htmx(request):
+        return render_today_body(request, text)
+    messages.success(request, text)
+    return redirect("coach_today")
 
 
 # ---------- инструктор: «Создать запись» ----------

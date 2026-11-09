@@ -889,3 +889,60 @@ a.hw-tile:hover { color: var(--text); border-color: var(--primary); }
 .hw-meter__label { font-weight: 700; white-space: nowrap; }
 .clients-table__streak { font-weight: 700; }
 .clients-empty { margin: 0; padding: 24px; font-size: 14px; color: var(--text-2); text-align: center; }
+
+/* === T06: «Сегодня» инструктора, Telegram === */
+.today { display: flex; flex-direction: column; gap: 24px; }
+.today-schedule { display: flex; flex-direction: column; gap: 4px; }
+.today-schedule__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 6px; }
+.today-schedule__hint { font-size: 13px; color: var(--text-2); }
+.session { padding: 14px 0; border-top: 1px solid var(--divider); display: flex; flex-direction: column; gap: 10px; }
+.session__head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.session__time { width: 64px; flex-shrink: 0; }
+.session__start { font-size: 16px; font-weight: 800; }
+.session__end { font-size: 12px; color: var(--text-2); }
+.session__spacer { flex: 1; }
+.session__indent { margin-left: 78px; }
+.session__empty { font-size: 14px; color: var(--text-2); }
+.add-panel { padding: 12px; background: var(--bg); border-radius: var(--radius-btn); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.add-panel__hint { width: 100%; font-size: 13px; font-weight: 700; color: var(--text-2); }
+.chip-btn {
+  min-height: 38px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px;
+  background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.chip-btn:hover { border-color: var(--primary); }
+.chip-btn--primary { border-color: var(--primary); color: var(--primary-dark); }
+.chip-btn--dashed { border-style: dashed; color: var(--text-3); }
+.person { display: flex; flex-direction: column; gap: 8px; }
+.person__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.person__name { font-size: 15px; font-weight: 700; }
+.person__name--cancelled { text-decoration: line-through; color: var(--text-2); }
+.menu-panel { padding: 14px; background: var(--bg); border-radius: var(--radius-card); display: flex; flex-direction: column; gap: 12px; }
+.menu-panel__block { display: flex; flex-direction: column; gap: 8px; }
+.menu-panel__title { font-size: 13px; font-weight: 800; }
+.menu-panel__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.menu-panel__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu-panel__note { font-size: 12px; color: var(--text-2); }
+.other-day { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.other-day__label { font-size: 13px; font-weight: 700; color: var(--text-2); }
+.other-day__input { width: auto; min-width: 180px; }
+.today-side { display: flex; flex-direction: column; gap: 16px; }
+.today-panel { display: flex; flex-direction: column; gap: 10px; }
+.today-panel__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.today-panel__link { font-size: 14px; font-weight: 700; text-decoration: none; }
+.today-panel__muted { font-size: 14px; color: var(--text-2); }
+.today-panel__sub, .today-panel__note { font-size: 13px; color: var(--text-2); }
+.today-panel__note { font-size: 12px; }
+.today-panel__btn { align-self: flex-start; }
+.today-panel__done { align-self: flex-start; }
+.queue-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--divider); text-decoration: none; color: var(--text); }
+.queue-row:hover { color: var(--text); }
+.queue-row__name { flex: 1; font-size: 15px; font-weight: 600; }
+.queue-row__meta { font-size: 13px; color: var(--text-2); }
+.waiting-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.name-chip { font-size: 13px; font-weight: 600; padding: 6px 10px; background: var(--bg); border-radius: 999px; }
+.name-chip--more { background: transparent; color: var(--text-2); }
+
+@media (max-width: 899px) {
+  .session__indent { margin-left: 0; }
+  .session__time { width: auto; display: flex; gap: 6px; align-items: baseline; }
+}

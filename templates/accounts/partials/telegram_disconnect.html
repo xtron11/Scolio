@@ -1,0 +1,5 @@
+{# «Отключить Telegram» — для клиента с привязанным ботом. Вставляется внутрь формы строки переключателя. #}
+<div class="tg-connect">
+  <span class="tg-connect__text">Telegram подключён</span>
+  <button type="submit" class="btn btn--sm btn--secondary" formaction="{% url 'telegram_unlink' %}" formmethod="post">Отключить Telegram</button>
+</div>

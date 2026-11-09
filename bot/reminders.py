@@ -1,0 +1,90 @@
+"""Напоминания: ДЗ (в выбранное клиентом время) и тренировка накануне вечером. Повторный запуск не дублирует."""
+from datetime import datetime, time, timedelta
+
+from django.urls import reverse
+
+from accounts.models import User
+from core import timeutil
+from homework.models import Homework
+from notifications.models import Notification
+from notifications.services import notify
+from schedule import dates
+from schedule.models import Booking
+from schedule.services import homework_required
+
+HW_TEXT = "Не забудьте загрузить ДЗ за сегодня"
+LESSON_REMINDER_FROM = time(18, 0)
+
+
+def hw_pending_clients(today) -> list:
+    """Активные клиенты, которым ДЗ сегодня нужно (нет тренировки) и которые его ещё не сдали."""
+    done = set(Homework.objects.filter(date=today).values_list("client_id", flat=True))
+    clients = (User.objects.filter(role=User.Role.CLIENT, is_active=True)
+               .select_related("profile").order_by("last_name", "first_name", "pk"))
+    return [c for c in clients if c.pk not in done and homework_required(c, today)]
+
+
+def reminded_today_ids(today) -> set:
+    start = timeutil.local_dt(today, time(0, 0))
+    return set(Notification.objects.filter(kind=Notification.Kind.HW_REMINDER, created_at__gte=start,
+                                           created_at__lt=start + timedelta(days=1))
+               .values_list("user_id", flat=True))
+
+
+def _send_hw(client) -> None:
+    notify(client, Notification.Kind.HW_REMINDER, HW_TEXT, reverse("client_homework"))
+
+
+def remind_all_now() -> int:
+    """Кнопка инструктора: hw_reminder каждому, кто сегодня ещё не сдал (и кому ДЗ нужно)."""
+    clients = hw_pending_clients(timeutil.today())
+    for client in clients:
+        _send_hw(client)
+    return len(clients)
+
+
+def _hw_time(client):
+    profile = getattr(client, "profile", None)
+    raw = profile.remind_hw_at if profile is not None else "20:00"
+    if raw == "off":
+        return None
+    try:
+        return datetime.strptime(raw, "%H:%M").time()
+    except ValueError:
+        return None
+
+
+def _run_hw(now) -> int:
+    today = now.date()
+    reminded = reminded_today_ids(today)
+    sent = 0
+    for client in hw_pending_clients(today):
+        at = _hw_time(client)
+        if at is None or now.time() < at or client.pk in reminded:
+            continue
+        _send_hw(client)
+        sent += 1
+    return sent
+
+
+def _run_lessons(now) -> int:
+    if now.time() < LESSON_REMINDER_FROM:
+        return 0
+    tomorrow = now.date() + timedelta(days=1)
+    bookings = (Booking.objects.filter(date=tomorrow, status=Booking.Status.ACTIVE, reminder_sent_at__isnull=True)
+                .select_related("client", "client__profile", "slot"))
+    sent = 0
+    for booking in bookings:
+        profile = getattr(booking.client, "profile", None)
+        if not booking.client.is_active or profile is None or not profile.notify_lesson_reminder:
+            continue
+        notify(booking.client, Notification.Kind.LESSON_REMINDER,
+               f"Завтра тренировка в {dates.hm(booking.slot.start_time)}", reverse("client_booking"))
+        booking.reminder_sent_at = now
+        booking.save(update_fields=["reminder_sent_at"])
+        sent += 1
+    return sent
+
+
+def run(now) -> dict:
+    return {"hw": _run_hw(now), "lesson": _run_lessons(now)}
