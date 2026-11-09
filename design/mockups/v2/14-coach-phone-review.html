@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru"><head><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  </style>
+<meta charset="utf-8">
+<title>Инструктор (телефон) — проверка ДЗ</title>
+
+<style>x-dc{display:none!important}</style><style data-dc-tpl="1">/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style><style data-dc-tpl="2">
+body{margin:0;background:#F4F7F5}
+a{color:#2E7A6A}a:hover{color:#22614F}
+button,textarea{font-family:inherit}
+@keyframes sheetUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style></head>
+<body>
+<div id="dc-root"><div class="sc-host" data-sc-name="14"><div data-dc-tpl="3" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: rgb(244, 247, 245); font-family: Manrope, system-ui, sans-serif; color: rgb(28, 43, 39); overflow: hidden; position: relative;">
+  <div data-dc-tpl="4" style="flex: 1 1 0%; overflow-y: auto; padding: 20px 0px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
+
+    <div data-dc-tpl="5" style="padding: 0px 16px;">
+      <div data-dc-tpl="6" style="display: flex; align-items: center; justify-content: space-between;">
+        <h1 data-dc-tpl="7" style="margin: 0px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em;">Проверка ДЗ</h1>
+        <div data-dc-tpl="8" style="display: flex; gap: 8px;">
+          <a data-dc-tpl="9" href="Coach-M-Notifications.dc.html" aria-label="Уведомления, 4 новых" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgb(225, 232, 228); background: rgb(255, 255, 255); color: rgb(52, 68, 63); display: flex; align-items: center; justify-content: center; text-decoration: none; position: relative;">
+            <svg data-dc-tpl="10" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="11" d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path data-dc-tpl="12" d="M10 21a2 2 0 0 0 4 0"></path></svg>
+            <span data-dc-tpl="13" style="position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; border-radius: 9px; background: rgb(194, 85, 42); color: rgb(255, 255, 255); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;">4</span>
+          </a>
+          <a data-dc-tpl="14" href="Coach-M-Settings.dc.html" aria-label="Настройки" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgb(225, 232, 228); background: rgb(255, 255, 255); color: rgb(52, 68, 63); display: flex; align-items: center; justify-content: center; text-decoration: none;">
+            <svg data-dc-tpl="15" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle data-dc-tpl="16" cx="12" cy="12" r="3"></circle><path data-dc-tpl="17" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+          </a>
+        </div>
+      </div>
+      <p data-dc-tpl="18" style="margin: 4px 0px 0px; font-size: 14px; color: rgb(90, 106, 101);"><span class="sc-interp">Ждут проверки: 7</span></p>
+    </div>
+
+    <div data-dc-tpl="19" role="list" aria-label="Очередь" style="display: flex; gap: 10px; overflow-x: auto; padding: 4px 16px 6px;">
+      
+        <button data-dc-tpl="21" type="button" role="listitem" aria-current="true" aria-label="Тимур Нургалиев" style="flex-shrink: 0; width: 64px; border: 0px; background: transparent; padding: 0px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: rgb(28, 43, 39);">
+          <span data-dc-tpl="22" style="position: relative; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2.5px solid rgb(46, 122, 106);">
+            <span data-dc-tpl="23" style="width: 46px; height: 46px; border-radius: 50%; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: rgb(220, 231, 226); color: rgb(34, 97, 79);"><span class="sc-interp">ТН</span></span>
+            
+          </span>
+          <span data-dc-tpl="28" style="font-size: 12px; font-weight: 800; color: rgb(28, 43, 39);"><span class="sc-interp">Тимур</span></span>
+        </button>
+      
+        <button data-dc-tpl="21" type="button" role="listitem" aria-current="false" aria-label="Ольга Петрова" style="flex-shrink: 0; width: 64px; border: 0px; background: transparent; padding: 0px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: rgb(28, 43, 39);">
+          <span data-dc-tpl="22" style="position: relative; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2.5px solid transparent;">
+            <span data-dc-tpl="23" style="width: 46px; height: 46px; border-radius: 50%; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: rgb(251, 233, 222); color: rgb(154, 74, 34);"><span class="sc-interp">ОП</span></span>
+            
+          </span>
+          <span data-dc-tpl="28" style="font-size: 12px; font-weight: 600; color: rgb(90, 106, 101);"><span class="sc-interp">Ольга</span></span>
+        </button>
+      
+        <button data-dc-tpl="21" type="button" role="listitem" aria-current="false" aria-label="Жанар Омарова" style="flex-shrink: 0; width: 64px; border: 0px; background: transparent; padding: 0px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: rgb(28, 43, 39);">
+          <span data-dc-tpl="22" style="position: relative; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2.5px solid transparent;">
+            <span data-dc-tpl="23" style="width: 46px; height: 46px; border-radius: 50%; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: rgb(220, 231, 226); color: rgb(34, 97, 79);"><span class="sc-interp">ЖО</span></span>
+            
+          </span>
+          <span data-dc-tpl="28" style="font-size: 12px; font-weight: 600; color: rgb(90, 106, 101);"><span class="sc-interp">Жанар</span></span>
+        </button>
+      
+        <button data-dc-tpl="21" type="button" role="listitem" aria-current="false" aria-label="Асель Бекова" style="flex-shrink: 0; width: 64px; border: 0px; background: transparent; padding: 0px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: rgb(28, 43, 39);">
+          <span data-dc-tpl="22" style="position: relative; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2.5px solid transparent;">
+            <span data-dc-tpl="23" style="width: 46px; height: 46px; border-radius: 50%; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: rgb(251, 233, 222); color: rgb(154, 74, 34);"><span class="sc-interp">АБ</span></span>
+            
+          </span>
+          <span data-dc-tpl="28" style="font-size: 12px; font-weight: 600; color: rgb(90, 106, 101);"><span class="sc-interp">Асель</span></span>
+        </button>
+      
+        <button data-dc-tpl="21" type="button" role="listitem" aria-current="false" aria-label="Айгерим Сапарова" style="flex-shrink: 0; width: 64px; border: 0px; background: transparent; padding: 0px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: rgb(28, 43, 39);">
+          <span data-dc-tpl="22" style="position: relative; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2.5px solid transparent;">
+            <span data-dc-tpl="23" style="width: 46px; height: 46px; border-radius: 50%; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: rgb(220, 231, 226); color: rgb(34, 97, 79);"><span class="sc-interp">АС</span></span>
+            
+          </span>
+          <span data-dc-tpl="28" style="font-size: 12px; font-weight: 600; color: rgb(90, 106, 101);"><span class="sc-interp">Айгерим</span></span>
+        </button>
+      
+        <button data-dc-tpl="21" type="button" role="listitem" aria-current="false" aria-label="Дана Касымова" style="flex-shrink: 0; width: 64px; border: 0px; background: transparent; padding: 0px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: rgb(28, 43, 39);">
+          <span data-dc-tpl="22" style="position: relative; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2.5px solid transparent;">
+            <span data-dc-tpl="23" style="width: 46px; height: 46px; border-radius: 50%; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: rgb(251, 233, 222); color: rgb(154, 74, 34);"><span class="sc-interp">ДК</span></span>
+            
+          </span>
+          <span data-dc-tpl="28" style="font-size: 12px; font-weight: 600; color: rgb(90, 106, 101);"><span class="sc-interp">Дана</span></span>
+        </button>
+      
+        <button data-dc-tpl="21" type="button" role="listitem" aria-current="false" aria-label="Ержан Тулегенов" style="flex-shrink: 0; width: 64px; border: 0px; background: transparent; padding: 0px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: rgb(28, 43, 39);">
+          <span data-dc-tpl="22" style="position: relative; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2.5px solid transparent;">
+            <span data-dc-tpl="23" style="width: 46px; height: 46px; border-radius: 50%; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: rgb(220, 231, 226); color: rgb(34, 97, 79);"><span class="sc-interp">ЕТ</span></span>
+            
+          </span>
+          <span data-dc-tpl="28" style="font-size: 12px; font-weight: 600; color: rgb(90, 106, 101);"><span class="sc-interp">Ержан</span></span>
+        </button>
+      
+    </div>
+
+    <div data-dc-tpl="29" style="margin: 0px 16px; padding: 14px; background: rgb(255, 255, 255); border: 1px solid rgb(225, 232, 228); border-radius: 18px; display: flex; flex-direction: column; gap: 12px;">
+      <div data-dc-tpl="30" style="display: flex; flex-direction: column; gap: 2px;">
+        <h2 data-dc-tpl="31" style="margin: 0px; font-size: 18px; font-weight: 800;"><span class="sc-interp">Тимур Нургалиев</span></h2>
+        <span data-dc-tpl="32" style="font-size: 13px; color: rgb(90, 106, 101);"><span class="sc-interp">9 ноября</span> · <span class="sc-interp">индивид.</span> · <span class="sc-interp">12 мин назад</span></span>
+      </div>
+      <div data-dc-tpl="33" style="border-radius: 12px; overflow: hidden; background: rgb(31, 46, 42);">
+        <div data-dc-tpl="34" style="aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center;">
+          <button data-dc-tpl="35" type="button" aria-label="Смотреть видео" style="width: 60px; height: 60px; border-radius: 50%; border: 0px; background: rgba(255, 255, 255, 0.2); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+            
+              <svg data-dc-tpl="37" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path data-dc-tpl="38" d="M8 5v14l11-7z"></path></svg>
+            
+            
+          </button>
+        </div>
+        <div data-dc-tpl="42" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: rgb(255, 255, 255); font-size: 12px; font-weight: 600;">
+          <span data-dc-tpl="43"><span class="sc-interp">1:08</span></span>
+          <div data-dc-tpl="44" style="flex: 1 1 0%; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.25); overflow: hidden;"><div data-dc-tpl="45" style="width: 40%; height: 100%; background: rgb(244, 199, 174);"></div></div>
+          <span data-dc-tpl="46"><span class="sc-interp">3:12</span></span>
+        </div>
+      </div>
+
+      <label data-dc-tpl="47" for="mnote" style="font-size: 14px; font-weight: 800;">Заметки для клиента</label>
+      <div data-dc-tpl="48" style="display: flex; flex-wrap: wrap; gap: 6px;">
+        <button data-dc-tpl="49" type="button" style="min-height: 36px; padding: 0px 12px; border-radius: 999px; border: 1px solid rgb(46, 122, 106); background: rgb(255, 255, 255); color: rgb(34, 97, 79); font-size: 13px; font-weight: 700; cursor: pointer;">+ Отметка <span class="sc-interp">1:08</span></button>
+        
+          <button data-dc-tpl="51" type="button" style="min-height: 36px; padding: 0px 12px; border-radius: 999px; border: 1px solid rgb(225, 232, 228); background: rgb(244, 247, 245); color: rgb(28, 43, 39); font-size: 13px; font-weight: 600; cursor: pointer;"><span class="sc-interp">Всё правильно!</span></button>
+        
+          <button data-dc-tpl="51" type="button" style="min-height: 36px; padding: 0px 12px; border-radius: 999px; border: 1px solid rgb(225, 232, 228); background: rgb(244, 247, 245); color: rgb(28, 43, 39); font-size: 13px; font-weight: 600; cursor: pointer;"><span class="sc-interp">Следи за дыханием</span></button>
+        
+          <button data-dc-tpl="51" type="button" style="min-height: 36px; padding: 0px 12px; border-radius: 999px; border: 1px solid rgb(225, 232, 228); background: rgb(244, 247, 245); color: rgb(28, 43, 39); font-size: 13px; font-weight: 600; cursor: pointer;"><span class="sc-interp">Медленнее темп</span></button>
+        
+      </div>
+      <textarea data-dc-tpl="52" id="mnote" rows="3" placeholder="Например: на 1:35 таз уходит вправо" style="padding: 12px; border: 1px solid rgb(201, 214, 208); border-radius: 12px; font-size: 15px; line-height: 1.5; color: rgb(28, 43, 39); resize: vertical;"></textarea>
+    </div>
+  </div>
+
+  <div data-dc-tpl="53" style="flex-shrink: 0; padding: 12px 16px; background: rgb(255, 255, 255); border-top: 1px solid rgb(225, 232, 228);">
+    <button data-dc-tpl="54" type="button" style="width: 100%; min-height: 52px; border: 0px; border-radius: 14px; background: rgb(46, 122, 106); color: rgb(255, 255, 255); font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <svg data-dc-tpl="55" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="56" d="M5 12l5 5 9-10"></path></svg>
+      Проверено
+    </button>
+  </div>
+
+  <nav data-dc-tpl="57" aria-label="Основное меню" style="height: 76px; flex-shrink: 0; display: flex; border-top: 1px solid rgb(225, 232, 228); background: rgb(255, 255, 255); padding: 6px 8px 14px; box-sizing: border-box;">
+    <a data-dc-tpl="58" href="Coach-M-Today.dc.html" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: rgb(90, 106, 101); font-size: 12px; font-weight: 600; min-height: 44px;">
+      <svg data-dc-tpl="59" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="60" d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>
+      Расписание
+    </a>
+    <a data-dc-tpl="61" href="Coach-M-Schedule.dc.html" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: rgb(90, 106, 101); font-size: 12px; font-weight: 600; min-height: 44px;">
+      <svg data-dc-tpl="62" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect data-dc-tpl="63" x="3" y="5" width="18" height="16" rx="3"></rect><path data-dc-tpl="64" d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"></path></svg>
+      Создать
+    </a>
+    <a data-dc-tpl="65" href="Coach-M-Review.dc.html" aria-current="page" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: rgb(46, 122, 106); font-size: 12px; font-weight: 800; min-height: 44px; position: relative;">
+      <svg data-dc-tpl="66" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect data-dc-tpl="67" x="3" y="6" width="13" height="12" rx="3"></rect><path data-dc-tpl="68" d="M16 10l5-3v10l-5-3z"></path></svg>
+      <span data-dc-tpl="69" style="position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: rgb(194, 85, 42); color: rgb(255, 255, 255); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;"><span class="sc-interp">7</span></span>
+      Проверка
+    </a>
+    <a data-dc-tpl="70" href="Coach-M-Clients.dc.html" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: rgb(90, 106, 101); font-size: 12px; font-weight: 600; min-height: 44px;">
+      <svg data-dc-tpl="71" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle data-dc-tpl="72" cx="9" cy="8" r="4"></circle><path data-dc-tpl="73" d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"></path></svg>
+      Клиенты
+    </a>
+  </nav>
+
+  </div></div></div>
+
+
+
+</body></html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru"><head><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  </style>
+<meta charset="utf-8">
+<title>Клиент — мой прогресс</title>
+
+<style>x-dc{display:none!important}</style><style data-dc-tpl="1">/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* greek */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style><style data-dc-tpl="2">
+body{margin:0;background:#F4F7F5}
+a{color:#2E7A6A}a:hover{color:#22614F}
+button,select{font-family:inherit}
+@keyframes streakPop{0%{transform:scale(0.3);opacity:0}65%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
+@keyframes vertRise{0%{transform:translateY(14px) scaleY(0.3);opacity:0}70%{transform:translateY(-3px) scaleY(1.05);opacity:1}100%{transform:none;opacity:1}}
+@keyframes spineGlow{0%,100%{opacity:0.25}50%{opacity:0.55}}
+@keyframes todayPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0.55)}50%{box-shadow:0 0 0 6px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style></head>
+<body>
+<div id="dc-root"><div class="sc-host" data-sc-name="04"><div data-dc-tpl="3" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: rgb(244, 247, 245); font-family: Manrope, system-ui, sans-serif; color: rgb(28, 43, 39); overflow: hidden;">
+  <div data-dc-tpl="4" style="flex: 1 1 0%; overflow-y: auto; padding: 20px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+
+    <div data-dc-tpl="5" style="display: flex; align-items: center; justify-content: space-between;">
+      <div data-dc-tpl="6" style="display: flex; align-items: center; gap: 8px;">
+        <svg data-dc-tpl="7" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path data-dc-tpl="8" d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke="#2E7A6A" stroke-width="2" stroke-linecap="round"></path>
+          <path data-dc-tpl="9" d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke="#F0A985" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span data-dc-tpl="10" style="font-size: 18px; font-weight: 800; letter-spacing: -0.01em;">Scolio</span>
+      </div>
+      <a data-dc-tpl="11" href="Client-Settings.dc.html" aria-label="Настройки" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgb(225, 232, 228); background: rgb(255, 255, 255); color: rgb(52, 68, 63); display: flex; align-items: center; justify-content: center; text-decoration: none;">
+        <svg data-dc-tpl="12" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle data-dc-tpl="13" cx="12" cy="12" r="3"></circle><path data-dc-tpl="14" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      </a>
+    </div>
+
+    <div data-dc-tpl="15">
+      <h1 data-dc-tpl="16" style="margin: 0px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em;">Мой прогресс</h1>
+      <p data-dc-tpl="17" style="margin: 4px 0px 0px; font-size: 15px; color: rgb(90, 106, 101);">Регулярность — главное в работе со сколиозом</p>
+    </div>
+
+    <button data-dc-tpl="18" type="button" aria-label="Серия: 5 дней подряд. Нажмите, чтобы повторить анимацию" style="padding: 18px; background: rgb(46, 122, 106); color: rgb(255, 255, 255); border: 0px; border-radius: 22px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; text-align: left; cursor: pointer; font-family: inherit;">
+      <svg data-dc-tpl="19" width="130" height="170" viewBox="0 0 28 28" fill="none" aria-hidden="true" style="position: absolute; right: -22px; top: -12px; animation: 3s ease-in-out 0s infinite normal none running spineGlow;">
+        <path data-dc-tpl="20" d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"></path>
+        <path data-dc-tpl="21" d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke="#F4C7AE" stroke-width="1.2" stroke-linecap="round"></path>
+      </svg>
+      
+        <span data-dc-tpl="23" style="display: flex; flex-direction: column; gap: 14px; position: relative;">
+          <span data-dc-tpl="24" style="display: flex; align-items: flex-end; gap: 10px;">
+            <span data-dc-tpl="25" style="font-size: 60px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; display: inline-block; animation: 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.15s 1 normal both running streakPop;">5</span>
+            <span data-dc-tpl="26" style="display: flex; flex-direction: column; padding-bottom: 6px;">
+              <span data-dc-tpl="27" style="font-size: 17px; font-weight: 800;">дней подряд</span>
+              <span data-dc-tpl="28" style="font-size: 13px; opacity: 0.9;">без пропусков</span>
+            </span>
+          </span>
+          <span data-dc-tpl="29" style="display: flex; gap: 6px; align-items: flex-end;">
+            
+              <span data-dc-tpl="31" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <span data-dc-tpl="32" style="width: 100%; height: 40px; border-radius: 10px; box-sizing: border-box; display: block; background: rgb(229, 103, 95); animation: 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.3s 1 normal both running vertRise;"></span>
+                <span data-dc-tpl="33" style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="sc-interp">Вт</span></span>
+              </span>
+            
+              <span data-dc-tpl="31" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <span data-dc-tpl="32" style="width: 100%; height: 40px; border-radius: 10px; box-sizing: border-box; display: block; background: rgb(255, 255, 255); animation: 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.42s 1 normal both running vertRise;"></span>
+                <span data-dc-tpl="33" style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="sc-interp">Ср</span></span>
+              </span>
+            
+              <span data-dc-tpl="31" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <span data-dc-tpl="32" style="width: 100%; height: 40px; border-radius: 10px; box-sizing: border-box; display: block; background: rgb(207, 227, 247); animation: 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.54s 1 normal both running vertRise;"></span>
+                <span data-dc-tpl="33" style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="sc-interp">Чт</span></span>
+              </span>
+            
+              <span data-dc-tpl="31" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <span data-dc-tpl="32" style="width: 100%; height: 40px; border-radius: 10px; box-sizing: border-box; display: block; background: rgb(255, 255, 255); animation: 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.66s 1 normal both running vertRise;"></span>
+                <span data-dc-tpl="33" style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="sc-interp">Пт</span></span>
+              </span>
+            
+              <span data-dc-tpl="31" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <span data-dc-tpl="32" style="width: 100%; height: 40px; border-radius: 10px; box-sizing: border-box; display: block; background: rgb(255, 255, 255); animation: 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.78s 1 normal both running vertRise;"></span>
+                <span data-dc-tpl="33" style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="sc-interp">Сб</span></span>
+              </span>
+            
+              <span data-dc-tpl="31" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <span data-dc-tpl="32" style="width: 100%; height: 40px; border-radius: 10px; box-sizing: border-box; display: block; background: rgb(255, 255, 255); animation: 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.9s 1 normal both running vertRise;"></span>
+                <span data-dc-tpl="33" style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="sc-interp">Вс</span></span>
+              </span>
+            
+              <span data-dc-tpl="31" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <span data-dc-tpl="32" style="width: 100%; height: 40px; border-radius: 10px; box-sizing: border-box; display: block; background: transparent; border: 2px dashed rgb(255, 255, 255); animation: 1.8s ease-in-out 1.4s infinite normal none running todayPulse;"></span>
+                <span data-dc-tpl="33" style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="sc-interp">Пн</span></span>
+              </span>
+            
+          </span>
+          <span data-dc-tpl="34" style="font-size: 14px; font-weight: 700;">Ещё 2 дня — и новый рекорд: 7 дней подряд!</span>
+        </span>
+      
+    </button>
+
+    <div data-dc-tpl="35" role="group" aria-label="Что показать" style="display: flex; gap: 6px; padding: 4px; background: rgb(231, 238, 234); border-radius: 14px;">
+      <button data-dc-tpl="36" type="button" aria-pressed="true" style="flex: 1 1 0%; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; border: 0px; background: rgb(255, 255, 255); color: rgb(28, 43, 39); box-shadow: rgba(28, 43, 39, 0.12) 0px 1px 2px;">Ноябрь</button>
+      <button data-dc-tpl="37" type="button" aria-pressed="false" style="flex: 1 1 0%; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; border: 0px; background: transparent; color: rgb(90, 106, 101);">Выбрать период</button>
+    </div>
+
+    
+
+    <div data-dc-tpl="49" style="display: flex; flex-direction: column; gap: 6px;">
+      <span data-dc-tpl="50" style="font-size: 13px; font-weight: 700; color: rgb(90, 106, 101);"><span class="sc-interp">Ноябрь, по сегодняшний день</span></span>
+      <div data-dc-tpl="51" style="display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 8px;">
+        <div data-dc-tpl="52" style="padding: 12px; background: rgb(46, 122, 106); color: rgb(255, 255, 255); border-radius: 14px;">
+          <div data-dc-tpl="53" style="font-size: 22px; font-weight: 800;"><span class="sc-interp">5</span></div>
+          <div data-dc-tpl="54" style="font-size: 12px; font-weight: 600; margin-top: 2px;">ДЗ сдано</div>
+        </div>
+        <div data-dc-tpl="55" style="padding: 12px; background: rgb(207, 227, 247); color: rgb(29, 79, 122); border-radius: 14px;">
+          <div data-dc-tpl="56" style="font-size: 22px; font-weight: 800;"><span class="sc-interp">2</span></div>
+          <div data-dc-tpl="57" style="font-size: 12px; font-weight: 600; margin-top: 2px;">тренировок</div>
+        </div>
+        <div data-dc-tpl="58" style="padding: 12px; background: rgb(201, 60, 55); color: rgb(255, 255, 255); border-radius: 14px;">
+          <div data-dc-tpl="59" style="font-size: 22px; font-weight: 800;"><span class="sc-interp">1</span></div>
+          <div data-dc-tpl="60" style="font-size: 12px; font-weight: 600; margin-top: 2px;">пропущено</div>
+        </div>
+      </div>
+    </div>
+
+    
+      <div data-dc-tpl="62" style="padding: 16px; background: rgb(255, 255, 255); border: 1px solid rgb(225, 232, 228); border-radius: 16px; display: flex; flex-direction: column; gap: 10px;">
+        <div data-dc-tpl="63" style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+          <span data-dc-tpl="64" style="font-size: 16px; font-weight: 800;"><span class="sc-interp">Ноябрь 2026</span></span>
+          <span data-dc-tpl="65" style="font-size: 12px; color: rgb(90, 106, 101);"><span class="sc-interp">ДЗ 5 · трен. 2 · пропуск 1</span></span>
+        </div>
+        <div data-dc-tpl="66" style="display: grid; grid-template-columns: repeat(7, minmax(0px, 1fr)); gap: 6px; font-size: 11px; font-weight: 700; color: rgb(90, 106, 101); text-align: center;">
+          <span data-dc-tpl="67">Пн</span><span data-dc-tpl="68">Вт</span><span data-dc-tpl="69">Ср</span><span data-dc-tpl="70">Чт</span><span data-dc-tpl="71">Пт</span><span data-dc-tpl="72">Сб</span><span data-dc-tpl="73">Вс</span>
+        </div>
+        <div data-dc-tpl="74" style="display: grid; grid-template-columns: repeat(7, minmax(0px, 1fr)); gap: 6px;">
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box;"><span class="sc-interp"></span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box;"><span class="sc-interp"></span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box;"><span class="sc-interp"></span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box;"><span class="sc-interp"></span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box;"><span class="sc-interp"></span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box;"><span class="sc-interp"></span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(46, 122, 106); color: rgb(255, 255, 255);"><span class="sc-interp">1</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(207, 227, 247); color: rgb(29, 79, 122);"><span class="sc-interp">2</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(201, 60, 55); color: rgb(255, 255, 255);"><span class="sc-interp">3</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(46, 122, 106); color: rgb(255, 255, 255);"><span class="sc-interp">4</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(207, 227, 247); color: rgb(29, 79, 122);"><span class="sc-interp">5</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(46, 122, 106); color: rgb(255, 255, 255);"><span class="sc-interp">6</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(46, 122, 106); color: rgb(255, 255, 255);"><span class="sc-interp">7</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(46, 122, 106); color: rgb(255, 255, 255);"><span class="sc-interp">8</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; border: 2px solid rgb(46, 122, 106); color: rgb(28, 43, 39);"><span class="sc-interp">9</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">10</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">11</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">12</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">13</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">14</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">15</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">16</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">17</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">18</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">19</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">20</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">21</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">22</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">23</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">24</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">25</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">26</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">27</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">28</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">29</span></span>
+          
+            <span data-dc-tpl="76" style="aspect-ratio: 1 / 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-sizing: border-box; background: rgb(244, 247, 245); color: rgb(90, 106, 101);"><span class="sc-interp">30</span></span>
+          
+        </div>
+      </div>
+    
+
+    <div data-dc-tpl="77" style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: rgb(90, 106, 101);">
+      <span data-dc-tpl="78" style="display: flex; align-items: center; gap: 6px;"><span data-dc-tpl="79" style="width: 12px; height: 12px; border-radius: 4px; background: rgb(46, 122, 106);"></span>ДЗ сдано</span>
+      <span data-dc-tpl="80" style="display: flex; align-items: center; gap: 6px;"><span data-dc-tpl="81" style="width: 12px; height: 12px; border-radius: 4px; background: rgb(207, 227, 247);"></span>Тренировка</span>
+      <span data-dc-tpl="82" style="display: flex; align-items: center; gap: 6px;"><span data-dc-tpl="83" style="width: 12px; height: 12px; border-radius: 4px; background: rgb(201, 60, 55);"></span>Пропуск</span>
+      <span data-dc-tpl="84" style="display: flex; align-items: center; gap: 6px;"><span data-dc-tpl="85" style="width: 12px; height: 12px; border-radius: 4px; border: 2px solid rgb(46, 122, 106); box-sizing: border-box;"></span>Сегодня</span>
+    </div>
+  </div>
+
+  <nav data-dc-tpl="86" aria-label="Основное меню" style="height: 76px; flex-shrink: 0; display: flex; border-top: 1px solid rgb(225, 232, 228); background: rgb(255, 255, 255); padding: 6px 8px 14px; box-sizing: border-box;">
+    <a data-dc-tpl="87" href="Main.dc.html" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: rgb(90, 106, 101); font-size: 12px; font-weight: 600; min-height: 44px;">
+      <svg data-dc-tpl="88" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect data-dc-tpl="89" x="3" y="5" width="18" height="16" rx="3"></rect><path data-dc-tpl="90" d="M3 10h18M8 3v4M16 3v4"></path></svg>
+      Запись
+    </a>
+    <a data-dc-tpl="91" href="Client-Homework.dc.html" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: rgb(90, 106, 101); font-size: 12px; font-weight: 600; min-height: 44px;">
+      <svg data-dc-tpl="92" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect data-dc-tpl="93" x="3" y="6" width="13" height="12" rx="3"></rect><path data-dc-tpl="94" d="M16 10l5-3v10l-5-3z"></path></svg>
+      Домашки
+    </a>
+    <a data-dc-tpl="95" href="Client-Notifications.dc.html" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: rgb(90, 106, 101); font-size: 12px; font-weight: 600; min-height: 44px; position: relative;">
+      <svg data-dc-tpl="96" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="97" d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path data-dc-tpl="98" d="M10 21a2 2 0 0 0 4 0"></path></svg>
+      <span data-dc-tpl="99" style="position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: rgb(194, 85, 42); color: rgb(255, 255, 255); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;">2</span>
+      Уведомления
+    </a>
+    <a data-dc-tpl="100" href="Client-Progress.dc.html" aria-current="page" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: rgb(46, 122, 106); font-size: 12px; font-weight: 800; min-height: 44px;">
+      <svg data-dc-tpl="101" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="102" d="M5 20v-7M12 20V5M19 20v-10"></path></svg>
+      Прогресс
+    </a>
+  </nav></div></div></div>
+
+
+
+</body></html>

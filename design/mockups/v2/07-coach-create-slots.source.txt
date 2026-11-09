@@ -1,0 +1,471 @@
+<x-dc>
+<helmet>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("39d86c59-e237-415c-ba30-9bcc90334e95") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("7065a661-f295-4240-b485-2c9b5ffd0a2a") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("36f6fc67-d87b-494c-8989-bea2077e4e33") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("ad11ecac-085e-4827-8cd6-45fb715766eb") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("c5e25e54-26fc-4c3e-968f-e89e3b5d94c9") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("d688e231-0ac7-4837-ba1e-99462d6a7b75") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("bf7b5033-c0a0-435f-bdd6-2862b5a0c3ae") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("e2571109-20b4-4b75-aa97-c0d0544305f5") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("c5f33446-710d-448d-a62c-a9291bc1ced7") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("4662b60a-d023-4d2e-a495-8b8cc6fbcef3") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("8013e175-1ca1-462a-8f10-402f605e916c") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("f78aed01-b147-499e-bb3f-cb60e80b99a5") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("84b21c69-b1d1-4482-99a8-53decdedb7d6") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("f6e1e2dd-481e-409c-a4f5-93b8d71c0215") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("84c6d9f7-5fc1-4c1a-9084-47c0bf85b291") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("7256e8c5-c6e5-47b5-9a32-6531a7a45990") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("5b48461a-198a-41bd-b484-7660249368fd") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("9899cc7a-e7ee-4f98-b594-f02b161f24fe") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("77437ec8-5ca3-4e58-8714-490bbf4a5fc7") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("76c07384-4157-4b2e-8c5f-c993ab6efff7") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("efab0b5b-f4d1-4ec6-a4b0-df488fe97c9f") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("c947482c-80ef-437e-870c-a0fb6125d537") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("e1d8c7c8-a602-4138-a85a-b9f8084a9489") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("04a6e1cd-2e86-4b1c-822f-884a3bc8588c") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("ae7f275b-c6ce-4c2c-92bd-cfad25c67c68") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("92e6c39c-5f02-46d9-aa38-2ae60066ef55") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("ab40c771-00b2-48dc-aaaa-8095a4065789") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("2bcd9ef3-85c3-4861-a9b7-82450da42bce") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("933a3b54-3c38-4caf-a202-457868f13f51") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("3cc689d9-4ebe-4b82-b283-703e755d8556") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+body{margin:0;background:#F4F7F5}
+a{color:#2E7A6A}a:hover{color:#22614F}
+button,input{font-family:inherit}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes popIn{from{transform:scale(0.94);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #F4F7F5; font-family: 'Manrope', system-ui, sans-serif; color: #1C2B27; position: relative">
+
+  <aside style="flex: 1 1 220px; background: #FFFFFF; border-right: 1px solid #E1E8E4; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 8px">
+      <svg width="30" height="30" sc-camel-view-box="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke="#2E7A6A" stroke-width="2" stroke-linecap="round"></path>
+        <path d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke="#F0A985" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span style="font-size: 19px; font-weight: 800">Scolio</span>
+      <span style="font-size: 11px; font-weight: 700; color: #5A6A65; margin-left: 4px">инструктор</span>
+    </div>
+    <nav aria-label="Разделы" style="display: flex; flex-direction: column; gap: 4px">
+      <a href="Coach-Today.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>
+        Расписание
+      </a>
+      <a href="Coach-Schedule.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 700; background: #E3F1EC; color: #22614F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+        Создать запись
+      </a>
+      <a href="Coach-Review.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg>
+        <span style="flex: 1">Проверка ДЗ</span>
+        <span style="min-width: 24px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #C2552A; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">7</span>
+      </a>
+      <a href="Coach-Clients.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"></path></svg>
+        Клиенты и статистика
+      </a>
+      <a href="Coach-Notifications.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg>
+        <span style="flex: 1">Уведомления</span>
+        <span style="min-width: 24px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #C2552A; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">4</span>
+      </a>
+      <a href="Coach-Settings.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; color: #34443F">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+        Настройки
+      </a>
+    </nav>
+    <div style="margin-top: auto; padding: 12px; background: #F4F7F5; border-radius: 12px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2E7A6A"></span>Google Диск подключён</span>
+      <span style="font-size: 12px; color: #5A6A65">Занято 3,2 из 15 ГБ</span>
+      <div style="height: 6px; border-radius: 3px; background: #DCE7E2; overflow: hidden"><div style="width: 21%; height: 100%; background: #2E7A6A"></div></div>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div>
+      <h1 style="margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.02em">Создать запись</h1>
+      <p style="margin: 6px 0 0; font-size: 15px; color: #5A6A65">Выберите дни и шаблон, затем поправьте время любого окна справа</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; align-items: start">
+      <section style="padding: 22px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 800">1. Дни</h2>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+              <button type="button" sc-camel-on-click="{{ d.toggle }}" aria-pressed="{{ d.pressed }}" aria-label="{{ d.aria }}" style="{{ d.style }}">
+                <span style="font-size: 12px; font-weight: 600">{{ d.label }}</span>
+                <span style="font-size: 17px; font-weight: 800">{{ d.num }}</span>
+                <span style="{{ d.dotStyle }}"></span>
+              </button>
+            </sc-for>
+          </div>
+          <span style="font-size: 12px; color: #5A6A65; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #C2552A"></span>точка — на этот день уже есть созданные окна</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 800">2. Шаблон времени</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ templates }}" as="t" hint-placeholder-count="2">
+              <button type="button" sc-camel-on-click="{{ t.pick }}" aria-pressed="{{ t.pressed }}" style="{{ t.style }}">{{ t.label }}</button>
+            </sc-for>
+            <button type="button" sc-camel-on-click="{{ pickCustom }}" aria-pressed="{{ customPressed }}" style="{{ customStyle }}">+ Свой интервал</button>
+          </div>
+          <sc-if value="{{ custom }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px; background: #F4F7F5; border-radius: 14px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #5A6A65">С
+                <input type="time" value="{{ from }}" sc-camel-on-change="{{ setFrom }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #C9D6D0; border-radius: 10px; font-size: 15px; color: #1C2B27; background: #FFFFFF">
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #5A6A65">До
+                <input type="time" value="{{ to }}" sc-camel-on-change="{{ setTo }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #C9D6D0; border-radius: 10px; font-size: 15px; color: #1C2B27; background: #FFFFFF">
+              </label>
+              <button type="button" sc-camel-on-click="{{ saveTemplate }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #2E7A6A; border-radius: 12px; background: #FFFFFF; color: #22614F; font-size: 14px; font-weight: 700; cursor: pointer">Сохранить как шаблон</button>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 800">3. Длительность занятия</h2>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+            <sc-for list="{{ durs }}" as="u" hint-placeholder-count="4">
+              <button type="button" sc-camel-on-click="{{ u.pick }}" aria-pressed="{{ u.pressed }}" style="{{ u.style }}">{{ u.label }}</button>
+            </sc-for>
+            <sc-if value="{{ durCustom }}" hint-placeholder-val="{{ false }}">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #34443F">
+                <input type="number" min="15" max="240" step="5" value="{{ customDur }}" sc-camel-on-change="{{ setCustomDur }}" aria-label="Длительность в минутах" style="width: 80px; min-height: 44px; padding: 0 10px; border: 1px solid #C9D6D0; border-radius: 10px; font-size: 15px; color: #1C2B27">
+                мин
+              </label>
+            </sc-if>
+          </div>
+          <span style="font-size: 12px; color: #5A6A65">Например, 105 — это 1 час 45 минут</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 800">4. Тип по умолчанию</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ types }}" as="k" hint-placeholder-count="2">
+              <button type="button" sc-camel-on-click="{{ k.pick }}" aria-pressed="{{ k.pressed }}" style="{{ k.style }}">{{ k.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <sc-for list="{{ existing }}" as="x" hint-placeholder-count="0">
+          <section style="padding: 22px; background: #FFFFFF; border: 1px solid #E8B496; border-radius: 18px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+              <h2 style="margin: 0; font-size: 16px; font-weight: 800">Уже создано · {{ x.title }}</h2>
+              <span style="font-size: 13px; color: #5A6A65">{{ x.count }}</span>
+            </div>
+            <sc-for list="{{ x.rows }}" as="r" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 12px; border-radius: 12px; border: 1px solid #E1E8E4">
+                <span style="width: 110px; font-size: 15px; font-weight: 800">{{ r.label }}</span>
+                <span style="{{ r.kindStyle }}">{{ r.kindLabel }}</span>
+                <span style="{{ r.whoStyle }}">{{ r.who }}</span>
+                <button type="button" sc-camel-on-click="{{ r.remove }}" style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: #A8431B; font-size: 13px; font-weight: 700; cursor: pointer">Убрать</button>
+              </div>
+            </sc-for>
+          </section>
+        </sc-for>
+
+        <section style="padding: 22px; background: #FFFFFF; border: 1px solid #E1E8E4; border-radius: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 800">Новые окна</h2>
+            <button type="button" sc-camel-on-click="{{ reset }}" style="min-height: 36px; padding: 0 8px; border: 0; background: transparent; color: #5A6A65; font-size: 13px; font-weight: 700; cursor: pointer">Сбросить по шаблону</button>
+          </div>
+          <span style="font-size: 13px; color: #5A6A65">Время можно поменять у любого окна — длительность пересчитается</span>
+          <sc-for list="{{ slots }}" as="s" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div style="{{ s.rowStyle }}">
+                <input type="time" value="{{ s.start }}" sc-camel-on-change="{{ s.setStart }}" aria-label="Начало окна" style="min-height: 40px; padding: 0 8px; border: 1px solid #C9D6D0; border-radius: 10px; font-size: 15px; font-weight: 700; color: #1C2B27; background: #FFFFFF">
+                <span style="color: #5A6A65">–</span>
+                <input type="time" value="{{ s.end }}" sc-camel-on-change="{{ s.setEnd }}" aria-label="Конец окна" style="min-height: 40px; padding: 0 8px; border: 1px solid #C9D6D0; border-radius: 10px; font-size: 15px; font-weight: 700; color: #1C2B27; background: #FFFFFF">
+                <span style="width: 64px; font-size: 13px; color: #5A6A65; white-space: nowrap">{{ s.len }}</span>
+                <button type="button" sc-camel-on-click="{{ s.toggleKind }}" style="{{ s.kindStyle }}">{{ s.kindLabel }}</button>
+                <span style="flex: 1"></span>
+                <button type="button" sc-camel-on-click="{{ s.toggleOff }}" style="min-height: 40px; padding: 0 10px; border: 0; background: transparent; color: #5A6A65; font-size: 13px; font-weight: 700; cursor: pointer">{{ s.offLabel }}</button>
+              </div>
+              <sc-if value="{{ s.hasError }}" hint-placeholder-val="{{ false }}">
+                <span style="padding-left: 12px; font-size: 12px; font-weight: 700; color: #A8431B">{{ s.error }}</span>
+              </sc-if>
+            </div>
+          </sc-for>
+          <button type="button" sc-camel-on-click="{{ addSlot }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px dashed #2E7A6A; border-radius: 12px; background: #FFFFFF; color: #22614F; font-size: 14px; font-weight: 700; cursor: pointer">+ Добавить окно</button>
+
+          <div style="margin-top: 4px; padding: 14px; background: #F4F7F5; border-radius: 14px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 15px; font-weight: 800">{{ summary }}</span>
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 32px">
+              <input type="checkbox" checked="{{ notify }}" sc-camel-on-change="{{ toggleNotify }}" style="width: 20px; height: 20px; accent-color: #2E7A6A">
+              Отправить клиентам уведомление о новой записи
+            </label>
+          </div>
+          <button type="button" sc-camel-on-click="{{ create }}" style="{{ createStyle }}">Создать запись</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{ hasConfirm }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(28,43,39,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 30">
+      <div role="alertdialog" aria-modal="true" aria-label="Удалить окно?" style="width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 20px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; animation: popIn 0.2s ease-out both">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 800">Удалить окно?</h2>
+        <span style="font-size: 15px; font-weight: 700">{{ confirmWhen }}</span>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #34443F">На это время записан{{ confirmPlural }}: <b>{{ confirmWho }}</b>. Запись будет отменена, клиент{{ confirmPluralC }} получ{{ confirmVerb }} уведомление.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" sc-camel-on-click="{{ closeConfirm }}" style="min-height: 46px; padding: 0 18px; border: 1px solid #C9D6D0; border-radius: 12px; background: #FFFFFF; color: #1C2B27; font-size: 15px; font-weight: 700; cursor: pointer">Отмена</button>
+          <button type="button" sc-camel-on-click="{{ doConfirm }}" style="min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: #A8431B; color: #FFFFFF; font-size: 15px; font-weight: 800; cursor: pointer">Да, удалить</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 14px 18px; background: #1C2B27; color: #FFFFFF; border-radius: 14px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(28,43,39,0.25); animation: toastIn 0.25s ease-out both; z-index: 20">{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
