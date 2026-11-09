@@ -51,3 +51,27 @@ cp .env.example .env    # необязательно: без .env проект �
 - Приложения: `accounts`, `schedule`, `homework`, `notifications`, `stats`, `bot`.
 - `templates/base.html` → `templates/client/base.html` (шапка + нижнее меню) и `templates/coach/base.html` (боковое меню); общие компоненты — `templates/components/`.
 - `static/css/app.css` — единственный файл стилей (токены цветов — CSS-переменные), `static/js/app.js` — `showToast`, шторки, связка с HTMX.
+
+## Google Диск для видео ДЗ
+
+Видео домашек хранятся на Google Диске инструктора: браузер клиента загружает файл прямо в Диск (через сервер видео не проходит), просмотр идёт через сайт с проверкой прав. Файлы раскладываются по папкам `Scolio/<Фамилия Имя>/<ГГГГ-ММ-ДД>.mp4` (или `.mov` — по исходнику); доступ «по ссылке» не открывается.
+
+**Без Google** (пустые `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, `DEBUG=True`) видео сохраняются локально в `media/homework/` — весь сценарий загрузки и проверки работает на компьютере. При `DEBUG=False` без подключённого Диска клиент увидит «Загрузка временно недоступна: инструктор не подключил Google Диск».
+
+### Настройка Google Cloud (один раз, на аккаунте инструктора)
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → создать проект «Scolio».
+2. APIs & Services → Library → включить **Google Drive API**.
+3. OAuth consent screen → тип **External**, указать название приложения и почту; в Scopes добавить `https://www.googleapis.com/auth/drive.file` (сайт видит только файлы, которые создал сам).
+4. Перевести приложение в статус **In production** (Publishing status → Publish app). В режиме Testing Google отзывает доступ через 7 дней, и загрузка перестанет работать.
+5. Credentials → Create credentials → **OAuth client ID** → тип **Web application**. Authorized redirect URIs:
+   - `http://localhost:8000/drive/callback/` — разработка;
+   - `https://<домен>/drive/callback/` — сервер.
+
+   Authorized JavaScript origins — тот же адрес сайта без пути (`http://localhost:8000`, `https://<домен>`): браузер грузит видео в Диск напрямую.
+6. Client ID и Client Secret записать в `.env` — `GOOGLE_CLIENT_ID=`, `GOOGLE_CLIENT_SECRET=`; `SITE_URL` должен совпадать с адресом, с которого открыт сайт (из него строится redirect URI).
+7. Перезапустить `runserver`, войти инструктором → внизу бокового меню «Подключить» → выбрать аккаунт и разрешить доступ к файлам. После этого там же видно «Google Диск подключён · Занято X из 15 ГБ» (обновляется раз в 10 минут).
+
+Пока ключи не заполнены, вместо кнопки в меню написано «Диск не настроен: заполните GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET в .env».
+
+Refresh-токен хранится в БД зашифрованным (Fernet, ключ выводится из `SECRET_KEY`). **Смена `SECRET_KEY` делает токен нечитаемым — после неё Диск нужно подключить заново.** «Отключить» внизу меню удаляет токен; уже загруженные видео остаются на Диске и снова видны после подключения того же аккаунта.

@@ -1,0 +1,141 @@
+{% extends "client/base.html" %}
+{% load static homework_tags %}
+{% block title %}Домашки · Scolio{% endblock %}
+{% block content %}
+<div>
+  <h1 class="page-title">Домашки</h1>
+  <p class="page-subtitle">Снимите, как делаете упражнения, и загрузите видео</p>
+</div>
+
+<section class="hw-today" aria-label="Сегодня">
+  <svg class="hw-today__spine" width="120" height="160" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <path d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" stroke-width="1.2" stroke-linecap="round" class="hw-today__spine-line"/>
+    <path d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" stroke-width="1.2" stroke-linecap="round" class="hw-today__spine-dots"/>
+  </svg>
+  <span class="hw-today__eyebrow">Сегодня · {{ today_label }}</span>
+
+  {% if today_hw and today_hw.status == "checked" %}
+    <div class="hw-done">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+      ДЗ за сегодня проверено
+    </div>
+    <a class="btn--link hw-today__link" href="#hw-{{ today_hw.pk }}" data-open-item="hw-{{ today_hw.pk }}">Посмотреть заметку</a>
+  {% else %}
+    {% if training_time %}
+      <div class="hw-training" data-hw-training>
+        <span class="hw-training__title">Сегодня у вас тренировка в {{ training_time }}</span>
+        <span class="hw-training__text">В день тренировки домашку присылать не нужно. Если тренировку отменят — мы сообщим, и здесь появится кнопка загрузки.</span>
+      </div>
+    {% endif %}
+
+    {% if not upload_available %}
+      <div class="notice notice--warn hw-unavailable" role="status">
+        <span class="notice__body"><span class="notice__title">{{ unavailable_text }}</span></span>
+      </div>
+    {% else %}
+      {% if training_time %}
+        <button type="button" class="btn--link hw-today__link" data-hw-reveal>Всё равно загрузить видео</button>
+      {% endif %}
+      <div class="hw-upload" id="hw-upload"
+           data-start-url="{% url 'homework_upload_start' %}"
+           data-finish-url="{% url 'homework_upload_finish' %}"
+           data-max-duration="{{ max_duration }}" data-max-size="{{ max_size }}" data-chunk-size="{{ chunk_size }}"
+           data-state="{% if today_hw %}done{% else %}idle{% endif %}"{% if training_time %} hidden{% endif %}>
+        <input type="file" id="hw-file" class="visually-hidden" accept="video/*" tabindex="-1" aria-hidden="true">
+
+        <div class="hw-upload__state" data-show="idle">
+          <label for="hw-file" class="btn btn--primary hw-upload__btn" role="button" tabindex="0" data-hw-pick>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+            Загрузить видео
+          </label>
+          <span class="hw-upload__hint">Можно снять сразу или выбрать из галереи · до 5 минут</span>
+        </div>
+
+        <div class="hw-upload__state" data-show="checking" hidden>
+          <span class="hw-upload__hint">Проверяем видео…</span>
+        </div>
+
+        <div class="hw-upload__state" data-show="uploading" hidden>
+          <div class="hw-progress__head"><span>Загружаем видео…</span><span data-hw-percent>0%</span></div>
+          <div class="hw-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Загрузка видео"><div class="hw-progress__fill" data-hw-bar></div></div>
+          <span class="hw-upload__hint">{% if storage_mode == "drive" %}Видео сохраняется на Google Диск инструктора{% else %}Видео сохраняется в локальную папку (режим разработки){% endif %}</span>
+        </div>
+
+        <div class="hw-upload__state" data-show="error" hidden>
+          <div class="notice notice--error" role="alert">
+            <span class="notice__body"><span class="notice__title" data-hw-error>Не удалось загрузить — проверьте интернет и попробуйте ещё раз</span></span>
+          </div>
+          <button type="button" class="btn btn--primary hw-upload__btn" data-hw-retry>Повторить</button>
+        </div>
+
+        <div class="hw-upload__state" data-show="rejected" hidden>
+          <div class="notice notice--error" role="alert">
+            <span class="notice__body"><span class="notice__title" data-hw-reject>{{ long_video_text }}</span></span>
+          </div>
+          <label for="hw-file" class="btn btn--secondary hw-upload__btn" role="button" tabindex="0" data-hw-pick>Выбрать другое видео</label>
+        </div>
+
+        <div class="hw-upload__state" data-show="done" hidden>
+          <div class="hw-done" role="status">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            Отправлено! Инструктор скоро посмотрит
+          </div>
+          {% if today_hw %}
+            <label for="hw-file" class="btn--link hw-today__link" role="button" tabindex="0" data-hw-pick>Заменить видео</label>
+          {% endif %}
+        </div>
+        <template data-hw-texts>{"network": "Не удалось загрузить — проверьте интернет и попробуйте ещё раз", "long": "{{ long_video_text|escapejs }}", "big": "{{ too_big_text|escapejs }}", "unreadable": "Не получилось прочитать видео — выберите другой файл"}</template>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+
+<div class="hw-tiles">
+  {% if streak is not None %}
+    <a class="hw-tile" href="{% url 'client_progress' %}">
+      <span class="hw-tile__num">{{ streak_label }}</span>
+      <span class="hw-tile__label">подряд без пропусков →</span>
+    </a>
+  {% endif %}
+  <div class="hw-tile">
+    <span class="hw-tile__num">{{ waiting }}</span>
+    <span class="hw-tile__label">ждут проверки</span>
+  </div>
+</div>
+
+<section class="stack" aria-labelledby="hw-history-title">
+  <h2 class="section-title" id="hw-history-title">История</h2>
+  {% for h in history %}
+    <details class="hw-item" id="{{ h.id }}">
+      <summary class="hw-item__head">
+        <span class="hw-item__thumb hw-item__thumb--{{ h.kind }}">
+          {% if h.kind == "train" %}
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>
+          {% else %}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          {% endif %}
+        </span>
+        <span class="hw-item__body">
+          <span class="hw-item__date">{{ h.label }}</span>
+          <span class="hw-item__meta">{{ h.meta }}</span>
+        </span>
+        <span class="status status--{% if h.kind == 'ok' %}checked{% elif h.kind == 'wait' %}pending{% else %}rest{% endif %} hw-item__status">{{ h.status }}</span>
+      </summary>
+      <div class="hw-item__more">
+        {% if h.video_url %}
+          <video class="hw-player" controls playsinline preload="none" data-src="{{ h.video_url }}"></video>
+        {% endif %}
+        {% if h.note %}
+          <div class="hw-note">
+            <span class="hw-note__title">{{ h.note_title }}</span>
+            <span class="hw-note__text">{{ h.note|note_html }}</span>
+          </div>
+        {% endif %}
+      </div>
+    </details>
+  {% empty %}
+    <p class="muted">Здесь появятся ваши видео и заметки инструктора</p>
+  {% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/homework.js' %}" defer></script>{% endblock %}

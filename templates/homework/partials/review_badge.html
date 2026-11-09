@@ -1,0 +1,2 @@
+{# Счётчик «Проверка ДЗ» в боковом меню: число видео на проверке (context processor nav). oob — обновление после «Проверено». #}
+<span id="review-badge" class="review-badge"{% if oob %} hx-swap-oob="true"{% endif %}>{% if pending_hw_count %}<span class="badge sidenav__badge">{{ pending_hw_count }}</span>{% endif %}</span>

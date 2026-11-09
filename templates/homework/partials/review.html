@@ -1,0 +1,67 @@
+{% load homework_tags %}
+{# «Проверка ДЗ»: заголовок, очередь слева, плеер и заметка справа. HTMX меняет блок целиком (после «Проверено» — следующее видео). #}
+<div id="review" class="review">
+  <div class="coach-head">
+    <div>
+      <h1 class="page-title page-title--lg">Проверка ДЗ</h1>
+      <p class="page-subtitle">{% if left %}Ждут проверки: {{ left }}{% else %}Всё проверено — отличная работа!{% endif %}</p>
+    </div>
+  </div>
+
+  {% if not cur %}
+    <div class="card review-empty">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+      <span>Все домашки проверены</span>
+    </div>
+  {% else %}
+    <div class="review-grid">
+      <section class="review-queue" aria-label="Очередь">
+        {% for q in queue %}
+          <a class="review-queue__item" href="{% url 'coach_review' %}?hw={{ q.hw.pk }}"
+             hx-get="{% url 'coach_review' %}?hw={{ q.hw.pk }}" hx-target="#review" hx-swap="outerHTML" hx-push-url="true"
+             {% if q.current %}aria-current="true"{% endif %}>
+            <span class="avatar avatar--md{% cycle ' avatar--alt' ' avatar--peach' %}">{% if q.hw.client.avatar %}<img src="{{ q.hw.client.avatar.url }}" alt="">{% else %}{{ q.hw.client.initials }}{% endif %}</span>
+            <span class="review-queue__body">
+              <span class="review-queue__name">{{ q.hw.client.display_name }}</span>
+              <span class="review-queue__meta">{{ q.meta }}</span>
+            </span>
+          </a>
+        {% endfor %}
+      </section>
+
+      <section class="review-panel" aria-labelledby="review-name">
+        <div class="review-panel__head">
+          <h2 class="review-panel__name" id="review-name">{{ cur.name }}</h2>
+          <span class="review-panel__meta">{{ cur.date }}{% if cur.type %} · {{ cur.type }}{% endif %}</span>
+        </div>
+
+        <div class="review-player">
+          <video id="review-video" class="review-player__video" controls playsinline preload="metadata" src="{{ cur.video_url }}"></video>
+          <div class="review-player__bar"><span>{{ cur.len }}</span><span class="review-player__source">{{ cur.source }}</span></div>
+        </div>
+
+        <form class="review-form" method="post" action="{% url 'coach_review_check' %}"
+              hx-post="{% url 'coach_review_check' %}" hx-target="#review" hx-swap="outerHTML">
+          {% csrf_token %}
+          <input type="hidden" name="hw" value="{{ cur.hw.pk }}">
+          <label for="note" class="review-form__label">Заметки для клиента</label>
+          <div class="chips">
+            <button type="button" class="chip chip--primary" data-review-stamp>+ Отметка <span data-review-time>0:00</span></button>
+            {% for phrase in quick_phrases %}
+              <button type="button" class="chip" data-review-phrase="{{ phrase }}">{{ phrase }}</button>
+            {% endfor %}
+          </div>
+          <textarea id="note" name="note" rows="4" class="textarea" placeholder="Например: на 1:35 таз уходит вправо — держи его ровно">{{ cur.hw.coach_note }}</textarea>
+          <div class="review-form__actions">
+            <button type="submit" class="btn btn--primary btn--lg review-form__submit">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+              Проверено
+            </button>
+            <span class="review-form__hint">Клиент получит уведомление вместе с заметками</span>
+          </div>
+        </form>
+      </section>
+    </div>
+  {% endif %}
+</div>
+{% if oob_badge %}{% include "homework/partials/review_badge.html" with oob=True %}{% endif %}

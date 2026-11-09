@@ -20,7 +20,7 @@
       <a href="{% url 'coach_review' %}" class="sidenav__item"{% if tab == "coach_review" %} aria-current="page"{% endif %}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>
         <span class="sidenav__label">Проверка ДЗ</span>
-        {% if pending_hw_count %}<span class="badge sidenav__badge">{{ pending_hw_count }}</span>{% endif %}
+        {% include "homework/partials/review_badge.html" %}
       </a>
       <a href="{% url 'coach_clients' %}" class="sidenav__item"{% if tab == "coach_clients" %} aria-current="page"{% endif %}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>
@@ -28,22 +28,7 @@
       </a>
     </nav>
     <div class="sidenav__footer">
-      <div class="drive-status" id="drive-status">
-        {% if drive_status.mode == "drive" %}
-          <span class="drive-status__title"><span class="drive-status__dot"></span>Google Диск подключён</span>
-          {% if drive_status.total %}
-            <span class="drive-status__text">Занято {{ drive_status.used|gb }} из {{ drive_status.total|gb }} ГБ</span>
-            <div class="bar"><div class="bar__fill" style="width: {{ drive_status.used|percent_of:drive_status.total }}%"></div></div>
-          {% endif %}
-        {% elif drive_status.mode == "local" %}
-          <span class="drive-status__title"><span class="drive-status__dot drive-status__dot--local"></span>Локальное хранилище (разработка)</span>
-          <span class="drive-status__text">Видео сохраняются в папку media/</span>
-        {% else %}
-          <span class="drive-status__title"><span class="drive-status__dot drive-status__dot--off"></span>Google Диск не подключён</span>
-          {% url 'drive_connect' as drive_connect_url %}
-          {% if drive_connect_url %}<a class="drive-status__link" href="{{ drive_connect_url }}">Подключить</a>{% endif %}
-        {% endif %}
-      </div>
+      {% include "homework/partials/drive_status.html" %}
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit" class="btn btn--ghost btn--block logout-btn">
