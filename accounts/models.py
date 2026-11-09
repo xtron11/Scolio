@@ -82,13 +82,20 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.role == self.Role.CLIENT
 
 
+def default_remind_options() -> list:
+    """Варианты времени напоминания о ДЗ по умолчанию (порядок добавления — самый старый первым)."""
+    return ["19:00", "20:00", "21:00"]
+
+
 class ClientProfile(models.Model):
+    # Временно: старый набор кнопок для экрана настроек клиента; экран переходит на remind_options (таск 03).
     REMIND_CHOICES = [("19:00", "19:00"), ("20:00", "20:00"), ("21:00", "21:00"), ("off", "Выкл.")]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     lesson_type = models.CharField("тип занятий", max_length=10, choices=LessonType.choices, default=LessonType.INDIVIDUAL)
     telegram_chat_id = models.BigIntegerField(null=True, blank=True)
-    remind_hw_at = models.CharField("напоминание о ДЗ", max_length=5, choices=REMIND_CHOICES, default="20:00")
+    remind_hw_at = models.CharField("напоминание о ДЗ", max_length=5, default="20:00")  # «ЧЧ:ММ» или "off"
+    remind_options = models.JSONField("варианты времени напоминания", default=default_remind_options)
     notify_telegram = models.BooleanField("дублировать в Telegram", default=True)
     notify_lesson_reminder = models.BooleanField("напоминание о тренировке накануне", default=True)
     notify_new_slots = models.BooleanField("оповещение о новой записи", default=True)
@@ -99,3 +106,23 @@ class ClientProfile(models.Model):
 
     def __str__(self):
         return f"Профиль {self.user}"
+
+
+class CoachSettings(models.Model):
+    """Настройки инструктора: Telegram и какие события дублировать, время утренней сводки. Создаётся лениво."""
+    MORNING_CHOICES = ["08:00", "09:00", "10:00", "off"]
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="coach_settings")
+    telegram_chat_id = models.BigIntegerField(null=True, blank=True)
+    notify_telegram = models.BooleanField("дублировать в Telegram", default=True)
+    notify_client_booked = models.BooleanField("клиент записался", default=True)
+    notify_client_cancelled = models.BooleanField("клиент отменил запись", default=True)
+    notify_hw_uploaded = models.BooleanField("клиент загрузил ДЗ", default=True)
+    morning_summary_at = models.CharField("утренняя сводка", max_length=5, default="09:00")
+
+    class Meta:
+        verbose_name = "настройки инструктора"
+        verbose_name_plural = "настройки инструктора"
+
+    def __str__(self):
+        return f"Настройки {self.user}"

@@ -14,9 +14,17 @@ class Notification(models.Model):
         HW_CHECKED = "hw_checked", "ДЗ проверено"
         HW_REMINDER = "hw_reminder", "Напоминание о ДЗ"
         LESSON_REMINDER = "lesson_reminder", "Напоминание о тренировке"
+        NO_SHOW = "no_show", "Не пришёл на тренировку"
+        # инструктору
+        CLIENT_BOOKED = "client_booked", "Клиент записался"
+        CLIENT_CANCELLED = "client_cancelled", "Клиент отменил запись"
+        HW_UPLOADED = "hw_uploaded", "Клиент загрузил ДЗ"
+        COACH_ACTION = "coach_action", "Ваше действие"
+        MORNING_SUMMARY = "morning_summary", "Утренняя сводка"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     kind = models.CharField(max_length=20, choices=Kind.choices)
+    actor = models.CharField(max_length=120, blank=True)  # кто — жирным в начале строки («Вы» для действий инструктора)
     text = models.TextField()
     link = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(default=timeutil.default_now)

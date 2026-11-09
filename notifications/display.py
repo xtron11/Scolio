@@ -18,6 +18,13 @@ KIND_DISPLAY = {
     K.HW_CHECKED: ("ДЗ проверено", "checked", "ok", "Посмотреть заметку"),
     K.HW_REMINDER: ("Напоминание о ДЗ", "clock", "warn", "Загрузить видео"),
     K.LESSON_REMINDER: ("Завтра тренировка", "clock", "warn", "Мои записи"),
+    K.NO_SHOW: ("Вы не пришли на тренировку", "cancelled", "warn", "Загрузить видео"),
+    # лента инструктора: заголовок — подпись строки («13:08 · домашка»), тон — цвет иконки из макета 10
+    K.CLIENT_BOOKED: ("запись", "calendar", "booking", "Расписание"),
+    K.CLIENT_CANCELLED: ("отмена", "cancelled", "cancel", "Расписание"),
+    K.HW_UPLOADED: ("домашка", "video", "hw", "Проверить"),
+    K.COACH_ACTION: ("ваше действие", "pencil", "mine", "Открыть"),
+    K.MORNING_SUMMARY: ("сводка", "clock", "mine", "Расписание"),
 }
 
 
@@ -40,3 +47,27 @@ def decorate(notifications, now) -> list[dict]:
         items.append({"n": n, "title": title, "icon": icon, "tone": tone, "action": action,
                       "time": relative_time(n.created_at, now), "unread": n.read_at is None})
     return items
+
+
+def day_title(day, today) -> str:
+    """Заголовок группы ленты инструктора: «Сегодня» / «Вчера, 8 ноября» / «6 ноября» (другой год — с годом)."""
+    text = f"{day.day} {MONTHS_GEN[day.month - 1]}"
+    if day == today:
+        return "Сегодня"
+    if day == today - timedelta(days=1):
+        return f"Вчера, {text}"
+    return text if day.year == today.year else f"{text} {day.year}"
+
+
+def coach_groups(notifications, now) -> list[dict]:
+    """Лента инструктора по дням: [{title, items: [{n, tag, icon, tone, action, time, unread}]}]."""
+    groups: list[dict] = []
+    for item in decorate(notifications, now):
+        local = item["n"].created_at.astimezone(now.tzinfo)
+        title = day_title(local.date(), now.date())
+        item["tag"] = item["title"]
+        item["time"] = f"{local:%H:%M}"
+        if not groups or groups[-1]["title"] != title:
+            groups.append({"title": title, "items": []})
+        groups[-1]["items"].append(item)
+    return groups

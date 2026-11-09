@@ -208,3 +208,11 @@ def coach_client_reset_password(request, pk):
     password = services.set_new_password(user)
     return render(request, "coach/partials/credentials.html",
                   _credentials_ctx(user, password, "Новый пароль — отправьте данные клиенту"))
+
+
+# ---------- настройки инструктора ----------
+
+@coach_required
+def coach_settings_page(request):
+    """«Настройки» инструктора (макет 11): Google Диск и выход; профиль, пароль и уведомления — таск 04."""
+    return render(request, "accounts/coach_settings.html", {"active_tab": "coach_settings_page"})

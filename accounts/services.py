@@ -48,3 +48,11 @@ def set_new_password(user) -> str:
     user.set_password(password)
     user.save(update_fields=["password"])
     return password
+
+
+def coach_settings(user):
+    """CoachSettings инструктора (создаётся при первом обращении)."""
+    from .models import CoachSettings
+
+    settings_obj, _ = CoachSettings.objects.get_or_create(user=user)
+    return settings_obj

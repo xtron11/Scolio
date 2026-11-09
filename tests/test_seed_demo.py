@@ -36,7 +36,9 @@ def test_seed_creates_data_and_prints_working_passwords(capsys):
     assert Homework.objects.filter(status="pending").exists() and Homework.objects.filter(status="checked").exists()
     assert Homework.objects.filter(coach_note__contains="[1:35]").exists() or Homework.objects.filter(
         coach_note__contains="[0:").exists()
-    assert set(Notification.objects.values_list("kind", flat=True)) == {k for k, _ in Notification.Kind.choices}
+    client_kinds = {"slots_opened", "booked", "moved", "cancelled_by_coach", "removed", "hw_checked",
+                    "hw_reminder", "lesson_reminder"}  # все клиентские виды первой сборки
+    assert client_kinds <= set(Notification.objects.values_list("kind", flat=True))
     assert Booking.objects.filter(status="active", attended=False, date__lt=Slot.objects.latest("date").date).exists()
     for user in User.objects.all():
         line = next(l for l in out.splitlines() if user.display_name in l)

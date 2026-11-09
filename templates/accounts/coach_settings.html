@@ -1,0 +1,52 @@
+{% extends "coach/base.html" %}
+{% load ui homework_tags %}
+{% block title %}Настройки · Scolio{% endblock %}
+{% block content %}
+<h1 class="page-title page-title--lg">Настройки</h1>
+
+<div class="coach-grid">
+  <div class="stack coach-settings__col">
+    {# Google Диск — те же действия, что в боковой панели (homework/partials/drive_status.html) #}
+    <section class="card card--lg stack coach-settings__card">
+      <h2 class="coach-settings__title">Google Диск</h2>
+      {% if drive_status.mode == "drive" %}
+        <span class="coach-settings__status"><span class="drive-status__dot"></span>Подключён</span>
+        <span class="small muted">Видео сохраняются в папку «Scolio» — по папке на клиента</span>
+        {% if drive_status.total %}
+          <div class="stack coach-settings__quota">
+            <div class="bar"><div class="bar__fill" style="width: {{ drive_status.used|percent_of:drive_status.total }}%"></div></div>
+            <span class="small muted">Занято {{ drive_status.used|gb_short }} из {{ drive_status.total|gb_short }} ГБ</span>
+          </div>
+        {% endif %}
+        <div class="row row--wrap">
+          <button type="button" class="btn btn--danger" data-sheet-open="settings-drive-sheet">Отключить</button>
+        </div>
+      {% else %}
+        {% if drive_status.mode == "local" %}
+          <span class="coach-settings__status"><span class="drive-status__dot drive-status__dot--local"></span>Локальное хранилище (разработка)</span>
+          <span class="small muted">Видео сохраняются в папку media/</span>
+        {% else %}
+          <span class="coach-settings__text">Диск не подключён — клиенты не смогут загружать видео.</span>
+        {% endif %}
+        {% if drive_status.configured %}
+          <a class="btn btn--primary coach-settings__btn" href="{% url 'drive_connect' %}">Подключить Google Диск</a>
+        {% else %}
+          <span class="small drive-status__text--warn">Диск не настроен: заполните GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET в .env</span>
+        {% endif %}
+      {% endif %}
+    </section>
+
+    <button type="button" class="btn btn--danger btn--lg coach-settings__logout" data-sheet-open="logout-sheet">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+      Выйти из аккаунта
+    </button>
+  </div>
+</div>
+
+{% if drive_status.mode == "drive" %}
+  {% url 'drive_disconnect' as disconnect_url %}
+  {% include "components/sheet.html" with id="settings-drive-sheet" title="Отключить Google Диск?" text="Новые видео перестанут загружаться на Диск. Уже загруженные файлы останутся на Диске; чтобы снова их смотреть, подключите тот же аккаунт." action=disconnect_url confirm_label="Отключить" danger=True %}
+{% endif %}
+{% url 'logout' as logout_url %}
+{% include "components/sheet.html" with id="logout-sheet" title="Точно выйти?" action=logout_url confirm_label="Выйти" cancel_label="Остаться" danger=True %}
+{% endblock %}

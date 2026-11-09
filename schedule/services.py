@@ -10,7 +10,8 @@ from django.utils import timezone
 from accounts.models import LessonType, User
 from core import timeutil
 from notifications.models import Notification
-from notifications.services import notify
+from core.grammar import verb
+from notifications.services import notify, notify_coach
 
 from . import dates
 from .models import Booking, Slot, TimeTemplate
@@ -120,7 +121,16 @@ def book(client, slot_id) -> Booking:
             raise BookingError(one_per_day_message(existing))
         if _active_count(slot) >= slot.capacity:
             raise BookingError(TAKEN_MESSAGE)
-        return _create_booking(client, slot)
+        booking = _create_booking(client, slot)
+    when = f"{dates.slot_when(slot)}–{dates.hm(slot.end_time)}"
+    notify_coach(Notification.Kind.CLIENT_BOOKED, client,
+                 f"{verb(client, 'записался', 'записалась')} на {when}", link=_day_link(slot.date))
+    return booking
+
+
+def _day_link(d: date) -> str:
+    """Расписание инструктора на этот день."""
+    return f"{reverse('coach_today')}?day={d.isoformat()}"
 
 
 def _create_booking(client, slot) -> Booking:
@@ -149,6 +159,9 @@ def cancel_by_client(client, booking_id) -> Booking:
         raise BookingError(TODAY_NO_CANCEL)
     booking.status = Booking.Status.CANCELLED_BY_CLIENT
     booking.save(update_fields=["status"])
+    notify_coach(Notification.Kind.CLIENT_CANCELLED, client,
+                 f"{verb(client, 'отменил', 'отменила')} запись на {dates.slot_when(booking.slot)}",
+                 link=_day_link(booking.date))
     return booking
 
 

@@ -5,8 +5,9 @@ from django.db import transaction
 from django.urls import reverse
 
 from core import timeutil
+from core.grammar import verb
 from notifications.models import Notification
-from notifications.services import notify
+from notifications.services import notify, notify_coach
 from schedule.dates import day_month
 
 from . import storage as storage_mod
@@ -72,7 +73,18 @@ def save_homework(client, date, file_id, duration_sec, storage_name) -> Homework
         backend = storage_mod.storage_for(old[0])
         if backend is not None:
             backend.delete(old[1])
+    if old is None:
+        text = f"{verb(client, 'загрузил', 'загрузила')} ДЗ ({duration_mss(duration_sec)})"
+    else:
+        text = f"{verb(client, 'заменил', 'заменила')} видео ДЗ ({duration_mss(duration_sec)})"
+    notify_coach(Notification.Kind.HW_UPLOADED, client, text, link=f"{reverse('coach_review')}?hw={hw.pk}")
     return hw
+
+
+def duration_mss(sec) -> str:
+    """«3:12»."""
+    sec = int(sec or 0)
+    return f"{sec // 60}:{sec % 60:02d}"
 
 
 def note_preview(note: str, limit: int = NOTE_PREVIEW) -> str:

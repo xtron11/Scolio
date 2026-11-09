@@ -47,6 +47,9 @@
   --on-primary-soft: rgba(255, 255, 255, 0.18);
   --on-primary-glow: rgba(255, 255, 255, 0.55);
   --on-primary-clear: rgba(255, 255, 255, 0);
+  --cancel-bg: #FBE3E1;
+  --cancel-text: #A3302B;
+  --unread-bg: #F7FBF9;
 
   /* форма */
   --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -928,3 +931,67 @@ a.hw-tile:hover { color: var(--text); border-color: var(--primary); }
   .session__indent { margin-left: 0; }
   .session__time { width: auto; display: flex; gap: 6px; align-items: baseline; }
 }
+
+/* === V01: меню инструктора (6 пунктов, телефон), лента уведомлений инструктора, каркас настроек === */
+/* телефон: верхняя строка и нижняя панель вместо бокового меню (макеты 12–17) */
+.coach-topbar, .coach-tabbar { display: none; }
+.coach-topbar { align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 0; }
+.coach-topbar__actions { display: flex; gap: 8px; }
+.coach-topbar__btn { position: relative; }
+.coach-topbar__btn[aria-current="page"] { border-color: var(--primary); color: var(--primary-dark); }
+.coach-topbar__badge .badge { position: absolute; top: -5px; right: -5px; }
+@media (max-width: 899px) {
+  .shell-coach .sidenav { display: none; }
+  .shell-coach .coach-topbar { display: flex; }
+  .shell-coach .coach-tabbar { display: flex; }
+  .shell-coach .coach-main { padding-bottom: calc(var(--tabbar-h) + 24px); }
+  .shell-coach .toast { bottom: calc(var(--tabbar-h) + 16px); }
+}
+
+/* лента «Уведомления» инструктора (макеты 10, 16) */
+.coach-notif { gap: 20px; max-width: 980px; }
+.coach-notif__count { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--text-2); }
+.coach-notif__filters { align-self: flex-start; flex-wrap: wrap; max-width: 100%; }
+.coach-notif__filters .segmented__item { flex: 0 1 auto; }
+.notif-day { display: flex; flex-direction: column; gap: 8px; }
+.notif-day__title { margin: 4px 0 0 4px; font-size: 13px; font-weight: 800; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.notif-day__list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card-lg); overflow: hidden; }
+.feed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 18px; }
+.feed-row + .feed-row { border-top: 1px solid var(--divider); }
+.feed-row--unread { background: var(--unread-bg); }
+.feed-row__icon {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-btn);
+  display: flex; align-items: center; justify-content: center;
+}
+.feed-row__icon--hw { background: var(--training); color: var(--training-text); }
+.feed-row__icon--booking { background: var(--primary-light); color: var(--primary-dark); }
+.feed-row__icon--cancel { background: var(--cancel-bg); color: var(--cancel-text); }
+.feed-row__icon--mine { background: var(--divider); color: var(--text-3); }
+.feed-row__body { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.feed-row__text { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.feed-row__meta { font-size: 12px; color: var(--text-2); }
+.feed-row__action {
+  min-height: var(--tap); padding: 0 12px; display: flex; align-items: center;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-field);
+  color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.feed-row__action:hover { border-color: var(--primary); color: var(--text); }
+.feed-row__dot { margin-top: 0; }
+.feed-empty {
+  padding: 32px; text-align: center; font-size: 14px; color: var(--text-2);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card-lg);
+}
+@media (max-width: 899px) {
+  .feed-row { padding: 12px 14px; }
+  .feed-row__action { margin-left: 54px; }
+  .coach-notif__filters .segmented__item { padding: 0 10px; font-size: 13px; }
+}
+
+/* «Настройки» инструктора (макет 11) */
+.coach-settings__col { gap: 16px; }
+.coach-settings__card { gap: 12px; }
+.coach-settings__title { font-size: 18px; font-weight: 800; }
+.coach-settings__status { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+.coach-settings__text { font-size: 14px; color: var(--text-3); }
+.coach-settings__quota { gap: 6px; }
+.coach-settings__btn, .coach-settings__logout { align-self: flex-start; }

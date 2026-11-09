@@ -41,6 +41,7 @@ class Booking(models.Model):
         CANCELLED_BY_CLIENT = "cancelled_by_client", "Отменена клиентом"
         CANCELLED_BY_COACH = "cancelled_by_coach", "Отменена инструктором"
         REMOVED_BY_COACH = "removed_by_coach", "Убран инструктором"
+        NO_SHOW = "no_show", "Не пришёл"
 
     client = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookings")
     slot = models.ForeignKey(Slot, on_delete=models.CASCADE, related_name="bookings")
