@@ -6,8 +6,12 @@
   <div class="settings-row__text">
     <span class="settings-row__title" id="toggle-{{ t.field }}">{{ t.title }}</span>
     <span class="settings-row__sub">{{ t.sub }}</span>
-    {% if t.field == "notify_telegram" and not profile.telegram_chat_id %}
-      {% include "accounts/partials/telegram_connect.html" %}
+    {% if t.field == "notify_telegram" %}
+      {% if profile.telegram_chat_id %}
+        {% include "accounts/partials/telegram_disconnect.html" %}
+      {% else %}
+        {% include "accounts/partials/telegram_connect.html" %}
+      {% endif %}
     {% endif %}
   </div>
   <label class="switch">

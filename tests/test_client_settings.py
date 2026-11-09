@@ -129,3 +129,13 @@ def test_change_password_errors_in_russian(logged, client_user):
 def test_coach_cannot_open_client_settings(client, coach_user):
     client.force_login(coach_user)
     assert client.get(reverse("client_settings")).url == reverse("coach_today")
+
+
+def test_telegram_disconnect_button_visible_only_when_linked(logged, client_user):
+    url = reverse("client_settings")
+    html = logged.get(url).content.decode()
+    assert "Отключить Telegram" not in html and "Подключить Telegram" in html
+    ClientProfile.objects.filter(user=client_user).update(telegram_chat_id=555)
+    html = logged.get(url).content.decode()
+    assert "Отключить Telegram" in html and "Подключить Telegram" not in html
+    assert reverse("telegram_unlink") in html

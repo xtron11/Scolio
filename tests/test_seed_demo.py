@@ -1,0 +1,67 @@
+"""Таск 07: seed_demo — данные создаются, повтор не дублирует, --reset пересоздаёт, все экраны открываются."""
+import pytest
+from django.core.management import call_command
+from django.urls import reverse
+
+from accounts.models import User
+from homework.models import Homework
+from notifications.models import Notification
+from schedule.models import Booking, Slot
+
+COACH_PHONE, CLIENT_PHONE = "+77010000001", "+77010000011"
+
+
+@pytest.fixture(autouse=True)
+def _media(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+
+
+def _seed(capsys, *args):
+    call_command("seed_demo", *args)
+    return capsys.readouterr().out
+
+
+def _counts():
+    return User.objects.count(), Slot.objects.count(), Booking.objects.count(), Homework.objects.count()
+
+
+@pytest.mark.django_db
+def test_seed_creates_data_and_prints_working_passwords(capsys):
+    out = _seed(capsys)
+    assert User.objects.filter(role="coach").count() == 1
+    assert User.objects.filter(role="client").count() == 6
+    kinds = set(User.objects.filter(role="client").values_list("profile__lesson_type", flat=True))
+    assert kinds == {"individual", "group"}
+    assert {"individual", "group"} <= set(Slot.objects.values_list("kind", flat=True))
+    assert Homework.objects.filter(status="pending").exists() and Homework.objects.filter(status="checked").exists()
+    assert Homework.objects.filter(coach_note__contains="[1:35]").exists() or Homework.objects.filter(
+        coach_note__contains="[0:").exists()
+    assert set(Notification.objects.values_list("kind", flat=True)) == {k for k, _ in Notification.Kind.choices}
+    assert Booking.objects.filter(status="active", attended=False, date__lt=Slot.objects.latest("date").date).exists()
+    for user in User.objects.all():
+        line = next(l for l in out.splitlines() if user.display_name in l)
+        assert user.check_password(line.rsplit(": ", 1)[1].strip())
+
+
+@pytest.mark.django_db
+def test_seed_twice_does_not_duplicate_and_reset_recreates(capsys):
+    _seed(capsys)
+    counts = _counts()
+    assert "уже есть" in _seed(capsys)
+    assert _counts() == counts
+    assert "созданы" in _seed(capsys, "--reset")
+    assert _counts() == counts
+
+
+@pytest.mark.django_db
+def test_every_screen_opens_with_data(client, capsys):
+    _seed(capsys)
+    client.force_login(User.objects.get(phone=CLIENT_PHONE))
+    for name in ["client_booking", "client_homework", "client_notifications", "client_progress", "client_settings"]:
+        assert client.get(reverse(name)).status_code == 200, name
+    assert "Открыта запись" in client.get(reverse("client_notifications")).content.decode()
+    client.force_login(User.objects.get(phone=COACH_PHONE))
+    for name in ["coach_today", "coach_create_slots", "coach_review", "coach_clients"]:
+        assert client.get(reverse(name)).status_code == 200, name
+    html = client.get(reverse("coach_clients")).content.decode()
+    assert "Сапарова" in html and "Нурланова" in html
