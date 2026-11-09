@@ -155,3 +155,18 @@
 ## Что построили таски
 
 (дописывается по мере сборки)
+
+### 01 построил
+- `core.grammar.is_female(user)`, `verb(user, masc, fem)`; `accounts.models.default_remind_options()`, `ClientProfile.remind_options`, `CoachSettings` (+ `MORNING_CHOICES`); `accounts.services.coach_settings(user)`; `Booking.Status.NO_SHOW`; `Notification.actor`, новые `Kind`.
+- `notifications.services.notify(user, kind, text, link="", actor="", read=False)`, `notify_coach(kind, actor, text, link="")`, `log_action(text, link="")`, `kind_allowed(coach_settings, kind)`, `COACH_FILTERS`, `COACH_KIND_SWITCH`; `notifications.display.day_title(day, today)`, `coach_groups(qs, now)`; `homework.services.duration_mss(sec)`.
+- URL: `coach_notifications` (`?f=`), `coach_notifications_read_all`, `coach_settings_page`; `notification_open`/`notifications_read_all` — обе роли. Бейджи `#coach-unread-badge` (меню) и `#coach-bell-badge` (колокольчик), OOB после read-all.
+- Выход из аккаунта инструктора — только в «Настройках» (как в макете 06). `ClientProfile.REMIND_CHOICES` пока остаётся константой — убрать в 03.
+
+### 02 построил
+- `schedule.services`: `DURATION_MIN/MAX`, `DURATIONS`, `PAST_MESSAGE`, `Window(start, end, kind)`, `parse_duration`, `slot_started`, `attendance`, `mark_no_show`, `coach_restore` (и NO_SHOW), `schedule_days`, `day_rows` (у человека `attendance`, `can_attend`, `can_no_show`, `no_show`), `build_windows`, `window_conflicts`, `create_windows`, `existing_slots`, `delete_slot`. Удалены `slice_interval`, `preview_slots`, `create_slots`, `_slot_started`.
+- URL `coach_slot_delete` (POST); `coach_today?day=`; действие `no_show`. `schedule.dates.day_when`, `length`, `schedule_title`. `core.grammar.is_female`: фамилия на а/я ИЛИ имя на а/я.
+
+### 03 построил
+- `accounts.services`: `REMIND_MAX`, `REMIND_OFF`, `parse_remind_time(value)`, `add_remind_time(profile, hhmm)`, `set_remind_time(profile, value)`. `ClientProfile.REMIND_CHOICES` удалена.
+- `homework.services.delete_homework(client, hw_id)`; URL `homework_delete` (POST). Удаление старого файла при замене — после commit.
+- `templates/accounts/partials/notify_toggle.html` принимает `toggle_action` (URL формы; по умолчанию `client_notify_settings`) и шлёт `on=1` — переиспользовать в настройках инструктора. Без HTMX настройки уведомлений редиректят на страницу.

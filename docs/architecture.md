@@ -30,3 +30,10 @@ Django 5.2 + HTMX, серверные шаблоны, без SPA. Одна БД 
 - Стили — один `static/css/app.css`; цвета через `var(--…)`, кнопки не ниже `--tap`; JS по экрану в `static/js/`, общий — `app.js` (`showToast`, шторки `openSheet/closeSheet`, атрибуты `data-sheet-open/close`).
 - Секреты только из `.env`, в код, тесты и логи не попадают.
 - Тестовые швы: `core.timeutil.now_local`, `bot.telegram.send_message`, `homework.storage.make_session`, `homework.storage.get_storage` (в тестах `LocalStorage` во временном `MEDIA_ROOT`). Сеть в тестах недопустима.
+
+## Доработки (сборка 2026-11-09-scolio-v2)
+
+- Уведомления инструктора — та же `Notification` с полем `actor`; события клиентов идут через `notify_coach`, её действия — через `log_action` (сразу прочитаны, в Telegram не уходят). Telegram инструктора — `CoachSettings.telegram_chat_id` и переключатели по видам событий.
+- Расписание: `schedule.services.schedule_days`/`day_rows` — сегодня и будущие дни с окнами; посещаемость вычисляется (`attendance`), «Не пришёл» — статус `NO_SHOW`.
+- Окна: набор `Window(start, end, kind)` применяется к каждому выбранному дню; `window_conflicts` запрещает пересечения и прошедшее время; `delete_slot` уведомляет записанных и удаляет окно каскадом.
+- Напоминание о ДЗ: `ClientProfile.remind_options` (до 3, вытесняется самое старое) + `remind_hw_at`. Утренняя сводка — `bot.reminders._run_morning` внутри `send_reminders`.

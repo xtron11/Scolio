@@ -14,20 +14,20 @@ Windows; `.venv` в корне. Интерпретатор: `.venv/Scripts/pytho
 | `.venv/Scripts/python manage.py seed_demo` | демо-данные; пароли печатаются один раз; `--reset` пересоздаёт |
 | `.venv/Scripts/python manage.py createcoach` | аккаунт инструктора (регистрации нет, клиентов создаёт инструктор) |
 | `.venv/Scripts/python manage.py runserver` | сайт на :8000; с телефона `runserver 0.0.0.0:8000` + свой IP в `ALLOWED_HOSTS` |
-| `.venv/Scripts/python -m pytest -q` | все тесты (328 passed) |
+| `.venv/Scripts/python -m pytest -q` | все тесты (533 passed) |
 | `.venv/Scripts/python -m pytest tests/test_booking_rules.py -q` | один файл |
 | `.venv/Scripts/python manage.py check` | проверка Django |
-| `.venv/Scripts/python manage.py send_reminders` | напоминания о ДЗ/тренировке; на сервере cron раз в 5 мин |
+| `.venv/Scripts/python manage.py send_reminders` | напоминания о ДЗ/тренировке и утренняя сводка инструктору; на сервере cron раз в 5 мин |
 | `.venv/Scripts/python manage.py runbot` | Telegram-бот (long polling); нужен `TELEGRAM_BOT_TOKEN` |
 
 ## Где что
 
 - `schedule/services.py` — все правила записи/отмены/переноса и `homework_required`; вьюхи (`schedule/views.py`) только вызывают.
 - `homework/storage.py` — адаптеры хранилища видео (`DriveStorage`, `LocalStorage`), `get_storage()`; `homework/services.py` — сдача и проверка ДЗ.
-- `notifications/services.py` — `notify()`, единственная точка уведомлений; `bot/` — Telegram, напоминания (`bot/reminders.py`), команды.
+- `notifications/services.py` — `notify()`, `notify_coach()` (события клиентов → инструктору), `log_action()` (её действия, «Мои действия»); других способов создавать уведомления нет; `bot/` — Telegram, напоминания (`bot/reminders.py`), команды.
 - `stats/services.py` — стрик, статусы дней, таблица клиентов, KPI «Сегодня».
-- `core/` — `timeutil`, `phone`, `htmx`, `seed_demo`; `accounts/` — `User` по телефону, `decorators.py` (`client_required`/`coach_required`).
-- `templates/<app>/…` (HTMX-фрагменты в `partials/`), `static/css/app.css` (один файл), `static/js/<экран>.js`; макеты-эталоны — `design/mockups/*.html`.
+- `core/` — `timeutil`, `phone`, `htmx` (`is_htmx`), `grammar` (род глагола по фамилии/имени, ADR 0012), `seed_demo`; `accounts/` — `User` по телефону, `decorators.py` (`client_required`/`coach_required`).
+- `templates/<app>/…` (HTMX-фрагменты в `partials/`), `static/css/app.css` (один файл), `static/js/<экран>.js`; макеты-эталоны — `design/mockups/v2/*.html` (+ `*.source.txt` — диалоги и интерактивные состояния); `design/mockups/*.html` — устаревшие.
 - `tests/` + `tests/conftest.py` — общие фикстуры; настройки — `config/settings.py`.
 
 ## Подводные камни
@@ -44,6 +44,9 @@ Windows; `.venv` в корне. Интерпретатор: `.venv/Scripts/pytho
 - На сервере нужен tzdata >= 2024a (`zoneinfo` для Asia/Almaty); в `requirements.txt` его нет.
 - Мёртвый код: `templates/client/placeholder.html`, `templates/coach/placeholder.html` (нигде не используются). `ClientProfile` создаёт `accounts.services.create_client`; если профиля может не быть — `accounts.views.client_profile`.
 - Деплойные конфиги не писать (решение пользователя).
+- Новое действие инструктора во вьюхе — добавь `log_action(...)` после успешного сервиса, иначе оно не попадёт в её ленту.
+- «Пришёл» не хранится: это ACTIVE-запись с начавшимся окном (`schedule.services.attendance`); `attended` — только ранняя ручная отметка.
+- Настройки инструктора — `accounts.CoachSettings` (`accounts.services.coach_settings(user)`), не `ClientProfile`.
 
 ## Окружение
 
