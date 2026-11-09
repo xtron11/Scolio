@@ -1,12 +1,65 @@
 <!-- autopilot:start -->
 # Scolio
 
-Сайт для инструктора по сколиозу и её клиентов: запись на тренировки, видео-домашки через Google Диск, проверка ДЗ с заметками, уведомления (сайт + Telegram), статистика. Django 5 + HTMX.
+Сайт для инструктора по сколиозу и её клиентов: запись на тренировки, видео-домашки через Google Диск, проверка ДЗ с заметками, уведомления (сайт + Telegram), статистика. Django 5.2 + HTMX, без SPA; интерфейс русский.
 
 ## Команды
 
+Windows; `.venv` в корне. Интерпретатор: `.venv/Scripts/python`.
+
 | Команда | Что делает |
 |---------|------------|
+| `python -m venv .venv` затем `.venv/Scripts/python -m pip install -r requirements.txt` | окружение (Python 3.11) |
+| `.venv/Scripts/python manage.py migrate` | миграции (SQLite `db.sqlite3` по умолчанию, `.env` не обязателен) |
+| `.venv/Scripts/python manage.py seed_demo` | демо-данные; пароли печатаются один раз; `--reset` пересоздаёт |
+| `.venv/Scripts/python manage.py createcoach` | аккаунт инструктора (регистрации нет, клиентов создаёт инструктор) |
+| `.venv/Scripts/python manage.py runserver` | сайт на :8000; с телефона `runserver 0.0.0.0:8000` + свой IP в `ALLOWED_HOSTS` |
+| `.venv/Scripts/python -m pytest -q` | все тесты (328 passed) |
+| `.venv/Scripts/python -m pytest tests/test_booking_rules.py -q` | один файл |
+| `.venv/Scripts/python manage.py check` | проверка Django |
+| `.venv/Scripts/python manage.py send_reminders` | напоминания о ДЗ/тренировке; на сервере cron раз в 5 мин |
+| `.venv/Scripts/python manage.py runbot` | Telegram-бот (long polling); нужен `TELEGRAM_BOT_TOKEN` |
+
+## Где что
+
+- `schedule/services.py` — все правила записи/отмены/переноса и `homework_required`; вьюхи (`schedule/views.py`) только вызывают.
+- `homework/storage.py` — адаптеры хранилища видео (`DriveStorage`, `LocalStorage`), `get_storage()`; `homework/services.py` — сдача и проверка ДЗ.
+- `notifications/services.py` — `notify()`, единственная точка уведомлений; `bot/` — Telegram, напоминания (`bot/reminders.py`), команды.
+- `stats/services.py` — стрик, статусы дней, таблица клиентов, KPI «Сегодня».
+- `core/` — `timeutil`, `phone`, `htmx`, `seed_demo`; `accounts/` — `User` по телефону, `decorators.py` (`client_required`/`coach_required`).
+- `templates/<app>/…` (HTMX-фрагменты в `partials/`), `static/css/app.css` (один файл), `static/js/<экран>.js`; макеты-эталоны — `design/mockups/*.html`.
+- `tests/` + `tests/conftest.py` — общие фикстуры; настройки — `config/settings.py`.
+
+## Подводные камни
+
+- Время только через `core.timeutil` (`now_local`, `today`, `local_dt`); `date.today()`/`datetime.now()` не использовать — тесты подменяют `now_local`. Пояс Asia/Almaty.
+- «Нужно ли ДЗ» — только `schedule.services.homework_required` / `homework_required_ids`.
+- Бизнес-правила записи — только в `schedule.services`, во вьюхи не копировать.
+- Тесты не ходят в сеть: швы `bot.telegram.send_message`, `homework.storage.make_session`, `homework.storage.get_storage`.
+- Refresh-токен Диска шифруется Fernet-ключом от `SECRET_KEY` (`homework/crypto.py`): сменил ключ — переподключи Диск. При `DEBUG=False` пустой `SECRET_KEY` — ошибка старта.
+- Без подключённого Диска и при `DEBUG=True` видео пишутся в `media/homework/` (`LocalStorage`); при `DEBUG=False` без Диска загрузка недоступна.
+- Стили: цвета вне `:root` только `var(--…)`, кнопки не ниже `--tap`; новые стили — в конец `app.css` разделом `/* === Txx: … === */`. Проверяет `tests/test_css.py`.
+- Тексты UI — дословно из макетов; изменяющие действия — POST с CSRF (HTMX берёт токен из `hx-headers` на `<body>`).
+- Консоль Windows (cp1251) печатает кириллицу `seed_demo` кракозябрами: `PYTHONIOENCODING=utf-8`.
+- На сервере нужен tzdata >= 2024a (`zoneinfo` для Asia/Almaty); в `requirements.txt` его нет.
+- Мёртвый код: `templates/client/placeholder.html`, `templates/coach/placeholder.html` (нигде не используются). `ClientProfile` создаёт `accounts.services.create_client`; если профиля может не быть — `accounts.views.client_profile`.
+- Деплойные конфиги не писать (решение пользователя).
+
+## Окружение
+
+Имена из `.env.example`; без `.env` проект стартует с dev-значениями.
+
+- `SECRET_KEY` — подпись Django и ключ шифрования токена Диска; обязателен при `DEBUG=False`.
+- `DEBUG` — по умолчанию True; включает локальное хранилище видео и раздачу `media/`.
+- `ALLOWED_HOSTS` — разрешённые хосты через запятую.
+- `DATABASE_URL` — БД (по умолчанию SQLite; PostgreSQL — `postgres://…`).
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — OAuth для Google Диска.
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` — бот; без них уведомления только на сайте.
+- `SITE_URL` — база для ссылок в Telegram-уведомлениях и OAuth-callback `/drive/callback/`.
+
+## Ещё
+
+Архитектура, поток данных, договорённости — `docs/architecture.md`; решения и причины — `docs/adr/`; словарь — `CONTEXT.md`.
 
 ## Как здесь работает Autopilot
 

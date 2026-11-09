@@ -77,3 +77,48 @@
 
 ## Что построили завершённые таски
 (дописывается оркестратором после каждого таска)
+
+### T01 — каркас (готово)
+- Проверка: `.venv/Scripts/python -m pytest -q` и `.venv/Scripts/python manage.py check`; один файл — `.venv/Scripts/python -m pytest tests/<файл> -q`. Тесты в `tests/` (корень), `tests/conftest.py` — общие фикстуры.
+- `core.timeutil.now_local/today/local_dt` + `default_now()` (для `default=` полей моделей; уважает подмену в тестах).
+- `core.phone.normalize_phone/format_phone/wa_digits`, `PHONE_ERROR`.
+- `core.htmx.hx_toast(response, text) -> response` — тост через `HX-Trigger {"toast": …}`. Шаблонные фильтры `{% load ui %}`: `gb`, `percent_of`, `phone`.
+- `accounts.decorators.client_required`, `coach_required`, `role_home(user) -> url name`; `accounts.forms.LoginForm`. Метки `LessonType`: «Индивидуальные», «Групповые (до 2 человек)».
+- **`ClientProfile` автоматически НЕ создаётся** — его создаёт `accounts.services.create_client` (таск 02).
+- `notify(user, kind, text, link="")` — в Telegram уходит текст + `SITE_URL + link`. `bot.telegram.send_message(chat_id, text) -> bool` (requests, timeout 5; без токена → False). `homework.storage.drive_status()` → `{"mode": drive|local|off, "used", "total"}` (пока заглушка; адаптеры — таск 04).
+- URL (сейчас экраны-заглушки `client/placeholder.html`, `coach/placeholder.html` — заменить своими шаблонами): `home "/"`, `login`, `logout` (POST), `client_settings /settings/`, `client_booking /booking/`, `client_homework /homework/`, `client_notifications /notifications/`, `client_progress /progress/`, `coach_today /coach/`, `coach_create_slots /coach/slots/`, `coach_review /coach/review/`, `coach_clients /coach/clients/`.
+- Компоненты: `templates/components/sheet.html` (параметры id, title, summary_label, summary_value, text, action, confirm_label, cancel_label, danger, body_template, hx), `toast.html` (+ django messages), `logo.html` (size, role, href). JS: `openSheet/closeSheet/showToast`, атрибуты `data-sheet-open` / `data-sheet-close`.
+- Классы `app.css`: `btn--primary/secondary/outline/danger…`, `card`, `notice`, `status--*`, `chip`, `badge`, `tile`, `avatar`, `field/input`, `switch`, `segmented`, `sheet`, `toast`, `bar`, `table`. Новые стили — добавлять в конец `app.css` своим разделом `/* === Txx: … === */`, общие классы переиспользовать.
+
+### T02 — клиенты, настройки, уведомления (готово)
+- `accounts.services`: `generate_password()` (8 симв., без 0/O/l/1/i/o), `create_client(first_name, last_name, phone, lesson_type, password) -> User` (+ профиль), `credentials_text(user, password)`, `whatsapp_link(phone, text)`, `get_coach()`, `set_new_password(user) -> str`.
+- `accounts.avatar`: `process_avatar(file) -> bytes`, `save_avatar(user, file)`, `delete_avatar(user)`; `accounts.views.client_profile(user) -> ClientProfile` (get_or_create — используйте его, если профиль может отсутствовать).
+- URL: `client_avatar`, `client_avatar_delete`, `client_notify_settings` (POST), `client_password` (POST, HTMX), `coach_clients`, `coach_client_create`, `coach_client_edit` (pk), `coach_client_reset_password` (pk), `notification_open` (pk), `notifications_read_all` (POST).
+- **`coach_clients` сейчас объявлен в `accounts/urls.py` → `templates/coach/clients.html` (простой список + шторка «Добавить клиента»).** Таск 05 переносит маршрут в stats (убрать строку из accounts/urls.py и заглушку) и сохраняет шторку добавления и ссылку на карточку клиента.
+- `notifications.display`: `relative_time(dt, now)`, `decorate(qs, now)`, `KIND_DISPLAY`; бейдж — `notifications/partials/unread_badge.html` (oob), обёртка `#unread-badge` в клиентской оболочке есть всегда.
+- Место под Telegram: `templates/accounts/partials/telegram_connect.html` — кнопка шлёт POST на `telegram_link`, как только URL появится (таск 06).
+
+### T03 — запись и создание окон (готово)
+- `schedule.services` (всё по границам выше) + `capacity_for(kind)`, `client_kind(client)`, `client_slots(client, start, end) -> {date: [(slot, state)]}`, `upcoming_bookings(client)`, `slice_interval(start, end, duration_min)`, `save_template`, `delete_template`, `DURATIONS`, `TAKEN_MESSAGE`, `INTERVAL_ERROR`. `coach_restore` шлёт уведомление вида `booked`.
+- **`homework_required(client, date)` — используйте его** для «нужно ли ДЗ» (домашки, статистика, напоминания).
+- `schedule.dates`: `day_short` «Чт, 12 ноября», `day_full`, `slot_when` «чт, 12 ноября, 13:00», `dates_list`, `time_range`, `windows_count` — для всех русских дат в интерфейсе.
+- URL: `client_book` `booking/<slot_id>/book/` POST, `client_cancel` `booking/cancel/<booking_id>/` POST (оба принимают `?day=`), `coach_slots_preview` GET, `coach_template_create` POST, `coach_template_delete` `<pk>` POST. Клиентская доска — `#booking-board` (outerHTML). `coach_today` и `coach_booking_action` — ещё не сделаны (таск 06).
+- Плашка на «Записи» про ДЗ («ДЗ за сегодня ещё не загружено / отправлено») смотрит на Homework за сегодня — после таска 04 убедитесь, что она верна.
+
+### T04 — домашки, Google Диск, проверка ДЗ (готово)
+- `homework.storage`: `StorageError(.message)`, `LocalStorage`, `DriveStorage(credential)`, `make_session(credential)` (шов HTTP для тестов), `storage_for(name)`, `drive_configured()`, `parse_range(h, size)`, `video_ext`; `drive_status()` → `{mode, used, total, configured}`; `QUOTA_TTL=600`.
+- `homework.services`: `validate_upload`, `save_homework(...)` (заменяет непроверенное ДЗ, удаляет старый файл), `check_homework(hw_id, note)`, `pending_queue()`, `checked_text(hw)`, `HomeworkError`; `homework.crypto.encrypt/decrypt/DecryptError`; `homework.oauth.auth_url/exchange_code/OAuthError`.
+- Загрузка: `upload_start` POST → JSON `{upload_url, method, ticket, chunk_size, same_origin}`; локальный PUT → 308, последний кусок 201 `{"id"}`; `upload_finish` POST(ticket, file_id) → `{"ok","redirect"}`. Ссылка `hw_checked` → `/homework/#hw-<id>`.
+- Фильтры `{% load homework_tags %}`: `note_html` (кликабельные `[m:ss]`), `gb_short`. Низ меню инструктора — `templates/homework/partials/drive_status.html`, счётчик — `review_badge.html`.
+- На «Домашках» клиента плитка «N дней подряд» ждёт `stats.services.streak` (таск 05 подключает).
+
+### T05 — статистика (готово)
+- `stats.services`: `day_status`, `statuses`, `streak`, `best_streak`, `hw_ratio`, `period_summary`, `clients_table(period_days, kind, laggards, q, sort, desc)`, `last_hw_label(last, today)`, `lesson_type_of(client)`.
+- **`coach_today_kpis()` → `{trainings, clients, free_slots, pending, hw_done, hw_required, week_rate}`** (week_rate — целый %) — для плиток «Сегодня».
+- URL: `client_progress` (`?mode=range&from=YYYY-MM&to=YYYY-MM`), `coach_clients` теперь в stats (`templates/coach/clients.html`), `coach_clients_table` (HTMX), `coach_client_toggle_type` (POST pk).
+- `accounts.views.coach_clients` — мёртвый код (маршрут убран).
+
+### T06 — «Сегодня», Telegram, напоминания (готово)
+- `bot.services`: `is_configured()`, `create_link(user)`, `consume_start(token, chat_id)`, `unlink(user)`, `TOKEN_TTL`; `bot.reminders`: `run(now)`, `remind_all_now()`, `hw_pending_clients(today)`, `reminded_today_ids(today)`. Команды `runbot`, `send_reminders`.
+- URL: `telegram_link`, `telegram_unlink` (bot); `coach_today`, `coach_booking_action` (pk, action attend|move|cancel|restore|remove), `coach_slot_book`, `coach_move_targets`, `coach_remind_all` (живёт в schedule). Тег `{% load bot_tags %}{% bot_configured %}`.
+- **Не включено:** `templates/accounts/partials/telegram_disconnect.html` нигде не подключён — `notify_toggle.html` показывает блок Telegram только без chat_id (доделывает таск 07).
