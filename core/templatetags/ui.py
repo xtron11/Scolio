@@ -28,3 +28,18 @@ def percent_of(used, total):
 def phone(value):
     """'+77012345678' → '+7 701 234 56 78'."""
     return format_phone(value)
+
+
+@register.simple_tag
+def vstatic(path):
+    """URL статики с версией по времени изменения файла — браузер не держит старый CSS/JS."""
+    import os
+
+    from django.contrib.staticfiles import finders
+    from django.templatetags.static import static
+
+    url = static(path)
+    found = finders.find(path)
+    if found:
+        url += f"?v={int(os.path.getmtime(found))}"
+    return url

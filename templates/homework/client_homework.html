@@ -1,5 +1,5 @@
 {% extends "client/base.html" %}
-{% load static homework_tags %}
+{% load static homework_tags ui %}
 {% block title %}Домашки · Scolio{% endblock %}
 {% block content %}
 <div>
@@ -158,4 +158,4 @@
   {% endif %}
 {% endif %}{% endfor %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/homework.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/homework.js' %}" defer></script>{% endblock %}

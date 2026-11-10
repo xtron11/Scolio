@@ -102,5 +102,5 @@
 {% include "components/sheet.html" with id="logout-sheet" title="Точно выйти?" action=logout_url confirm_label="Выйти" cancel_label="Остаться" danger=True %}
 {% include "accounts/partials/clock_dialog.html" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>
-<script src="{% static 'js/clock.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>
+<script src="{% vstatic 'js/clock.js' %}" defer></script>{% endblock %}

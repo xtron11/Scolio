@@ -1,5 +1,5 @@
 {% extends "client/base.html" %}
-{% load static %}
+{% load static ui %}
 {% block title %}Прогресс · Scolio{% endblock %}
 {% block content %}
 <div>
@@ -34,4 +34,4 @@
 
 {% include "stats/partials/progress_view.html" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/stats.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/stats.js' %}" defer></script>{% endblock %}

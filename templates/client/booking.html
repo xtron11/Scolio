@@ -1,5 +1,5 @@
 {% extends "client/base.html" %}
-{% load static %}
+{% load static ui %}
 {% block title %}Запись · Scolio{% endblock %}
 {% block content %}
 <div>
@@ -8,4 +8,4 @@
 </div>
 {% include "schedule/partials/booking_board.html" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/booking.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/booking.js' %}" defer></script>{% endblock %}

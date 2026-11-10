@@ -1,5 +1,5 @@
 {% extends "coach/base.html" %}
-{% load static %}
+{% load static ui %}
 {% block title %}Расписание · Scolio{% endblock %}
 {% block content %}
 <div class="coach-head">
@@ -14,4 +14,4 @@
 </div>
 {% include "schedule/partials/today_body.html" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/today.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/today.js' %}" defer></script>{% endblock %}

@@ -1,5 +1,5 @@
 {% extends "coach/base.html" %}
-{% load static %}
+{% load static ui %}
 {% block title %}Создать запись · Scolio{% endblock %}
 {% block content %}
 <div>
@@ -82,4 +82,4 @@
   </div>
 </form>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/slots.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/slots.js' %}" defer></script>{% endblock %}

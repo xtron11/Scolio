@@ -117,5 +117,5 @@
 {% url 'coach_notify_settings' as morning_action %}
 {% include "accounts/partials/clock_dialog.html" with clock_action=morning_action clock_field="morning_custom" clock_target="#morning-times" clock_title="Утренняя сводка в" clock_label="Выбор времени утренней сводки" clock_hh="09" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>
-<script src="{% static 'js/clock.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>
+<script src="{% vstatic 'js/clock.js' %}" defer></script>{% endblock %}

@@ -1,7 +1,7 @@
 {% extends "coach/base.html" %}
-{% load static %}
+{% load static ui %}
 {% block title %}Проверка ДЗ · Scolio{% endblock %}
 {% block content %}
 {% include "homework/partials/review.html" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/review.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/review.js' %}" defer></script>{% endblock %}
