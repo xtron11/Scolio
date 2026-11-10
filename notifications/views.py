@@ -15,9 +15,9 @@ from .models import Notification
 from .services import COACH_FILTERS, clear, unread_count, visible
 
 COACH_FEED_LIMIT = 200
-# (значение ?f=, подпись) — макет 10
-COACH_FILTER_LABELS = [("all", "Все"), ("bookings", "Записи и отмены"), ("homework", "Домашки"),
-                       ("mine", "Мои действия")]
+# (значение ?f=, подпись — макет 10, короткая подпись на телефоне — макет 16)
+COACH_FILTER_LABELS = [("all", "Все", "Все"), ("bookings", "Записи и отмены", "Записи"),
+                       ("homework", "Домашки", "Домашки"), ("mine", "Мои действия", "Мои действия")]
 CLEARED = "Уведомления очищены"
 
 

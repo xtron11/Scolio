@@ -30,7 +30,9 @@
         <h2 class="section-title" id="schedule-title">Расписание</h2>
         <span class="today-schedule__hint">Дни, на которые созданы записи</span>
       </div>
-      <nav class="day-tabs" aria-label="День">
+      <div class="day-scroller" data-day-scroller>
+      <button type="button" class="icon-btn day-scroller__arrow day-scroller__arrow--prev" data-day-scroll="-1" aria-label="Предыдущие дни" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <nav class="day-tabs" aria-label="День" data-day-track>
         {% for d in days %}
           <a class="day-tab" href="{% url 'coach_today' %}?day={{ d.iso }}" hx-get="{% url 'coach_today' %}?day={{ d.iso }}"
              hx-push-url="{% url 'coach_today' %}?day={{ d.iso }}" aria-label="{{ d.aria }}"{% if d.selected %} aria-current="date"{% endif %}>
@@ -41,6 +43,8 @@
           </a>
         {% endfor %}
       </nav>
+      <button type="button" class="icon-btn day-scroller__arrow day-scroller__arrow--next" data-day-scroll="1" aria-label="Следующие дни" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
       <div class="day-head">
         <span class="day-head__title">{{ day_title }}</span>
         {% if is_today %}<span class="day-head__hint">После начала тренировки приход отмечается сам</span>{% endif %}

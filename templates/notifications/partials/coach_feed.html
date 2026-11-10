@@ -3,10 +3,10 @@
 HTMX: фильтр, «Прочитать все» и «Очистить» (то, что показано фильтром) заменяют этот блок; при oob — и счётчики в меню.
 {% endcomment %}
 <div class="stack coach-notif" id="coach-notif">
-  <div class="coach-head">
-    <div>
+  <div class="coach-head coach-notif__head">
+    <div class="coach-notif__titles">
       <h1 class="page-title page-title--lg">Уведомления</h1>
-      <p class="page-subtitle">Записи и отмены клиентов, загруженные ДЗ и все ваши изменения</p>
+      <p class="page-subtitle coach-notif__subtitle">Записи и отмены клиентов, загруженные ДЗ и все ваши изменения</p>
       <p class="coach-notif__count">{% if unread_total %}Новых: {{ unread_total }}{% else %}Всё прочитано{% endif %}</p>
     </div>
     <div class="notif-head__actions">
@@ -15,7 +15,7 @@ HTMX: фильтр, «Прочитать все» и «Очистить» (то,
               hx-post="{% url 'coach_notifications_read_all' %}" hx-target="#coach-notif" hx-swap="outerHTML">
           {% csrf_token %}
           <input type="hidden" name="f" value="{{ filter }}">
-          <button type="submit" class="btn btn--secondary">Прочитать все</button>
+          <button type="submit" class="btn btn--secondary notif-read-all">Прочитать все</button>
         </form>
       {% endif %}
       {% if groups %}
@@ -27,9 +27,9 @@ HTMX: фильтр, «Прочитать все» и «Очистить» (то,
   <form class="segmented segmented--tabs coach-notif__filters" role="group" aria-label="Фильтр"
         method="get" action="{% url 'coach_notifications' %}"
         hx-get="{% url 'coach_notifications' %}" hx-target="#coach-notif" hx-swap="outerHTML" hx-push-url="true">
-    {% for value, label in filters %}
+    {% for value, label, short in filters %}
       <button type="submit" name="f" value="{{ value }}" class="segmented__item"
-              aria-pressed="{% if value == filter %}true{% else %}false{% endif %}">{{ label }}</button>
+              aria-pressed="{% if value == filter %}true{% else %}false{% endif %}">{% if short == label %}{{ label }}{% else %}<span class="seg-label--long">{{ label }}</span><span class="seg-label--short">{{ short }}</span>{% endif %}</button>
     {% endfor %}
   </form>
 

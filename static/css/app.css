@@ -1178,3 +1178,38 @@ a.hw-tile:hover { color: var(--text); border-color: var(--primary); }
 @media (max-width: 899px) {
   .page-notif .coach-main { flex: 1; padding-bottom: calc(var(--tabbar-h) + 12px); }
 }
+
+/* === P2: полоса дней и компактная шапка уведомлений === */
+/* «Расписание»: полоса дней без ползунка, стрелки «‹ ›» по краям (показывает today.js, если дни не помещаются) */
+.day-scroller { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 4px; }
+.day-scroller .day-tabs {
+  flex: 1; min-width: 0; margin-bottom: 0; position: relative;
+  scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;
+}
+.day-scroller .day-tabs::-webkit-scrollbar { display: none; }
+.day-scroller__arrow { width: var(--tap); height: 56px; min-height: var(--tap); color: var(--text-2); }
+.day-scroller__arrow:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
+.day-scroller__arrow:disabled { opacity: 0.35; cursor: default; }
+
+/* «Уведомления» инструктора: короткие подписи фильтров — только на телефоне (макет 16) */
+.seg-label--short { display: none; }
+@media (max-width: 899px) {
+  .seg-label--long { display: none; }
+  .seg-label--short { display: inline; }
+  .coach-notif { gap: 12px; }
+  .coach-notif__head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px;
+  }
+  .coach-notif__titles { display: contents; }
+  .coach-notif__head .page-title { grid-column: 1 / -1; font-size: 24px; }
+  .coach-notif__subtitle { display: none; }
+  .coach-notif__count { margin-top: 0; white-space: nowrap; }
+  .coach-notif__head .notif-head__actions { flex-wrap: nowrap; gap: 6px; }
+  .coach-notif__head .notif-head__actions .btn { min-height: var(--tap); padding: 0 12px; font-size: 13px; white-space: nowrap; }
+  .coach-notif__filters {
+    flex-wrap: nowrap; flex-shrink: 0; overflow-x: auto;
+    scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;
+  }
+  .coach-notif__filters::-webkit-scrollbar { display: none; }
+  .coach-notif__filters .segmented__item { flex: 0 0 auto; }
+}
