@@ -90,6 +90,7 @@
     <span class="coach-card__label">Ваш инструктор</span>
     <span class="coach-card__name">{{ coach.first_name }}</span>
   </div>
+  {% if coach_wa %}<a class="btn btn--secondary coach-card__wa" href="https://wa.me/{{ coach_wa }}" target="_blank" rel="noopener">Написать в WhatsApp</a>{% endif %}
 </section>
 {% endif %}
 

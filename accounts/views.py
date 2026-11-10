@@ -8,14 +8,14 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from core.htmx import hx_toast, is_htmx
-from core.phone import format_phone
+from core.phone import format_phone, wa_digits
 from notifications.services import log_action
 
 from . import services
 from .avatar import delete_avatar, save_avatar
 from .decorators import client_required, coach_required, role_home
 from .forms import AvatarForm, ClientDataForm, CoachPasswordForm, CoachProfileForm, LoginForm, NewClientForm
-from .models import ClientProfile, CoachSettings, LessonType, User
+from .models import ClientProfile, LessonType, User
 
 NOTIFY_TOGGLES = [
     ("notify_telegram", "Дублировать в Telegram", "Все уведомления придут и в бот"),
@@ -71,9 +71,11 @@ def _remind_ctx(profile):
 
 def _settings_context(request, **extra):
     profile = client_profile(request.user)
+    coach = services.get_coach()
     ctx = {
         "toggles": [toggle_row(profile, f) for f in NOTIFY_FIELDS],
-        "coach": services.get_coach(),
+        "coach": coach,
+        "coach_wa": wa_digits(coach.phone) if coach else "",
         "password_form": PasswordChangeForm(request.user),
         "avatar_error": None,
         **_remind_ctx(profile),
@@ -247,7 +249,6 @@ COACH_TOGGLES = [
     ("notify_hw_uploaded", "Клиент загрузил ДЗ", "По каждому видео (иначе — только в сводке)"),
 ]
 COACH_FIELDS = tuple(f for f, _, _ in COACH_TOGGLES)
-MORNING_LABELS = {"off": "Выкл."}
 PROFILE_SAVED = "Профиль сохранён"
 PASSWORD_SAVED = "Пароль изменён"
 
@@ -260,8 +261,7 @@ def coach_toggle_row(cs, field) -> dict:
 
 
 def _morning_ctx(cs) -> dict:
-    return {"morning_at": cs.morning_summary_at,
-            "morning_choices": [(v, MORNING_LABELS.get(v, v)) for v in CoachSettings.MORNING_CHOICES]}
+    return {"morning_at": cs.morning_summary_at, "morning_times": sorted(cs.morning_options or [])}
 
 
 def _profile_initial(user) -> dict:
@@ -365,7 +365,8 @@ def coach_password(request):
 @coach_required
 @require_POST
 def coach_notify_settings(request):
-    """Переключатель (field + on, если включён — значение присваивается) или время утренней сводки (morning_summary_at).
+    """Переключатель (field + on, если включён — значение присваивается) или время утренней сводки:
+    из списка (morning_summary_at) или своё (morning_custom=ЧЧ:ММ) — как напоминание клиента.
     Сохраняется сразу; HTMX — фрагмент, без HTMX — возврат на настройки."""
     cs = services.coach_settings(request.user)
     field = request.POST.get("field")
@@ -381,15 +382,28 @@ def coach_notify_settings(request):
         return render(request, "accounts/partials/notify_toggle.html",
                       {"t": coach_toggle_row(cs, field), "profile": cs,
                        "toggle_action": reverse("coach_notify_settings")})
-    at = request.POST.get("morning_summary_at")
-    status = 200
-    if at in CoachSettings.MORNING_CHOICES:
-        if cs.morning_summary_at != at:
-            cs.morning_summary_at = at
-            cs.save(update_fields=["morning_summary_at"])
-            log_action("утренняя сводка — выключена" if at == "off" else f"утренняя сводка — в {at}")
-    else:
-        status = 400
+    before = cs.morning_summary_at
+    toast = None
+    try:
+        if "morning_custom" in request.POST:
+            selected, replaced = services.add_morning_time(cs, request.POST["morning_custom"])
+            toast = f"Добавлено {selected} вместо {replaced}" if replaced else f"Сводка в {selected}"
+        elif "morning_summary_at" in request.POST:
+            services.set_morning_time(cs, request.POST["morning_summary_at"])
+        else:
+            raise ValueError(services.BAD_REMIND_TIME)
+    except ValueError as exc:
+        if not is_htmx(request):
+            messages.error(request, str(exc))
+            return redirect("coach_settings_page")
+        resp = render(request, "accounts/partials/morning_times.html", _morning_ctx(cs), status=400)
+        return hx_toast(resp, str(exc))
+    at = cs.morning_summary_at
+    if at != before:
+        log_action("утренняя сводка — выключена" if at == services.REMIND_OFF else f"утренняя сводка — в {at}")
     if not is_htmx(request):
+        if toast:
+            messages.success(request, toast)
         return redirect("coach_settings_page")
-    return render(request, "accounts/partials/morning_times.html", _morning_ctx(cs), status=status)
+    resp = render(request, "accounts/partials/morning_times.html", _morning_ctx(cs))
+    return hx_toast(resp, toast) if toast else resp

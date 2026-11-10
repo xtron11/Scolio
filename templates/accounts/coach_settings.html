@@ -54,6 +54,19 @@
             <span class="settings-row__sub">Кто сегодня придёт и сколько ДЗ ждёт проверки</span>
           </div>
           {% include "accounts/partials/morning_times.html" %}
+          <button type="button" class="btn btn--outline remind-custom" data-clock-open aria-haspopup="dialog" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Выбрать своё время
+          </button>
+          <noscript>
+            <form class="row remind-noscript" method="post" action="{% url 'coach_notify_settings' %}">
+              {% csrf_token %}
+              <label class="visually-hidden" for="morning-custom-time">Своё время</label>
+              <input class="input" id="morning-custom-time" type="time" name="morning_custom" step="300" required>
+              <button type="submit" class="btn btn--secondary">Добавить</button>
+            </form>
+          </noscript>
+          <span class="tiny muted">Можно держать до 3 вариантов — новое время заменит самое старое из них</span>
         </div>
       </div>
     </section>
@@ -101,5 +114,8 @@
 {% endif %}
 {% url 'logout' as logout_url %}
 {% include "components/sheet.html" with id="logout-sheet" title="Точно выйти?" action=logout_url confirm_label="Выйти" cancel_label="Остаться" danger=True %}
+{% url 'coach_notify_settings' as morning_action %}
+{% include "accounts/partials/clock_dialog.html" with clock_action=morning_action clock_field="morning_custom" clock_target="#morning-times" clock_title="Утренняя сводка в" clock_label="Выбор времени утренней сводки" clock_hh="09" %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/accounts.js' %}" defer></script>
+<script src="{% static 'js/clock.js' %}" defer></script>{% endblock %}

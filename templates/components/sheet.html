@@ -2,7 +2,7 @@
 Шторка подтверждения. Открыть: кнопка с data-sheet-open="<id>" или openSheet("<id>"); закрыть: data-sheet-close / closeSheet().
 Параметры include: id, title, summary_label, summary_value, text, action (URL для POST), confirm_label,
 cancel_label (по умолчанию «Назад»), danger (True — красная кнопка подтверждения), body_template (свой фрагмент внутри),
-hx (True — форма уходит через hx-post; ответ может нести HX-Trigger toast).
+hx (True — форма уходит через hx-post; ответ может нести HX-Trigger toast), hx_target (с hx — куда outerHTML-ом встаёт ответ).
 {% endcomment %}
 <div class="sheet-backdrop" id="{{ id }}" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title">
@@ -18,7 +18,7 @@ hx (True — форма уходит через hx-post; ответ может �
     {% if body_template %}<div class="sheet__body" id="{{ id }}-body">{% include body_template %}</div>{% endif %}
     <div class="sheet__actions">
       {% if action %}
-        <form method="post" action="{{ action }}"{% if hx %} hx-post="{{ action }}"{% endif %}>
+        <form method="post" action="{{ action }}"{% if hx %} hx-post="{{ action }}"{% if hx_target %} hx-target="{{ hx_target }}" hx-swap="outerHTML"{% endif %}{% endif %}>
           {% csrf_token %}
           <button type="submit" class="btn btn--lg btn--block {% if danger %}btn--danger{% else %}btn--primary{% endif %}">{{ confirm_label|default:"Подтвердить" }}</button>
         </form>

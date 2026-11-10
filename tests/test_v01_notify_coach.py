@@ -91,7 +91,7 @@ def test_coach_settings_lazy(coach_user):
     assert s.pk and coach_settings(coach_user).pk == s.pk
     assert (s.notify_telegram, s.notify_client_booked, s.notify_client_cancelled, s.notify_hw_uploaded) == (True,) * 4
     assert s.morning_summary_at == "09:00" and s.telegram_chat_id is None
-    assert CoachSettings.MORNING_CHOICES == ["08:00", "09:00", "10:00", "off"]
+    assert s.morning_options == ["08:00", "09:00", "10:00"]  # P1: choices сняты, варианты — как у клиента
 
 
 def test_coach_telegram_only_when_linked(coach_user, client_user, sent):

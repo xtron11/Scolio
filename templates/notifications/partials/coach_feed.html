@@ -1,4 +1,7 @@
-{# Лента «Уведомления» инструктора (макеты 10, 16). HTMX: фильтр и «Прочитать все» заменяют этот блок; при oob — и счётчики в меню. #}
+{% comment %}
+Лента «Уведомления» инструктора (макеты 10, 16). Шапка и фильтры стоят на месте, прокручивается .notif-scroll.
+HTMX: фильтр, «Прочитать все» и «Очистить» (то, что показано фильтром) заменяют этот блок; при oob — и счётчики в меню.
+{% endcomment %}
 <div class="stack coach-notif" id="coach-notif">
   <div class="coach-head">
     <div>
@@ -6,14 +9,19 @@
       <p class="page-subtitle">Записи и отмены клиентов, загруженные ДЗ и все ваши изменения</p>
       <p class="coach-notif__count">{% if unread_total %}Новых: {{ unread_total }}{% else %}Всё прочитано{% endif %}</p>
     </div>
-    {% if unread_total %}
-      <form method="post" action="{% url 'coach_notifications_read_all' %}"
-            hx-post="{% url 'coach_notifications_read_all' %}" hx-target="#coach-notif" hx-swap="outerHTML">
-        {% csrf_token %}
-        <input type="hidden" name="f" value="{{ filter }}">
-        <button type="submit" class="btn btn--secondary">Прочитать все</button>
-      </form>
-    {% endif %}
+    <div class="notif-head__actions">
+      {% if unread_total %}
+        <form method="post" action="{% url 'coach_notifications_read_all' %}"
+              hx-post="{% url 'coach_notifications_read_all' %}" hx-target="#coach-notif" hx-swap="outerHTML">
+          {% csrf_token %}
+          <input type="hidden" name="f" value="{{ filter }}">
+          <button type="submit" class="btn btn--secondary">Прочитать все</button>
+        </form>
+      {% endif %}
+      {% if groups %}
+        <button type="button" class="btn btn--secondary notif-clear" data-sheet-open="notif-clear-sheet">Очистить</button>
+      {% endif %}
+    </div>
   </div>
 
   <form class="segmented segmented--tabs coach-notif__filters" role="group" aria-label="Фильтр"
@@ -25,6 +33,7 @@
     {% endfor %}
   </form>
 
+  <div class="notif-scroll">
   {% for g in groups %}
     <section class="notif-day">
       <h2 class="notif-day__title">{{ g.title }}</h2>
@@ -53,6 +62,13 @@
   {% empty %}
     <p class="feed-empty">{% if filter == "all" %}Пока уведомлений нет{% else %}В этом разделе пока пусто{% endif %}</p>
   {% endfor %}
+  </div>
+  {% if groups %}
+    {% url 'coach_notifications_clear' as clear_base %}
+    {% with clear_url=clear_base|add:"?f="|add:filter %}
+      {% include "components/sheet.html" with id="notif-clear-sheet" title="Очистить уведомления?" text="Они пропадут из списка. Это нельзя отменить." action=clear_url confirm_label="Очистить" cancel_label="Отмена" danger=True hx=True hx_target="#coach-notif" %}
+    {% endwith %}
+  {% endif %}
 </div>
 {% if oob %}
   {% include "notifications/partials/coach_unread_badge.html" with place="nav" unread_count=unread_total %}

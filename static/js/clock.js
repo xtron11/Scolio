@@ -1,4 +1,5 @@
-/* Циферблат «Выбрать своё время» (настройки клиента): часы → минуты (шаг 5), ввод цифрами, «ОК» — HTMX-POST remind_custom. */
+/* Циферблат «Выбрать своё время» (напоминание клиента о ДЗ, утренняя сводка инструктора): часы → минуты (шаг 5),
+   ввод цифрами, «ОК» — HTMX-POST своего поля. Источник выбранного времени — data-clock-source, час по умолчанию — data-clock-default. */
 (function () {
   "use strict";
 
@@ -22,7 +23,10 @@
 
   var OUTER = 0.84; // радиус внешнего кольца (доля половины циферблата)
   var INNER = 0.54; // внутреннее кольцо 13–23 и 00
-  var state = { h: 20, m: 0, mode: "hours", typing: false };
+  var source = root.getAttribute("data-clock-source") || "#remind-times";
+  var defaultHour = parseInt(root.getAttribute("data-clock-default"), 10);
+  if (isNaN(defaultHour)) defaultHour = 20;
+  var state = { h: defaultHour, m: 0, mode: "hours", typing: false };
   var lastFocus = null;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -113,11 +117,11 @@
     }
   }
 
-  /** Текущее выбранное время из кнопок «Напоминать о ДЗ в»; «Выкл.» — 20:00. */
+  /** Текущее выбранное время из группы кнопок (source); «Выкл.» — час по умолчанию. */
   function selectedTime() {
-    var b = document.querySelector('#remind-times [aria-pressed="true"]');
+    var b = document.querySelector(source + ' [aria-pressed="true"]');
     var m = b && /^(\d{2}):(\d{2})$/.exec(b.value);
-    return m ? { h: parseInt(m[1], 10), m: parseInt(m[2], 10) } : { h: 20, m: 0 };
+    return m ? { h: parseInt(m[1], 10), m: parseInt(m[2], 10) } : { h: defaultHour, m: 0 };
   }
 
   function open() {

@@ -14,7 +14,7 @@ Windows; `.venv` в корне. Интерпретатор: `.venv/Scripts/pytho
 | `.venv/Scripts/python manage.py seed_demo` | демо-данные; пароли печатаются один раз; `--reset` пересоздаёт |
 | `.venv/Scripts/python manage.py createcoach` | аккаунт инструктора (регистрации нет, клиентов создаёт инструктор) |
 | `.venv/Scripts/python manage.py runserver` | сайт на :8000; с телефона `runserver 0.0.0.0:8000` + свой IP в `ALLOWED_HOSTS` |
-| `.venv/Scripts/python -m pytest -q` | все тесты (533 passed) |
+| `.venv/Scripts/python -m pytest -q` | все тесты (552 passed) |
 | `.venv/Scripts/python -m pytest tests/test_booking_rules.py -q` | один файл |
 | `.venv/Scripts/python manage.py check` | проверка Django |
 | `.venv/Scripts/python manage.py send_reminders` | напоминания о ДЗ/тренировке и утренняя сводка инструктору; на сервере cron раз в 5 мин |

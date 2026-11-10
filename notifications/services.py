@@ -1,5 +1,5 @@
 """Единственная точка уведомлений: notify() (лента + Telegram), notify_coach() — события клиентов для инструктора,
-log_action() — действия самого инструктора (сразу прочитаны, без Telegram)."""
+log_action() — действия самого инструктора (сразу прочитаны, без Telegram); visible()/unread_count()/clear() — лента."""
 import logging
 
 from django.conf import settings
@@ -101,3 +101,25 @@ def log_action(text, link="") -> Notification | None:
     if coach is None:
         return None
     return notify(coach, K.COACH_ACTION, text, link, actor=YOU, read=True)
+
+
+# ---------- лента: что видно, счётчик, очистка ----------
+
+def visible(user):
+    """Уведомления пользователя в списках — без очищенных."""
+    return Notification.objects.filter(user=user, cleared_at__isnull=True)
+
+
+def unread_count(user) -> int:
+    return visible(user).filter(read_at__isnull=True).count()
+
+
+def clear(user, kinds=None) -> int:
+    """«Очистить»: скрыть видимые уведомления пользователя (kinds — только эти виды; None — все).
+    Строки не удаляются: bot.reminders дедуплицирует напоминания по наличию Notification за сегодня."""
+    now = timeutil.now_local()
+    qs = visible(user)
+    if kinds is not None:
+        qs = qs.filter(kind__in=kinds)
+    qs.filter(read_at__isnull=True).update(read_at=now)
+    return qs.update(cleared_at=now)

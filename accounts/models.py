@@ -105,17 +105,21 @@ class ClientProfile(models.Model):
         return f"Профиль {self.user}"
 
 
+def default_morning_options() -> list:
+    """Варианты времени утренней сводки по умолчанию (порядок добавления — самый старый первым)."""
+    return ["08:00", "09:00", "10:00"]
+
+
 class CoachSettings(models.Model):
     """Настройки инструктора: Telegram и какие события дублировать, время утренней сводки. Создаётся лениво."""
-    MORNING_CHOICES = ["08:00", "09:00", "10:00", "off"]
-
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="coach_settings")
     telegram_chat_id = models.BigIntegerField(null=True, blank=True)
     notify_telegram = models.BooleanField("дублировать в Telegram", default=True)
     notify_client_booked = models.BooleanField("клиент записался", default=True)
     notify_client_cancelled = models.BooleanField("клиент отменил запись", default=True)
     notify_hw_uploaded = models.BooleanField("клиент загрузил ДЗ", default=True)
-    morning_summary_at = models.CharField("утренняя сводка", max_length=5, default="09:00")
+    morning_summary_at = models.CharField("утренняя сводка", max_length=5, default="09:00")  # «ЧЧ:ММ» или "off"
+    morning_options = models.JSONField("варианты времени сводки", default=default_morning_options)
 
     class Meta:
         verbose_name = "настройки инструктора"

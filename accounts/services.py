@@ -77,36 +77,53 @@ def parse_remind_time(value) -> str:
     return f"{hour:02d}:{minute:02d}"
 
 
-def _locked_profile(profile) -> ClientProfile:
-    return ClientProfile.objects.select_for_update().get(pk=profile.pk)
-
-
-def add_remind_time(profile, hhmm) -> tuple:
-    """Своё время: уже есть — только выбирается; новое — в конец, сверх REMIND_MAX вытесняется самое старое.
-    Возвращает (выбранное, вытесненное или None)."""
+def _add_time(obj, value_field, options_field, hhmm) -> tuple:
+    """Общее для «своего времени» (напоминание клиента, сводка инструктора): уже есть — только выбирается;
+    новое — в конец, сверх REMIND_MAX вытесняется самое старое. Возвращает (выбранное, вытесненное или None)."""
     value = parse_remind_time(hhmm)
     with transaction.atomic():
-        fresh = _locked_profile(profile)
-        options = list(fresh.remind_options or [])
+        fresh = type(obj).objects.select_for_update().get(pk=obj.pk)
+        options = list(getattr(fresh, options_field) or [])
         replaced = None
         if value not in options:
             options.append(value)
             if len(options) > REMIND_MAX:
                 replaced = options.pop(0)
-        fresh.remind_options = options
-        fresh.remind_hw_at = value
-        fresh.save(update_fields=["remind_options", "remind_hw_at"])
-    profile.remind_options, profile.remind_hw_at = options, value
+        setattr(fresh, options_field, options)
+        setattr(fresh, value_field, value)
+        fresh.save(update_fields=[options_field, value_field])
+    setattr(obj, options_field, options)
+    setattr(obj, value_field, value)
     return value, replaced
+
+
+def _set_time(obj, value_field, options_field, value) -> None:
+    """Выбор из вариантов или «off»; иначе ValueError."""
+    obj.refresh_from_db(fields=[options_field])  # список мог смениться в другой вкладке
+    if value != REMIND_OFF and value not in (getattr(obj, options_field) or []):
+        raise ValueError(UNKNOWN_REMIND_TIME)
+    setattr(obj, value_field, value)
+    obj.save(update_fields=[value_field])
+
+
+def add_remind_time(profile, hhmm) -> tuple:
+    """Своё время напоминания о ДЗ (ClientProfile)."""
+    return _add_time(profile, "remind_hw_at", "remind_options", hhmm)
 
 
 def set_remind_time(profile, value) -> None:
     """Выбор из remind_options или «off»; иначе ValueError."""
-    profile.refresh_from_db(fields=["remind_options"])  # список мог смениться в другой вкладке
-    if value != REMIND_OFF and value not in (profile.remind_options or []):
-        raise ValueError(UNKNOWN_REMIND_TIME)
-    profile.remind_hw_at = value
-    profile.save(update_fields=["remind_hw_at"])
+    _set_time(profile, "remind_hw_at", "remind_options", value)
+
+
+def add_morning_time(cs, hhmm) -> tuple:
+    """Своё время утренней сводки (CoachSettings) — те же правила, что у напоминания клиента."""
+    return _add_time(cs, "morning_summary_at", "morning_options", hhmm)
+
+
+def set_morning_time(cs, value) -> None:
+    """Выбор из morning_options или «off»; иначе ValueError."""
+    _set_time(cs, "morning_summary_at", "morning_options", value)
 
 
 # ---------- профиль инструктора ----------

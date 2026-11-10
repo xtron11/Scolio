@@ -29,6 +29,8 @@ class Notification(models.Model):
     link = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(default=timeutil.default_now)
     read_at = models.DateTimeField(null=True, blank=True)
+    # «Очистить»: строка скрыта из списков и счётчиков, но остаётся — по ней bot.reminders не шлёт напоминание повторно
+    cleared_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at", "-id"]

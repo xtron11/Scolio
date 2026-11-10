@@ -7,9 +7,9 @@ def nav(request):
         return {}
     if not (user.is_client or user.is_coach):
         return {}
-    from notifications.models import Notification
+    from notifications.services import unread_count
 
-    ctx = {"unread_count": Notification.objects.filter(user=user, read_at__isnull=True).count()}
+    ctx = {"unread_count": unread_count(user)}
     if user.is_coach:
         from homework import storage
         from homework.models import Homework

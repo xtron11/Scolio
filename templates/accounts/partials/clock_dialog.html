@@ -1,17 +1,22 @@
 {% comment %}
 Диалог-циферблат «Выбрать своё время» (макет 05, блок clockOpen; эталон — диалог времени Android).
-Числа на циферблате рисует static/js/clock.js; «ОК» шлёт remind_custom=ЧЧ:ММ через HTMX, ответ заменяет #remind-times.
+Числа на циферблате рисует static/js/clock.js; «ОК» шлёт <clock_field>=ЧЧ:ММ через HTMX, ответ заменяет clock_target.
+Параметры include (по умолчанию — напоминание клиента о ДЗ): clock_action (URL формы), clock_field (имя поля),
+clock_target (группа кнопок времени, оттуда же берётся выбранное время), clock_title, clock_label (aria-label),
+clock_hh (час по умолчанию, когда выбрано «Выкл.»).
 {% endcomment %}
-<div class="clock-backdrop" id="clock-dialog" hidden data-clock>
-  <form class="clock" role="dialog" aria-modal="true" aria-label="Выбор времени напоминания"
-        method="post" action="{% url 'client_notify_settings' %}"
-        hx-post="{% url 'client_notify_settings' %}" hx-target="#remind-times" hx-swap="outerHTML" data-remind>
+{% url 'client_notify_settings' as default_clock_action %}
+{% with action=clock_action|default:default_clock_action target=clock_target|default:"#remind-times" hh=clock_hh|default:"20" %}
+<div class="clock-backdrop" id="clock-dialog" hidden data-clock data-clock-source="{{ target }}" data-clock-default="{{ hh }}">
+  <form class="clock" role="dialog" aria-modal="true" aria-label="{{ clock_label|default:'Выбор времени напоминания' }}"
+        method="post" action="{{ action }}"
+        hx-post="{{ action }}" hx-target="{{ target }}" hx-swap="outerHTML" data-remind>
     {% csrf_token %}
-    <input type="hidden" name="remind_custom" value="20:00" data-clock-value>
+    <input type="hidden" name="{{ clock_field|default:'remind_custom' }}" value="{{ hh }}:00" data-clock-value>
     <div class="clock__head">
-      <span class="clock__title">Напоминать о ДЗ в</span>
+      <span class="clock__title">{{ clock_title|default:"Напоминать о ДЗ в" }}</span>
       <div class="clock__time">
-        <button type="button" class="clock__part" data-clock-mode="hours" aria-label="Выбрать часы" aria-pressed="true" data-clock-hh>20</button>
+        <button type="button" class="clock__part" data-clock-mode="hours" aria-label="Выбрать часы" aria-pressed="true" data-clock-hh>{{ hh }}</button>
         <span class="clock__colon" aria-hidden="true">:</span>
         <button type="button" class="clock__part" data-clock-mode="minutes" aria-label="Выбрать минуты" aria-pressed="false" data-clock-mm>00</button>
       </div>
@@ -51,3 +56,4 @@
     </div>
   </form>
 </div>
+{% endwith %}

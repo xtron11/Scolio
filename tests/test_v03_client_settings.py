@@ -147,11 +147,11 @@ def test_toggle_assigns_value_two_tabs_agree(logged, client_user, field):
 
 # ---------- карточка инструктора ----------
 
-def test_coach_card_only_photo_and_name(logged, coach_user):
+def test_coach_card_photo_name_and_whatsapp_only(logged, coach_user):
     html = logged.get(reverse("client_settings")).content.decode()
     assert "Ваш инструктор" in html and "Алия" in html
     assert "Позвонить" not in html and "tel:" not in html
-    assert "WhatsApp" not in html and "wa.me" not in html
+    assert html.count("wa.me") == 1  # P1: «Написать в WhatsApp» вернули
     assert "Если нужно изменить данные" not in html
 
 

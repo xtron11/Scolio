@@ -1,46 +1,54 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import client_required, coach_required
 from core import timeutil
+from core.htmx import hx_toast
 
 from .display import coach_groups, decorate
 from .models import Notification
-from .services import COACH_FILTERS
+from .services import COACH_FILTERS, clear, unread_count, visible
 
 COACH_FEED_LIMIT = 200
 # (значение ?f=, подпись) — макет 10
 COACH_FILTER_LABELS = [("all", "Все"), ("bookings", "Записи и отмены"), ("homework", "Домашки"),
                        ("mine", "Мои действия")]
+CLEARED = "Уведомления очищены"
 
 
 def _is_htmx(request) -> bool:
     return bool(request.headers.get("HX-Request")) and not request.headers.get("HX-History-Restore-Request")
 
 
-def _unread(user) -> int:
-    return Notification.objects.filter(user=user, read_at__isnull=True).count()
-
-
 def _list_context(request):
     now = timeutil.now_local()
-    qs = Notification.objects.filter(user=request.user)[:100]
+    qs = visible(request.user)[:100]
     items = decorate(qs, now)
-    unread = _unread(request.user)
+    unread = unread_count(request.user)
     profile = getattr(request.user, "profile", None)
-    return {"items": items, "unread_total": unread, "unread_count": unread, "profile": profile}
+    ctx = {"items": items, "unread_total": unread, "unread_count": unread, "profile": profile}
+    if profile is not None:
+        from accounts.views import toggle_row
+        ctx["telegram_toggle"] = toggle_row(profile, "notify_telegram")
+    return ctx
+
+
+def _filter(value) -> str:
+    return value if value in COACH_FILTERS else "all"
 
 
 def _coach_context(request, f=None):
-    f = f if f in COACH_FILTERS else "all"
-    qs = Notification.objects.filter(user=request.user)
+    f = _filter(f)
+    qs = visible(request.user)
     kinds = COACH_FILTERS[f]
     if kinds is not None:
         qs = qs.filter(kind__in=kinds)
-    unread = _unread(request.user)
+    unread = unread_count(request.user)
     return {"groups": coach_groups(qs[:COACH_FEED_LIMIT], timeutil.now_local()), "filter": f,
             "filters": COACH_FILTER_LABELS, "unread_total": unread, "unread_count": unread,
             "active_tab": "coach_notifications"}
@@ -48,11 +56,7 @@ def _coach_context(request, f=None):
 
 @client_required
 def client_notifications(request):
-    ctx = _list_context(request)
-    if ctx["profile"] is not None:
-        from accounts.views import toggle_row
-        ctx["telegram_toggle"] = toggle_row(ctx["profile"], "notify_telegram")
-    return render(request, "notifications/list.html", ctx)
+    return render(request, "notifications/list.html", _list_context(request))
 
 
 @coach_required
@@ -82,19 +86,42 @@ def notification_open(request, pk):
     return redirect(_feed_name(request.user))
 
 
-def _read_all(request):
-    Notification.objects.filter(user=request.user, read_at__isnull=True).update(read_at=timeutil.now_local())
+def _feed_response(request, toast=None):
+    """После «Прочитать все» / «Очистить»: HTMX — список с OOB-счётчиками (и тост), иначе — возврат на ленту."""
     if request.user.is_coach:
         if _is_htmx(request):
-            ctx = _coach_context(request, request.POST.get("f"))
+            ctx = _coach_context(request, _request_filter(request))
             ctx["oob"] = True
-            return render(request, "notifications/partials/coach_feed.html", ctx)
-        return redirect("coach_notifications")
+            resp = render(request, "notifications/partials/coach_feed.html", ctx)
+            return hx_toast(resp, toast) if toast else resp
+        if toast:
+            messages.success(request, toast)
+        f = _request_filter(request)
+        return redirect(reverse("coach_notifications") + (f"?f={f}" if f != "all" else ""))
     if _is_htmx(request):
         ctx = _list_context(request)
         ctx["oob"] = True
-        return render(request, "notifications/partials/list.html", ctx)
+        resp = render(request, "notifications/partials/list.html", ctx)
+        return hx_toast(resp, toast) if toast else resp
+    if toast:
+        messages.success(request, toast)
     return redirect("client_notifications")
+
+
+def _request_filter(request) -> str:
+    return _filter(request.POST.get("f") or request.GET.get("f"))
+
+
+def _read_all(request):
+    visible(request.user).filter(read_at__isnull=True).update(read_at=timeutil.now_local())
+    return _feed_response(request)
+
+
+def _clear(request):
+    """Инструктору — то, что показано фильтром (?f=), на «Все» — всё; клиенту — всё своё."""
+    kinds = COACH_FILTERS[_request_filter(request)] if request.user.is_coach else None
+    clear(request.user, kinds)
+    return _feed_response(request, CLEARED)
 
 
 @login_required
@@ -109,3 +136,17 @@ def notifications_read_all(request):
 @require_POST
 def coach_notifications_read_all(request):
     return _read_all(request)
+
+
+@login_required
+@require_POST
+def notifications_clear(request):
+    if not (request.user.is_coach or request.user.is_client):
+        raise Http404
+    return _clear(request)
+
+
+@coach_required
+@require_POST
+def coach_notifications_clear(request):
+    return _clear(request)

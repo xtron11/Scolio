@@ -1,18 +1,25 @@
-{# Шапка «Уведомления» + список. HTMX-ответ «Прочитать все» заменяет этот блок и (oob) счётчик в меню. #}
+{# Шапка «Уведомления» (стоит на месте) + прокручиваемый список. HTMX-ответ «Прочитать все» / «Очистить» заменяет этот блок и (oob) счётчик в меню. #}
 <div class="stack notif-list" id="notif-list">
   <div class="notif-head">
     <div>
       <h1 class="page-title">Уведомления</h1>
       <p class="page-subtitle">{% if unread_total %}Новых: {{ unread_total }}{% else %}Всё прочитано{% endif %}</p>
     </div>
-    {% if unread_total %}
-      <form method="post" action="{% url 'notifications_read_all' %}"
-            hx-post="{% url 'notifications_read_all' %}" hx-target="#notif-list" hx-swap="outerHTML">
-        {% csrf_token %}
-        <button type="submit" class="btn btn--link">Прочитать все</button>
-      </form>
-    {% endif %}
+    <div class="notif-head__actions">
+      {% if unread_total %}
+        <form method="post" action="{% url 'notifications_read_all' %}"
+              hx-post="{% url 'notifications_read_all' %}" hx-target="#notif-list" hx-swap="outerHTML">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--link">Прочитать все</button>
+        </form>
+      {% endif %}
+      {% if items %}
+        <button type="button" class="btn btn--link notif-clear" data-sheet-open="notif-clear-sheet">Очистить</button>
+      {% endif %}
+    </div>
   </div>
+
+  <div class="notif-scroll">
 
   {% for item in items %}
     <article class="notif{% if item.unread %} notif--unread{% endif %}">
@@ -36,5 +43,15 @@
   {% empty %}
     <div class="empty">Пока уведомлений нет</div>
   {% endfor %}
+  {% if telegram_toggle %}
+    <div class="card notif-tg">
+      {% include "accounts/partials/notify_toggle.html" with t=telegram_toggle %}
+    </div>
+  {% endif %}
+  </div>
+  {% if items %}
+    {% url 'notifications_clear' as clear_url %}
+    {% include "components/sheet.html" with id="notif-clear-sheet" title="Очистить уведомления?" text="Они пропадут из списка. Это нельзя отменить." action=clear_url confirm_label="Очистить" cancel_label="Отмена" danger=True hx=True hx_target="#notif-list" %}
+  {% endif %}
 </div>
 {% if oob %}{% include "notifications/partials/unread_badge.html" with unread_count=unread_total %}{% endif %}
