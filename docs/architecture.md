@@ -37,3 +37,16 @@ Django 5.2 + HTMX, серверные шаблоны, без SPA. Одна БД 
 - Расписание: `schedule.services.schedule_days`/`day_rows` — сегодня и будущие дни с окнами; посещаемость вычисляется (`attendance`), «Не пришёл» — статус `NO_SHOW`.
 - Окна: набор `Window(start, end, kind)` применяется к каждому выбранному дню; `window_conflicts` запрещает пересечения и прошедшее время; `delete_slot` уведомляет записанных и удаляет окно каскадом.
 - Напоминание о ДЗ: `ClientProfile.remind_options` (до 3, вытесняется самое старое) + `remind_hw_at`. Утренняя сводка — `bot.reminders._run_morning` внутри `send_reminders`.
+
+## Клиентская оболочка (сборка 2026-11-11-client-redesign, ADR 0018–0022)
+
+- Вход клиентки -> `role_home` -> `/home/` (`accounts.views.client_home`: карточка дня `day_card`, серия `streak_card`, окна `schedule.views.home_windows`, заметка `last_note_card`). Инструктор -> `coach_today`.
+- Страницы клиентки: `/home/`, `/booking/`, `/booking/week/` (`client_week`), `/booking/mine/` (`client_bookings`), `/homework/`, `/progress/`, `/notifications/`, `/settings/`, `/settings/password/` (`client_password`). `client_book`/`client_cancel` принимают `?from=booking|week|mine|home` и перерисовывают свою доску (`#booking-board`, `#week-board`, `#bookings-board`); для `home` — `HX-Redirect`.
+- Шаблоны: `client/base.html` (блоки `topbar`, `content`, `bottom`; body-класс `shell-client`), `components/client_nav.html` (5 пунктов, центральный — домашки; `#unread-badge` — сам пункт «Уведомления»), `components/back_header.html`, `schedule/partials/book_sheet.html` (контекст — `schedule.views.book_sheet_context`). Вход — `accounts/login.html`, body-класс `page-auth`.
+- Стили: токены `--ab-*` в `:root`, правила клиентки только под `.shell-client`/`.page-auth`; `.shell-client { --tabbar-h: 108px; --font: var(--ab-text) }`; шрифты Manrope, Golos Text, Unbounded — одна ссылка Google Fonts в `base.html`. Эталон — `design/mockups/v3/`.
+- Отображение уведомлений клиентки — `notifications.display.CLIENT_KIND_DISPLAY`/`client_groups`; инструктора — `KIND_DISPLAY`/`coach_groups` (не менялись).
+- Общие помощники: `core.grammar.dative_name(user)`, `pronoun`; `schedule.dates` (`day_month_short`, `weekday_acc`, `dates_span`); `homework.services.note_excerpt`; `stats.services.streak_caption`; фильтр `note_html_plain`.
+
+## Тесты
+
+- Django-слой: `pytest -q` (747 passed, 7 deselected). Браузерный слой: `tests/e2e/` (маркер `e2e`, Playwright, `requirements-e2e.txt`), запуск `pytest -m e2e -q`; `live_server`, Edge -> Chromium, 390×844, время заморожено подменой `core.timeutil.now_local`. Единственное исключение из «тесты без сети» — HTMX с unpkg.com.

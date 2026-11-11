@@ -14,7 +14,9 @@ Windows; `.venv` в корне. Интерпретатор: `.venv/Scripts/pytho
 | `.venv/Scripts/python manage.py seed_demo` | демо-данные; пароли печатаются один раз; `--reset` пересоздаёт |
 | `.venv/Scripts/python manage.py createcoach` | аккаунт инструктора (регистрации нет, клиентов создаёт инструктор) |
 | `.venv/Scripts/python manage.py runserver` | сайт на :8000; с телефона `runserver 0.0.0.0:8000` + свой IP в `ALLOWED_HOSTS` |
-| `.venv/Scripts/python -m pytest -q` | все тесты (552 passed) |
+| `.venv/Scripts/python -m pytest -q` | Django-слой: 747 passed, 7 deselected (e2e не запускает: addopts `-m "not e2e"`) |
+| `.venv/Scripts/python -m pip install -r requirements-e2e.txt` | Playwright для браузерного слоя |
+| `.venv/Scripts/python -m pytest -m e2e -q` | браузерный слой `tests/e2e/`: 7 passed; Edge (`channel="msedge"`), запасной Chromium; нужна сеть до unpkg.com (HTMX) |
 | `.venv/Scripts/python -m pytest tests/test_booking_rules.py -q` | один файл |
 | `.venv/Scripts/python manage.py check` | проверка Django |
 | `.venv/Scripts/python manage.py send_reminders` | напоминания о ДЗ/тренировке и утренняя сводка инструктору; на сервере cron раз в 5 мин |
@@ -26,9 +28,10 @@ Windows; `.venv` в корне. Интерпретатор: `.venv/Scripts/pytho
 - `homework/storage.py` — адаптеры хранилища видео (`DriveStorage`, `LocalStorage`), `get_storage()`; `homework/services.py` — сдача и проверка ДЗ.
 - `notifications/services.py` — `notify()`, `notify_coach()` (события клиентов → инструктору), `log_action()` (её действия, «Мои действия»); других способов создавать уведомления нет; `bot/` — Telegram, напоминания (`bot/reminders.py`), команды.
 - `stats/services.py` — стрик, статусы дней, таблица клиентов, KPI «Сегодня».
-- `core/` — `timeutil`, `phone`, `htmx` (`is_htmx`), `grammar` (род глагола по фамилии/имени, ADR 0012), `seed_demo`; `accounts/` — `User` по телефону, `decorators.py` (`client_required`/`coach_required`).
-- `templates/<app>/…` (HTMX-фрагменты в `partials/`), `static/css/app.css` (один файл), `static/js/<экран>.js`; макеты-эталоны — `design/mockups/v2/*.html` (+ `*.source.txt` — диалоги и интерактивные состояния); `design/mockups/*.html` — устаревшие.
-- `tests/` + `tests/conftest.py` — общие фикстуры; настройки — `config/settings.py`.
+- `core/` — `timeutil`, `phone`, `htmx` (`is_htmx`), `grammar` (`verb`, `pronoun`, `dative_name` — род по фамилии/имени, ADR 0012), `seed_demo`; `accounts/` — `User` по телефону, `decorators.py` (`client_required`/`coach_required`, `role_home`: клиентка после входа → `/home/`, `client_home`, ADR 0019; инструктор → `coach_today`).
+- Клиентка: `/home/` (`accounts.views.client_home`, `day_card`), `/booking/`, `/booking/week/`, `/booking/mine/`, `/homework/`, `/settings/`, `/settings/password/`; оболочка — `templates/client/base.html` (`topbar`/`content`/`bottom`), меню `components/client_nav.html`, шторка записи `schedule/partials/book_sheet.html`, выбор окна `static/js/booking.js`. Детали — `docs/architecture.md`.
+- `templates/<app>/…` (HTMX-фрагменты в `partials/`), `static/css/app.css` (один файл), `static/js/<экран>.js`; эталон экранов клиентки — `design/mockups/v3/*.html` (инлайновые стили, 12 экранов), инструктора — `design/mockups/v2/*.html` (+ `*.source.txt` — диалоги и состояния); `design/mockups/*.html` — устаревшие.
+- `tests/` + `tests/conftest.py` — общие фикстуры; `tests/e2e/` — Playwright (`conftest.py`: фикстуры `app`, `people`, `frozen_site`; экран 390×844, время заморожено, внешние запросы оборваны кроме unpkg); настройки — `config/settings.py`.
 
 ## Подводные камни
 
@@ -39,6 +42,10 @@ Windows; `.venv` в корне. Интерпретатор: `.venv/Scripts/pytho
 - Refresh-токен Диска шифруется Fernet-ключом от `SECRET_KEY` (`homework/crypto.py`): сменил ключ — переподключи Диск. При `DEBUG=False` пустой `SECRET_KEY` — ошибка старта.
 - Без подключённого Диска и при `DEBUG=True` видео пишутся в `media/homework/` (`LocalStorage`); при `DEBUG=False` без Диска загрузка недоступна.
 - Стили: цвета вне `:root` только `var(--…)`, кнопки не ниже `--tap`; новые стили — в конец `app.css` разделом `/* === Txx: … === */`. Проверяет `tests/test_css.py`.
+- Клиентские стили — только под `.shell-client` (вход — `.page-auth`), цвета — токены `--ab-*` из `:root` (ADR 0018); общие `.btn`, `.sheet*`, `.toast`, `.notif*`, `.tabbar*` и старые токены — это инструктор, не менять. Классы, нужные `test_css.py`, не удалять.
+- `core.grammar.dative_name` вызывать с user (род из `is_female`), не со строкой: женское имя на согласную без user склонится как мужское.
+- Пароль клиентки: правила (8 символов + цифра) только в `accounts.forms.ClientPasswordForm` (ADR 0020). Тексты уведомлений — по макету при создании, старые не переписываются (ADR 0021).
+- e2e не в обычном `pytest -q`; без `playwright` (requirements-e2e.txt) модули `tests/e2e/` не собираются (ADR 0022). Нужные JS и тестам id (`booking-board`, `notif-list`, `logout-sheet`, `unread-badge`, …) не переименовывать.
 - Тексты UI — дословно из макетов; изменяющие действия — POST с CSRF (HTMX берёт токен из `hx-headers` на `<body>`).
 - Консоль Windows (cp1251) печатает кириллицу `seed_demo` кракозябрами: `PYTHONIOENCODING=utf-8`.
 - На сервере нужен tzdata >= 2024a (`zoneinfo` для Asia/Almaty); в `requirements.txt` его нет.
