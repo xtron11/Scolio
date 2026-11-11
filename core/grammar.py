@@ -41,9 +41,16 @@ DATIVE_IYA_EXCEPTIONS = {"мария", "лидия", "наталия", "юлия
 VOWELS = "аеёиоуыэюя"
 
 
-def dative_name(first_name: str) -> str:
+def dative_name(first_name, female: bool | None = None) -> str:
     """Имя в дательном падеже: «Алия» → «Алие», «Мария» → «Марии», «Анна» → «Анне»,
-    «Любовь» → «Любови», «Иван» → «Ивану», «Сергей» → «Сергею». Непонятное окончание — без изменений."""
+    «Любовь» → «Любови», «Иван» → «Ивану», «Сергей» → «Сергею». Женские имена на согласную
+    не склоняются: «Айгерим» → «Айгерим». Род — аргумент female, а если вместо строки передан
+    пользователь — is_female(user) (те же правила, что у verb). Без рода имя на согласную —
+    мужское. Непонятное окончание — без изменений."""
+    if hasattr(first_name, "first_name"):
+        if female is None:
+            female = is_female(first_name)
+        first_name = first_name.first_name
     name = (first_name or "").strip()
     low = name.lower()
     if not low:
@@ -54,6 +61,8 @@ def dative_name(first_name: str) -> str:
         return name[:-1] + "е"
     if low == "любовь":
         return name[:-1] + "и"
+    if female:
+        return name
     if low[-1] == "й":
         return name[:-1] + "ю"
     if low[-1].isalpha() and low[-1] not in VOWELS and low[-1] not in "ьъ":

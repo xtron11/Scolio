@@ -14,11 +14,27 @@ from stats.services import streak_caption
 @pytest.mark.parametrize("name, expected", [
     ("Алия", "Алие"), ("Мария", "Марии"), ("Юлия", "Юлии"), ("София", "Софии"), ("Анастасия", "Анастасии"),
     ("Анна", "Анне"), ("Ольга", "Ольге"), ("Дарья", "Дарье"), ("Любовь", "Любови"),
-    ("Иван", "Ивану"), ("Айгерим", "Айгериму"), ("Сергей", "Сергею"),
+    ("Иван", "Ивану"), ("Сергей", "Сергею"),
     ("Кэтрин", "Кэтрину"), ("Лулу", "Лулу"), ("Мэри", "Мэри"), ("", ""),
 ])
 def test_dative_name(name, expected):
     assert dative_name(name) == expected
+
+
+@pytest.mark.parametrize("name, female, expected", [
+    ("Айгерим", True, "Айгерим"), ("Кэтрин", True, "Кэтрин"), ("Алия", True, "Алие"), ("Мария", True, "Марии"),
+    ("Любовь", True, "Любови"), ("Иван", False, "Ивану"), ("Сергей", False, "Сергею"), ("Никита", False, "Никите"),
+])
+def test_dative_name_by_gender(name, female, expected):
+    assert dative_name(name, female=female) == expected
+
+
+@pytest.mark.parametrize("first, last, expected", [
+    ("Айгерим", "Сапарова", "Айгерим"), ("Иван", "Петров", "Ивану"),
+    ("Тимур", "Ким", "Тимуру"), ("Алия", "Иванова", "Алие"),
+])
+def test_dative_name_by_user(first, last, expected):
+    assert dative_name(SimpleNamespace(first_name=first, last_name=last)) == expected
 
 
 def test_dative_name_keeps_spaces_trimmed():
