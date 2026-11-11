@@ -159,3 +159,9 @@
 - `NOTIFY_TOGGLES`: «Напоминать о тренировке накануне», «Сообщать о новых окнах». `clock_dialog.html` принимает `clock_submit` (по умолчанию «ОК») и `clock_kbd_label`; `clock.js` открывается делегированным кликом по `[data-clock-open]`.
 - Хуки `accounts.js`: `[data-pwd-form]`, `[data-pwd-new]`, `[data-pwd-eye]` (`data-shown`), `[data-pwd-rule="length|digit"]` (`data-ok`), `[data-pwd-repeat]`, `[data-pwd-mismatch]`, `[data-pwd-server-error]`. Шторка выхода — `accounts/partials/logout_sheet.html` (id `logout-sheet`).
 - Сохранение своего времени из циферблата в браузере не нажималось — **пройти в e2e (таск 05)**.
+
+### 05 построил
+
+- Маркер `e2e`; в `pytest.ini` addopts `-m "not e2e"` (явный `-m e2e` перекрывает). `requirements-e2e.txt`: playwright==1.65.0, pytest-playwright==0.10.0.
+- `tests/e2e/conftest.py`: `app` (`.go(path)`, `.login(phone, pw)`, `.path()`, проверка консоли на teardown), `people`, `frozen_site`, `browser` (Edge → Chromium), `browser_context_args` (390×844, ru-RU, Asia/Almaty). Внешние запросы обрываются, кроме unpkg; Google Fonts — пустой CSS. На время e2e `DJANGO_ALLOW_ASYNC_UNSAFE=true`.
+- `tests/test_smoke_pages.py`, `tests/test_flows.py`.
