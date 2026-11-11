@@ -1,15 +1,6 @@
-/* Статистика: повтор анимации серии, подтверждение смены типа клиента, обновление таблицы после «Добавить клиента». */
+/* Статистика: подтверждение смены типа клиента, обновление таблицы после «Добавить клиента». */
 (function () {
   "use strict";
-
-  // Карточка серии: клик повторяет анимацию (при prefers-reduced-motion она выключена в CSS)
-  document.addEventListener("click", function (e) {
-    var card = e.target.closest("[data-streak-replay]");
-    if (!card) return;
-    card.classList.add("is-replaying");
-    void card.offsetWidth;
-    card.classList.remove("is-replaying");
-  });
 
   // Таблица клиентов: кнопка типа → шторка подтверждения
   var pending = null;

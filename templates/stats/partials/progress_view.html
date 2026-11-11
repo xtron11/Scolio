@@ -1,9 +1,9 @@
 {# Переключатель, плитки итогов и календари — HTMX заменяет весь блок целиком. #}
 <div id="progress-view" class="stack progress-view">
-  <div class="segmented segmented--tabs" role="group" aria-label="Что показать">
-    <a class="segmented__item" href="{% url 'client_progress' %}" aria-pressed="{% if range_mode %}false{% else %}true{% endif %}"
+  <div class="pr-switch" role="group" aria-label="Период">
+    <a class="pr-switch__item" href="{% url 'client_progress' %}" aria-pressed="{% if range_mode %}false{% else %}true{% endif %}"
        hx-get="{% url 'client_progress' %}" hx-target="#progress-view" hx-swap="outerHTML" hx-push-url="true">{{ current_month_label }}</a>
-    <a class="segmented__item" href="{% url 'client_progress' %}?mode=range" aria-pressed="{% if range_mode %}true{% else %}false{% endif %}"
+    <a class="pr-switch__item" href="{% url 'client_progress' %}?mode=range" aria-pressed="{% if range_mode %}true{% else %}false{% endif %}"
        hx-get="{% url 'client_progress' %}?mode=range" hx-target="#progress-view" hx-swap="outerHTML" hx-push-url="true">Выбрать период</a>
   </div>
 
@@ -26,36 +26,24 @@
     </form>
   {% endif %}
 
-  <div class="stack stack--tight">
-    <span class="progress-period">{{ period_label }}</span>
-    <div class="progress-tiles">
-      <div class="tile tile--hw"><div class="progress-tiles__num">{{ summary.hw_done }}</div><div class="progress-tiles__label">ДЗ сдано</div></div>
-      <div class="tile tile--training"><div class="progress-tiles__num">{{ summary.training }}</div><div class="progress-tiles__label">тренировок</div></div>
-      <div class="tile tile--missed"><div class="progress-tiles__num">{{ summary.missed }}</div><div class="progress-tiles__label">пропущено</div></div>
-    </div>
+  <p class="{% if range_mode %}progress-period{% else %}visually-hidden{% endif %}">{{ period_label }}</p>
+  <div class="pr-tiles">
+    <div class="pr-tile pr-tile--hw"><span class="pr-tile__num">{{ tiles.hw }}</span><span class="pr-tile__label">ДЗ сдано</span></div>
+    <div class="pr-tile pr-tile--training"><span class="pr-tile__num">{{ tiles.training }}</span><span class="pr-tile__label">{{ tiles.training_label }}</span></div>
+    <div class="pr-tile pr-tile--missed"><span class="pr-tile__num">{{ tiles.missed }}</span><span class="pr-tile__label">{{ tiles.missed_label }}</span></div>
   </div>
 
   {% for cal in calendars %}
-    <section class="card cal" aria-label="{{ cal.title }}">
-      <div class="cal__head">
-        <h2 class="cal__title">{{ cal.title }}</h2>
-        <span class="cal__summary">ДЗ {{ cal.counts.hw_done }} · трен. {{ cal.counts.training }} · пропуск {{ cal.counts.missed }}</span>
-      </div>
-      <div class="cal__grid cal__weekdays" aria-hidden="true">
+    <section class="pr-cal" aria-label="{{ cal.title }}">
+      {% if range_mode %}<h2 class="pr-cal__title">{{ cal.title }}</h2>{% endif %}
+      <div class="pr-cal__grid pr-cal__weekdays" aria-hidden="true">
         {% for w in weekdays %}<span>{{ w }}</span>{% endfor %}
       </div>
-      <div class="cal__grid">
+      <div class="pr-cal__grid">
         {% for c in cal.cells %}
-          {% if c %}<span class="cal__day cal__day--{{ c.status }}{% if c.is_today %} cal__day--is-today{% endif %}">{{ c.n }}</span>{% else %}<span></span>{% endif %}
+          {% if c %}<span class="pr-cal__day pr-cal__day--{{ c.status }}{% if c.is_today %} is-today{% endif %}" aria-label="{{ c.label }}">{{ c.n }}</span>{% else %}<span></span>{% endif %}
         {% endfor %}
       </div>
     </section>
   {% endfor %}
-
-  <div class="cal-legend">
-    <span><i class="cal-legend__dot cal__day--hw_done"></i>ДЗ сдано</span>
-    <span><i class="cal-legend__dot cal__day--training"></i>Тренировка</span>
-    <span><i class="cal-legend__dot cal__day--missed"></i>Пропуск</span>
-    <span><i class="cal-legend__dot cal-legend__dot--today"></i>Сегодня</span>
-  </div>
 </div>

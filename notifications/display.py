@@ -28,6 +28,20 @@ KIND_DISPLAY = {
 }
 
 
+# Клиентка (макет 11): вид → (заголовок, иконка, тон, подпись действия). Тон — цвет круглой иконки.
+CLIENT_KIND_DISPLAY = {
+    K.SLOTS_OPENED: ("Новые окна на неделю", "plus", "peach", "Записаться"),
+    K.BOOKED: ("Инструктор записал вас", "calendar", "blue", "Мои записи"),
+    K.MOVED: ("Тренировка перенесена", "calendar", "blue", "Мои записи"),
+    K.CANCELLED_BY_COACH: ("Тренировка отменена", "cancelled", "cancel", "Загрузить видео"),
+    K.REMOVED: ("Вас убрали с тренировки", "cancelled", "cancel", "Мои записи"),
+    K.HW_CHECKED: ("Домашка проверена", "checked", "ok", "Открыть видео"),
+    K.HW_REMINDER: ("Напоминание", "clock", "pending", "Загрузить видео"),
+    K.LESSON_REMINDER: ("Завтра тренировка", "clock", "pending", "Мои записи"),
+    K.NO_SHOW: ("Вы не пришли на тренировку", "cancelled", "cancel", "Загрузить видео"),
+}
+
+
 def relative_time(dt, now) -> str:
     """«сегодня, 14:05» / «вчера, 21:40» / «7 ноября» / «31 декабря 2025» (другой год)."""
     local = dt.astimezone(now.tzinfo)
@@ -70,4 +84,39 @@ def coach_groups(notifications, now) -> list[dict]:
         if not groups or groups[-1]["title"] != title:
             groups.append({"title": title, "items": []})
         groups[-1]["items"].append(item)
+    return groups
+
+
+def client_items(notifications, now) -> list[dict]:
+    """Лента клиентки: [{n, title, icon, tone, action, time «09:12», day, unread}]."""
+    items = []
+    for n in notifications:
+        title, icon, tone, action = CLIENT_KIND_DISPLAY.get(n.kind, (n.get_kind_display(), "clock", "pending", "Открыть"))
+        local = n.created_at.astimezone(now.tzinfo)
+        items.append({"n": n, "title": title, "icon": icon, "tone": tone, "action": action,
+                      "time": f"{local:%H:%M}", "day": local.date(), "unread": n.read_at is None})
+    return items
+
+
+def client_group_title(day, today) -> str:
+    """«Сегодня» / «Вчера» / «7 ноября» (другой год — с годом)."""
+    if day == today:
+        return "Сегодня"
+    if day == today - timedelta(days=1):
+        return "Вчера"
+    text = f"{day.day} {MONTHS_GEN[day.month - 1]}"
+    return text if day.year == today.year else f"{text} {day.year}"
+
+
+def client_groups(items, now=None) -> list[tuple[str, list[dict]]]:
+    """Элементы `client_items` (новые сверху) → [(заголовок дня, элементы)]."""
+    from core import timeutil
+
+    today = (now or timeutil.now_local()).date()
+    groups: list[tuple[str, list[dict]]] = []
+    for item in items:
+        title = client_group_title(item["day"], today)
+        if not groups or groups[-1][0] != title:
+            groups.append((title, []))
+        groups[-1][1].append(item)
     return groups

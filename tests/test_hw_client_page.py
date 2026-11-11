@@ -62,7 +62,7 @@ def test_pending_today_shows_sent_and_replace(page, me):
     html = page()
     assert "Отправлено! Инструктор скоро посмотрит" in html
     assert "Заменить видео" in html
-    assert "3:58 · отправлено сегодня в 13:00" in html and "На проверке" in html
+    assert ">3:58<" in html and "На проверке" in html
 
 
 def test_checked_today_has_no_replace(page, me):
@@ -80,11 +80,48 @@ def test_history_statuses_player_and_clickable_stamps(page, me):
                                 coach_note="На [1:35] следи за тазом <b>")
     book(me, date(2026, 11, 5))
     html = page()
-    assert "Вс, 8 ноября" in html and "4:12 · проверено вчера в 21:40" in html and "Проверено" in html
-    assert "Чт, 5 ноября" in html and "Тренировка 12:00 · ДЗ не требовалось" in html
-    assert ">Тренировка<" in html
-    assert reverse("homework_video", args=[h.pk]) in html
+    assert "<h2" in html and ">История<" in html
+    assert "Воскресенье, 8 ноября" in html and ">4:12<" in html and ">Проверено<" in html
+    assert "Четверг, 5 ноября" in html and ">Тренировка<" in html
+    assert reverse("homework_video", args=[h.pk]) in html and 'aria-label="Смотреть видео"' in html
     assert "Заметка инструктора" in html
-    assert 'data-t="95"' in html and "[1:35]" in html
+    assert 'data-t="95"' in html and ">1:35</button>" in html and "[1:35]" not in html  # отметка без скобок
     assert "<b>" not in html.split("Заметка инструктора")[1].split("</details>")[0]  # заметка экранирована
-    assert html.index("Вс, 8 ноября") < html.index("Чт, 5 ноября")
+    assert html.index("Воскресенье, 8 ноября") < html.index("Четверг, 5 ноября")
+
+
+def test_note_shows_coach_initials(page, me, coach_user):
+    Homework.objects.create(client=me, date=date(2026, 11, 8), drive_file_id="f", storage="local",
+                            duration_sec=60, status="checked", coach_note="Молодец")
+    assert 'class="hw-note__avatar" aria-hidden="true">АИ<' in page()
+
+
+def test_training_day_is_a_plain_row_without_player(page, me):
+    book(me, date(2026, 11, 5))
+    html = page()
+    row = html[html.index('id="day-2026-11-05"'):]
+    row = row[:row.index("</div>")]
+    assert "Четверг, 5 ноября" in row and "Тренировка" in row and "<details" not in row and "<video" not in row
+
+
+def test_pending_item_is_expandable_with_status_badge(page, me):
+    h = Homework.objects.create(client=me, date=date(2026, 11, 8), drive_file_id="f", storage="local",
+                                duration_sec=185, uploaded_at=datetime(2026, 11, 8, 20, 0, tzinfo=TZ))
+    html = page()
+    assert f'<details class="hw-item" id="hw-{h.pk}">' in html
+    assert "hw-badge--wait" in html and ">На проверке<" in html and ">3:05<" in html
+
+
+def test_upload_card_shows_progress_cancel_and_size_line(page):
+    html = page()
+    assert "Видео за сегодня" in html
+    assert 'data-hw-percent' in html and 'role="progressbar"' in html and "data-hw-bar" in html
+    assert "data-hw-meta" in html                      # «2:41 · 38 из 60 МБ» заполняет homework.js
+    assert 'data-hw-cancel>Отменить</button>' in html  # прерывает загрузку и возвращает к выбору файла
+    assert 'id="hw-upload"' in html and 'id="hw-file"' in html
+
+
+def test_streak_and_waiting_tiles_are_gone(page, me):
+    Homework.objects.create(client=me, date=date(2026, 11, 8), drive_file_id="f", storage="local", duration_sec=60)
+    html = page()
+    assert "подряд без пропусков" not in html and "ждут проверки" not in html

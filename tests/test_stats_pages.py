@@ -58,8 +58,8 @@ def test_progress_requires_client_role(client, coach_user):
 
 def test_streak_zero_prompts_to_start(progress):
     html = progress().content.decode()
-    assert "Мой прогресс" in html and "Начните серию сегодня" in html
-    assert "дней подряд" in html and "без пропусков" in html
+    assert "Начните серию сегодня" in html
+    assert "дней подряд" in html and "Мой прогресс" not in html
 
 
 def test_streak_card_record_and_distance_to_record(progress, me):
@@ -68,19 +68,34 @@ def test_streak_card_record_and_distance_to_record(progress, me):
     for n in (1, 2, 3, 4, 5):               # сейчас 5
         hw(me, day(n))
     html = progress().content.decode()
-    assert "Ещё 2 дня — и новый рекорд: 7 дней подряд!" in html
+    assert "Ещё 2 — и новый рекорд" in html and 'class="pr-streak__num">5<' in html
     hw(me, day(6))
     hw(me, TODAY)
     assert "Это ваш рекорд!" in progress().content.decode()
 
 
-def test_streak_card_has_seven_vertebrae_by_status(progress, me):
+def test_streak_card_unit_follows_the_number(progress, me):
+    hw(me, TODAY)
+    assert "день подряд" in progress().content.decode()
+    for n in (1, 2):
+        hw(me, day(n))
+    assert "дня подряд" in progress().content.decode()
+
+
+def test_streak_card_has_seven_bars_by_status(progress, me):
     hw(me, day(1))
     train(me, day(2))
     html = progress().content.decode()
-    assert html.count('class="streak__bar ') == 7
-    assert "streak__bar--hw_done" in html and "streak__bar--training" in html
-    assert "streak__bar--missed" in html and "streak__bar--today" in html
+    assert html.count('class="pr-streak__bar ') == 7
+    assert "pr-streak__bar--hw_done" in html and "pr-streak__bar--training" in html
+    assert "pr-streak__bar--missed" in html and "pr-streak__bar--today is-today" in html
+    assert 'aria-label="Последние 7 дней: засчитано 2 из 7"' in html
+
+
+def test_streak_chart_label_when_all_counted(progress, me):
+    for n in range(0, 7):
+        hw(me, day(n))
+    assert 'aria-label="Последние 7 дней: все засчитаны"' in progress().content.decode()
 
 
 def test_current_month_tiles_and_calendar(progress, me):
@@ -90,23 +105,47 @@ def test_current_month_tiles_and_calendar(progress, me):
     html = progress().content.decode()
     assert ">Ноябрь<" in html and "Выбрать период" in html
     assert "Ноябрь, по сегодняшний день" in html
-    assert 'progress-tiles__num">2<' in html  # ДЗ сдано
-    assert "ДЗ сдано" in html and "тренировок" in html and "пропущено" in html
-    assert "Ноябрь 2026" in html and "ДЗ 2 · трен. 1 · пропуск 5" in html
-    assert "Тренировка" in html and "Пропуск" in html and "Сегодня" in html
-    assert html.count('class="card cal"') == 1
+    assert 'pr-tile__num">2 из 7<' in html and "ДЗ сдано" in html  # hw_ratio: 2 сдано из 7 нужных дней
+    assert 'pr-tile__num">1<' in html and ">тренировка<" in html
+    assert 'pr-tile__num">5<' in html and ">пропусков<" in html
+    assert html.count('class="pr-cal"') == 1 and 'aria-label="Ноябрь 2026"' in html
+
+
+def test_tiles_plural_forms(progress, me):
+    train(me, day(1))
+    train(me, day(2))
+    for n in (3, 4, 5, 6, 7):
+        hw(me, day(n))
+    html = progress().content.decode()
+    assert ">тренировки<" in html and ">пропуск<" in html  # 2 тренировки, 1 пропуск (1 ноября)
+
+
+def test_calendar_days_have_screen_reader_labels(progress, me):
+    hw(me, day(1))
+    train(me, day(3))
+    html = progress().content.decode()
+    assert 'aria-label="8 ноября, ДЗ сдано"' in html
+    assert 'aria-label="6 ноября, тренировка"' in html
+    assert 'aria-label="3 ноября, пропуск"' in html
+    assert 'aria-label="9 ноября, сегодня"' in html
+    assert 'aria-label="10 ноября"' in html
+
+
+def test_calendar_today_label_names_status_when_done(progress, me):
+    hw(me, TODAY)
+    assert 'aria-label="9 ноября, сегодня, ДЗ сдано"' in progress().content.decode()
 
 
 def test_range_mode_shows_calendar_per_month(progress, me):
     html = progress(mode="range", **{"from": "2026-08", "to": "2026-10"}).content.decode()
-    assert html.count('class="card cal"') == 3
+    assert html.count('class="pr-cal"') == 3
     assert "Итого за август — октябрь" in html
     assert "Август 2026" in html and "Сентябрь 2026" in html and "Октябрь 2026" in html
 
 
 def test_range_limits_to_account_creation_and_current_month(progress):
     html = progress(mode="range", **{"from": "2026-01", "to": "2027-05"}).content.decode()
-    assert html.count('class="card cal"') == 4      # август (месяц создания) … ноябрь
+    assert html.count('class="pr-cal"') == 4      # август (месяц создания) … ноябрь
     assert "Август 2026" in html and "Ноябрь 2026" in html
     assert "Январь 2026" not in html and "Декабрь 2026" not in html
 
@@ -115,28 +154,21 @@ def test_range_limited_to_twelve_months(client, make_client):
     old = joined(make_client(), date(2024, 1, 5))
     client.force_login(old)
     html = client.get(reverse("client_progress"), {"mode": "range", "from": "2025-01", "to": "2026-11"}).content.decode()
-    assert html.count('class="card cal"') == 12
+    assert html.count('class="pr-cal"') == 12
     assert "Декабрь 2025" in html and "Ноябрь 2025" not in html
 
 
 def test_range_swaps_reversed_months(progress):
     html = progress(mode="range", **{"from": "2026-10", "to": "2026-09"}).content.decode()
-    assert html.count('class="card cal"') == 2
+    assert html.count('class="pr-cal"') == 2
 
 
 def test_progress_htmx_returns_only_the_view(client, me):
     client.force_login(me)
     resp = client.get(reverse("client_progress"), {"mode": "range"}, HTTP_HX_REQUEST="true")
     html = resp.content.decode()
-    assert 'id="progress-view"' in html and "<html" not in html and "streak__num" not in html
+    assert 'id="progress-view"' in html and "<html" not in html and "pr-streak__num" not in html
 
-
-def test_homework_page_shows_streak_tile(client, me):
-    hw(me, day(1))
-    hw(me, day(2))
-    client.force_login(me)
-    html = client.get(reverse("client_homework")).content.decode()
-    assert "2 дня" in html and "подряд без пропусков" in html
 
 
 # ---------- инструктор ----------

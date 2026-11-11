@@ -14,7 +14,6 @@ from schedule import dates
 from schedule.models import Booking
 from schedule.services import homework_required_ids
 
-HW_TEXT = "Не забудьте загрузить ДЗ за сегодня"
 LESSON_REMINDER_FROM = time(18, 0)
 
 
@@ -35,8 +34,14 @@ def reminded_today_ids(today) -> set:
                .values_list("user_id", flat=True))
 
 
+def hw_text(today) -> str:
+    """«Пришлите домашку за воскресенье до 23:59.» — день недели в винительном падеже, без предлога."""
+    weekday = dates.weekday_acc(today).split(" ", 1)[1]
+    return f"Пришлите домашку за {weekday} до 23:59."
+
+
 def _send_hw(client) -> None:
-    notify(client, Notification.Kind.HW_REMINDER, HW_TEXT, reverse("client_homework"))
+    notify(client, Notification.Kind.HW_REMINDER, hw_text(timeutil.today()), reverse("client_homework"))
 
 
 def remind_all_now() -> int:
@@ -85,7 +90,7 @@ def _run_lessons(now) -> int:
         if not booking.client.is_active or profile is None or not profile.notify_lesson_reminder:
             continue
         notify(booking.client, Notification.Kind.LESSON_REMINDER,
-               f"Завтра тренировка в {dates.hm(booking.slot.start_time)}", reverse("client_booking"))
+               f"Завтра тренировка в {dates.hm(booking.slot.start_time)}", reverse("client_bookings"))
         booking.reminder_sent_at = now
         booking.save(update_fields=["reminder_sent_at"])
         sent += 1

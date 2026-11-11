@@ -57,11 +57,13 @@ def test_list_shows_kinds_unread_and_actions(logged, client_user, make_client):
     html = logged.get(reverse("client_notifications")).content.decode()
     assert "Инструктор записал вас на чт, 12 ноября, 13:00" in html
     assert "чужое уведомление" not in html
-    assert "сегодня, 14:05" in html and "вчера, 21:40" in html
+    assert ">Сегодня<" in html and ">Вчера<" in html
+    assert ">14:05<" in html and ">21:40<" in html
     assert "Новых: 1" in html and "Прочитать все" in html
     assert html.count("notif--unread") == 1
     assert "notif__icon--booked" in html and "notif__icon--hw_checked" in html
-    assert "Мои записи" in html and "Посмотреть заметку" in html
+    assert "Инструктор записал вас" in html and "Домашка проверена" in html
+    assert ">Мои записи<" in html and ">Открыть видео<" in html
 
 
 def test_all_eight_kinds_render(logged, client_user):
@@ -70,6 +72,49 @@ def test_all_eight_kinds_render(logged, client_user):
     html = logged.get(reverse("client_notifications")).content.decode()
     for kind in Notification.Kind.values:
         assert f"notif__icon--{kind}" in html
+
+
+def test_client_titles_and_actions_by_kind(logged, client_user):
+    expected = {
+        "hw_checked": ("Домашка проверена", "Открыть видео"),
+        "moved": ("Тренировка перенесена", "Мои записи"),
+        "slots_opened": ("Новые окна на неделю", "Записаться"),
+        "hw_reminder": ("Напоминание", "Загрузить видео"),
+    }
+    for kind in expected:
+        _n(client_user, kind=kind, text=f"текст {kind}")
+    html = logged.get(reverse("client_notifications")).content.decode()
+    for title, action in expected.values():
+        assert f">{title}<" in html and f">{action}<" in html
+
+
+def test_groups_by_day_newest_first(logged, client_user):
+    _n(client_user, text="сегодня-1", created_at=at(2026, 11, 9, 9, 12))
+    _n(client_user, text="вчера-1", created_at=at(2026, 11, 8, 18, 5))
+    _n(client_user, text="давно-1", created_at=at(2026, 11, 7, 10, 0))
+    _n(client_user, text="давно-2", created_at=at(2025, 12, 31, 10, 0))
+    html = logged.get(reverse("client_notifications")).content.decode()
+    order = [html.index(x) for x in (">Сегодня<", "сегодня-1", ">Вчера<", "вчера-1", ">7 ноября<", "давно-1",
+                                      ">31 декабря 2025<", "давно-2")]
+    assert order == sorted(order)
+    assert html.count("notif-group__title") == 4
+
+
+def test_client_groups_helper():
+    from notifications.display import client_groups, client_items
+
+    class N:  # минимум полей, которые читает client_items
+        def __init__(self, kind, created_at, read_at=None):
+            self.kind, self.created_at, self.read_at = kind, created_at, read_at
+
+        def get_kind_display(self):
+            return self.kind
+
+    items = client_items([N("moved", at(2026, 11, 9, 8, 40)), N("moved", at(2026, 11, 8, 23, 59)),
+                          N("moved", at(2026, 11, 8, 0, 1)), N("moved", at(2026, 11, 7, 12, 0))], NOW)
+    groups = client_groups(items, NOW)
+    assert [(t, [i["time"] for i in g]) for t, g in groups] == [
+        ("Сегодня", ["08:40"]), ("Вчера", ["23:59", "00:01"]), ("7 ноября", ["12:00"])]
 
 
 def test_open_marks_read_and_redirects(logged, client_user):

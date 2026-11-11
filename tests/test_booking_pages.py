@@ -235,7 +235,7 @@ def test_create_with_kinds_and_notify(coach, me, make_client):
     html = r.content.decode()
     assert "Создано 2 окна" in html
     assert "Запись создана: 2 окна. Клиенты получили уведомление." in html
-    assert Notification.objects.get(user=me).text == "Открыта запись на 12 ноября"
+    assert Notification.objects.get(user=me).text == "Открыта запись на 12 ноября."
     assert Notification.objects.get(user=g).kind == "slots_opened"
 
 

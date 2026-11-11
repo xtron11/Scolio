@@ -171,7 +171,7 @@ def test_create_windows_keeps_edited_times_and_notifies(ind, make_client):
     assert list(Slot.objects.filter(date=THU).values_list("start_time", "end_time", "kind", "capacity")) == [
         (time(12), time(13, 45), IND, 1), (time(14), time(15, 30), GRP, 2)]
     assert not Slot.objects.filter(date=SUN).exists()
-    assert Notification.objects.get(user=ind).text == "Открыта запись на 12, 13 ноября"
+    assert Notification.objects.get(user=ind).text == "Открыта запись на 12–13 ноября."
     assert Notification.objects.get(user=g).kind == "slots_opened"
 
 

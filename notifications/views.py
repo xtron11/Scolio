@@ -10,7 +10,7 @@ from accounts.decorators import client_required, coach_required
 from core import timeutil
 from core.htmx import hx_toast
 
-from .display import coach_groups, decorate
+from .display import client_groups, client_items, coach_groups
 from .models import Notification
 from .services import COACH_FILTERS, clear, unread_count, visible
 
@@ -28,10 +28,10 @@ def _is_htmx(request) -> bool:
 def _list_context(request):
     now = timeutil.now_local()
     qs = visible(request.user)[:100]
-    items = decorate(qs, now)
+    items = client_items(qs, now)
     unread = unread_count(request.user)
     profile = getattr(request.user, "profile", None)
-    ctx = {"items": items, "unread_total": unread, "unread_count": unread, "profile": profile}
+    ctx = {"items": items, "groups": client_groups(items, now), "unread_total": unread, "unread_count": unread, "profile": profile}
     if profile is not None:
         from accounts.views import toggle_row
         ctx["telegram_toggle"] = toggle_row(profile, "notify_telegram")

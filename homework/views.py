@@ -16,12 +16,13 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from accounts.decorators import client_required, coach_required
 from accounts.models import LessonType
+from accounts.services import get_coach
 from core import timeutil
 from core.htmx import hx_toast, is_htmx
 from notifications.display import relative_time
 from notifications.services import log_action
 from schedule import services as schedule_services
-from schedule.dates import WEEKDAYS_FULL, day_month, day_short, hm, plural
+from schedule.dates import WEEKDAYS_FULL, day_full, day_month, hm
 from schedule.models import Booking
 
 from . import oauth, services
@@ -44,58 +45,32 @@ def duration_label(sec) -> str:
     return f"{sec // 60}:{sec % 60:02d}"
 
 
-def _when(dt, now) -> str:
-    """«сегодня в 14:05» / «вчера в 21:40» / «7 ноября»."""
-    local = dt.astimezone(now.tzinfo)
-    if local.date() == now.date():
-        return f"сегодня в {local:%H:%M}"
-    if local.date() == now.date() - timedelta(days=1):
-        return f"вчера в {local:%H:%M}"
-    return day_month(local.date())
-
-
 # ---------- клиент: «Домашки» ----------
 
-def _history(client, today, now) -> list:
+def _history(client, today) -> list:
     since = today - timedelta(days=HISTORY_DAYS)
     hws = list(Homework.objects.filter(client=client, date__gte=since, date__lte=today))
     hw_dates = {h.date for h in hws}
     items = []
     for h in hws:
         checked = h.status == Homework.Status.CHECKED
-        when = _when(h.checked_at, now) if checked and h.checked_at else _when(h.uploaded_at, now)
         items.append({
-            "id": f"hw-{h.pk}", "date": h.date, "label": day_short(h.date), "kind": "ok" if checked else "wait",
+            "id": f"hw-{h.pk}", "date": h.date, "label": day_full(h.date), "kind": "ok" if checked else "wait",
             "status": "Проверено" if checked else "На проверке",
-            "meta": f"{duration_label(h.duration_sec)} · {'проверено' if checked else 'отправлено'} {when}",
+            "meta": duration_label(h.duration_sec),
             "video_url": reverse("homework_video", args=[h.pk]), "note": h.coach_note,
-            "note_title": "Заметка инструктора",
             "pk": h.pk, "sheet_id": f"hw-delete-{h.pk}",
             "can_delete": not checked, "can_replace": not checked and h.date == today,
         })
     trainings = (Booking.objects.filter(client=client, status=Booking.Status.ACTIVE, date__gte=since, date__lt=today)
-                 .exclude(date__in=hw_dates).select_related("slot"))
+                 .exclude(date__in=hw_dates))
     for b in trainings:
         items.append({
-            "id": f"day-{b.date.isoformat()}", "date": b.date, "label": day_short(b.date), "kind": "train",
-            "status": "Тренировка", "meta": f"Тренировка {hm(b.slot.start_time)} · ДЗ не требовалось",
-            "video_url": "", "note": "В этот день вы были на тренировке, поэтому домашка не нужна.",
-            "note_title": "Тренировка",
+            "id": f"day-{b.date.isoformat()}", "date": b.date, "label": day_full(b.date), "kind": "train",
+            "status": "Тренировка", "meta": "", "video_url": "", "note": "",
         })
     items.sort(key=lambda i: i["date"], reverse=True)
     return items
-
-
-def _streak(client):
-    try:
-        from stats.services import streak  # таск «Статистика»; до него плитки серии нет
-    except ImportError:
-        return None
-    try:
-        return streak(client)
-    except Exception:  # noqa: BLE001 — плитка не должна ронять страницу
-        logger.exception("streak() упал")
-        return None
 
 
 @client_required
@@ -106,7 +81,7 @@ def client_homework(request):
     today_hw = Homework.objects.filter(client=client, date=today).first()
     booking = schedule_services.active_booking_on(client, today)
     backend = get_storage()
-    streak = _streak(client)
+    coach = get_coach()
     context = {
         "today_label": f"{WEEKDAYS_FULL[today.weekday()].lower()}, {day_month(today)}",
         "today_hw": today_hw,
@@ -114,10 +89,8 @@ def client_homework(request):
         "upload_available": backend is not None,
         "unavailable_text": services.UNAVAILABLE,
         "storage_mode": backend.name if backend else "",
-        "waiting": Homework.objects.filter(client=client, status=Homework.Status.PENDING).count(),
-        "streak": streak,
-        "streak_label": f"{streak} {plural(streak, 'день', 'дня', 'дней')}" if streak is not None else "",
-        "history": _history(client, today, now),
+        "coach_initials": coach.initials if coach else "И",
+        "history": _history(client, today),
         "max_duration": services.MAX_DURATION_SEC,
         "max_size": services.MAX_SIZE,
         "chunk_size": services.CHUNK_SIZE,

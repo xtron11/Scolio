@@ -13,7 +13,7 @@ window.STATE =
   "skillDir": "C:/Users/xtron/.claude/skills/autopilot",
   "baseCommit": "d62fdc9",
   "startedAt": "2026-11-11T03:12:53+05:00",
-  "updatedAt": "2026-11-11T10:57:42+05:00",
+  "updatedAt": "2026-11-11T11:04:31+05:00",
   "finishedAt": null,
   "stages": [
     {
@@ -62,8 +62,8 @@ window.STATE =
   ],
   "requirements": {
     "total": 19,
-    "done": 3,
-    "inTicket": 16,
+    "done": 8,
+    "inTicket": 11,
     "inSpec": 0,
     "placeholder": 0,
     "deferred": 0,
@@ -150,10 +150,16 @@ window.STATE =
       ],
       "review": "нет",
       "model": "обычная",
-      "status": "in-progress",
+      "status": "done",
       "retries": 0,
       "repairs": 0,
-      "startedAt": "2026-11-11T10:54:13+05:00"
+      "startedAt": "2026-11-11T10:54:13+05:00",
+      "finishedAt": "2026-11-11T11:04:29+05:00",
+      "tests": {
+        "passed": 679,
+        "failed": 0
+      },
+      "commit": "a195e8c"
     },
     {
       "id": "03",
@@ -186,9 +192,10 @@ window.STATE =
       ],
       "review": "нет",
       "model": "обычная",
-      "status": "pending",
+      "status": "in-progress",
       "retries": 0,
-      "repairs": 0
+      "repairs": 0,
+      "startedAt": "2026-11-11T11:04:31+05:00"
     },
     {
       "id": "04",
@@ -249,7 +256,7 @@ window.STATE =
     }
   ],
   "tests": {
-    "passed": 638,
+    "passed": 679,
     "failed": 0
   },
   "debt": {
@@ -269,7 +276,11 @@ window.STATE =
     "static/css/app.css:396 .auth__card .logo__name — осиротело после нового входа",
     "templates/client/base.html:9 — aria-current на «Закрыть настройки» (ссылка на /home/), закреплено test_c01_shell",
     "unread_badge.html:4 — «1 новых» без согласования числа",
-    "unread_badge.html:4 — OOB всегда ставит aria-current"
+    "unread_badge.html:4 — OOB всегда ставит aria-current",
+    "T02: баннер ДЗ убран с «Записи» (нет в макете 07)",
+    "T02: подпись плашки «60 мин · отменить нельзя» для сегодняшнего окна — без макета",
+    "T02: стрелки недель — круглые кнопки у месяца, в макете их нет",
+    "T02: на «Вся неделя» первый билет не тёмный, а в макете 01 тёмный"
   ],
   "blind": null,
   "beats": [
@@ -290,9 +301,12 @@ window.STATE =
     "2026-11-11T10:53:52+05:00",
     "2026-11-11T10:54:13+05:00",
     "2026-11-11T10:56:29+05:00",
-    "2026-11-11T10:57:42+05:00"
+    "2026-11-11T10:57:42+05:00",
+    "2026-11-11T11:04:29+05:00",
+    "2026-11-11T11:04:30+05:00",
+    "2026-11-11T11:04:31+05:00"
   ],
-  "rev": 23,
+  "rev": 26,
   "waiting": null,
   "waits": [
     {
@@ -449,6 +463,32 @@ window.STATE =
         "passed": 638,
         "failed": 0
       }
+    },
+    {
+      "t": "2026-11-11T11:04:29+05:00",
+      "k": "ticket",
+      "ids": [
+        "02"
+      ],
+      "act": "done",
+      "tests": {
+        "passed": 679,
+        "failed": 0
+      }
+    },
+    {
+      "t": "2026-11-11T11:04:30+05:00",
+      "k": "add",
+      "key": "concerns",
+      "n": 4
+    },
+    {
+      "t": "2026-11-11T11:04:31+05:00",
+      "k": "ticket",
+      "ids": [
+        "03"
+      ],
+      "act": "start"
     }
   ],
   "reqList": [
@@ -465,27 +505,27 @@ window.STATE =
     {
       "id": "R03",
       "text": "макет: «AB · Главная — тест»",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R04",
       "text": "макет: «AB · Запись»",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R05",
       "text": "макет: «AB · Подтверждение записи»",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R06",
       "text": "макет: «AB · Вся неделя»",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R07",
       "text": "макет: «AB · Все записи»",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R08",

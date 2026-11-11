@@ -48,7 +48,7 @@ def test_pending_queue_oldest_first(three):
     assert list(services.pending_queue()) == list(three)
 
 
-def test_check_homework_marks_and_notifies_with_note_start(three):
+def test_check_homework_marks_and_notifies_with_note_start(three, coach_user):
     h = three[0]
     note = "Хорошо получается! На [1:35] следи, чтобы таз не уходил вправо, и выдыхай на усилии. Плечи держи ровно."
     services.check_homework(h.pk, note)
@@ -57,15 +57,20 @@ def test_check_homework_marks_and_notifies_with_note_start(three):
     assert h.checked_at == timeutil.local_dt(MON, time(15, 0))
     n = Notification.objects.get(user=h.client)
     assert n.kind == "hw_checked"
-    assert n.text.startswith("ДЗ за 8 ноября проверено: Хорошо получается! На [1:35]")
-    assert len(n.text) < len("ДЗ за 8 ноября проверено: ") + len(note)
+    assert n.text.startswith("Алия: «Хорошо получается! На 1:35 следи")
+    assert n.text.endswith("…»") and len(n.text) < len(note)
     assert n.link.startswith(reverse("client_homework"))
+
+
+def test_check_notification_without_coach_account_uses_generic_name(three):
+    services.check_homework(three[0].pk, "Молодец")
+    assert Notification.objects.get(user=three[0].client).text == "Инструктор: «Молодец»"
 
 
 def test_check_without_note_and_no_double_notify(three):
     services.check_homework(three[1].pk, "")
     services.check_homework(three[1].pk, "ещё раз")
-    assert list(Notification.objects.values_list("text", flat=True)) == ["ДЗ за 9 ноября проверено"]
+    assert list(Notification.objects.values_list("text", flat=True)) == ["Домашка за 9 ноября проверена."]
 
 
 def test_review_page_queue_and_player(coach, three):

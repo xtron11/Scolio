@@ -2,36 +2,19 @@
 {% load static ui %}
 {% block title %}Прогресс · Scolio{% endblock %}
 {% block content %}
-<div>
-  <h1 class="page-title">Мой прогресс</h1>
-  <p class="page-subtitle">Регулярность — главное в работе со сколиозом</p>
-</div>
+<h1 class="visually-hidden">Прогресс</h1>
 
-<button type="button" class="streak" data-streak-replay aria-label="{{ card.label }}. Нажмите, чтобы повторить анимацию">
-  <svg class="streak__spine" width="130" height="170" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-    <path d="M14 2 C 8 7, 20 11, 14 14 C 8 17, 20 21, 14 26" class="streak__spine-line" stroke-width="1.2" stroke-linecap="round"/>
-    <path d="M9.3 5.6h6M11 8.8h6M12.7 11.6h6M9.3 17.6h6M11 20.8h6M12.7 23.6h6" class="streak__spine-dots" stroke-width="1.2" stroke-linecap="round"/>
+<section class="pr-streak" aria-label="Серия">
+  <div class="pr-streak__text">
+    <span class="pr-streak__num">{{ card.count }}</span>
+    <span class="pr-streak__unit">{{ card.unit }}</span>
+    <span class="pr-streak__caption">{{ card.caption }}</span>
+  </div>
+  <svg class="pr-streak__chart" width="150" height="86" viewBox="0 0 150 86" role="img" aria-label="{{ card.chart_label }}">
+    <path class="pr-streak__wave" d="M6 43c14-30 22 30 34 0s22-30 34 0 22 30 34 0 22-30 34 0" fill="none" stroke-width="2"/>
+    {% for b in card.bars %}<rect class="pr-streak__bar pr-streak__bar--{{ b.status }}{% if b.is_today %} is-today{% endif %}" x="{% cycle 2 23 44 65 86 107 128 %}" y="{% cycle 28 40 34 22 34 40 28 %}" width="15" height="24" rx="5"/>{% endfor %}
   </svg>
-  <span class="streak__body" data-streak-body>
-    <span class="streak__top">
-      <span class="streak__num">{{ card.count }}</span>
-      <span class="streak__caption">
-        <span class="streak__unit">{{ card.unit }} подряд</span>
-        <span class="streak__sub">без пропусков</span>
-      </span>
-    </span>
-    <span class="streak__week">
-      {% for w in card.week %}
-        <span class="streak__day">
-          <span class="streak__bar streak__bar--{{ w.status }}{% if w.is_today %} streak__bar--today{% endif %}" style="--i: {{ forloop.counter0 }}"></span>
-          <span class="streak__label">{{ w.label }}</span>
-        </span>
-      {% endfor %}
-    </span>
-    <span class="streak__text">{{ card.text }}</span>
-  </span>
-</button>
+</section>
 
 {% include "stats/partials/progress_view.html" %}
 {% endblock %}
-{% block scripts %}<script src="{% vstatic 'js/stats.js' %}" defer></script>{% endblock %}

@@ -5,6 +5,7 @@ import re
 from django.db import transaction
 from django.urls import reverse
 
+from accounts.services import get_coach
 from core import timeutil
 from core.grammar import verb
 from notifications.models import Notification
@@ -136,10 +137,12 @@ def note_excerpt(note: str, limit: int = NOTE_PREVIEW) -> str:
 
 
 def checked_text(hw: Homework) -> str:
-    """«ДЗ за 9 ноября проверено: <начало заметки>»."""
-    text = f"ДЗ за {day_month(hw.date)} проверено"
-    preview = note_preview(hw.coach_note)
-    return f"{text}: {preview}" if preview else text
+    """«<Имя инструктора>: «<заметка до 80 символов>»»; без заметки — «Домашка за 7 ноября проверена.»"""
+    excerpt = note_excerpt(hw.coach_note)
+    if not excerpt:
+        return f"Домашка за {day_month(hw.date)} проверена."
+    coach = get_coach()
+    return f"{coach.first_name if coach else 'Инструктор'}: «{excerpt}»"
 
 
 def check_homework(hw_id, note) -> Homework:

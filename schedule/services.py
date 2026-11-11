@@ -263,7 +263,7 @@ def coach_book(client_id, slot_id) -> Booking:
         _check_place(slot, client)
         booking = _create_booking(client, slot)
     notify(client, Notification.Kind.BOOKED, f"Инструктор записал вас на {dates.slot_when(slot)}",
-           _link("client_booking"))
+           _link("client_bookings"))
     return booking
 
 
@@ -292,6 +292,16 @@ def move_targets_many(bookings, d: date) -> dict:
     return result
 
 
+def moved_text(old_slot, new_slot) -> str:
+    """Текст «Тренировка перенесена» для клиента: «Пятница, 13 ноября: теперь в 15:00 вместо 13:00.»;
+    на другой день — «Теперь пятница, 13 ноября, в 15:00 вместо четверг, 12 ноября, 13:00.»"""
+    new_time, old_time = dates.hm(new_slot.start_time), dates.hm(old_slot.start_time)
+    if new_slot.date == old_slot.date:
+        return f"{dates.day_full(new_slot.date)}: теперь в {new_time} вместо {old_time}."
+    return (f"Теперь {dates.day_full(new_slot.date).lower()}, в {new_time} "
+            f"вместо {dates.day_full(old_slot.date).lower()}, {old_time}.")
+
+
 def coach_move(booking_id, new_slot_id) -> Booking:
     with transaction.atomic():
         booking = _lock_booking(booking_id)
@@ -315,8 +325,7 @@ def coach_move(booking_id, new_slot_id) -> Booking:
                 booking.save(update_fields=["slot", "date", "attended", "reminder_sent_at"])
         except IntegrityError:
             raise BookingError("Клиент уже записан в этот день")
-    notify(booking.client, Notification.Kind.MOVED,
-           f"Тренировка перенесена: {dates.slot_when(old_slot)} → {dates.slot_when(slot)}", _link("client_booking"))
+    notify(booking.client, Notification.Kind.MOVED, moved_text(old_slot, slot), _link("client_bookings"))
     return booking
 
 
@@ -351,7 +360,7 @@ def coach_restore(booking_id) -> Booking:
         except IntegrityError:
             raise BookingError("Клиент уже записан в этот день")
     notify(booking.client, Notification.Kind.BOOKED, f"Инструктор записал вас на {dates.slot_when(booking.slot)}",
-           _link("client_booking"))
+           _link("client_bookings"))
     return booking
 
 
@@ -364,7 +373,7 @@ def coach_remove(booking_id) -> Booking:
         booking.status, booking.attended = Booking.Status.REMOVED_BY_COACH, False
         booking.save(update_fields=["status", "attended"])
     notify(booking.client, Notification.Kind.REMOVED, f"Вас убрали с тренировки {dates.slot_when(booking.slot)}",
-           _link("client_booking"))
+           _link("client_bookings"))
     return booking
 
 
@@ -584,7 +593,7 @@ def create_windows(days, windows, notify_clients: bool) -> int:
                                        profile__notify_new_slots=True).select_related("profile"))
         for client in clients:
             opened = created_by_kind[client.profile.lesson_type]
-            notify(client, Notification.Kind.SLOTS_OPENED, f"Открыта запись на {dates.dates_list(opened)}",
+            notify(client, Notification.Kind.SLOTS_OPENED, f"Открыта запись на {dates.dates_span(opened)}.",
                    _link("client_booking"))
     return count
 

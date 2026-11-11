@@ -141,3 +141,12 @@
 - `booking.js`: `[data-pick-slot]` (`data-pick-title` / `data-pick-sub`), `[data-pick-bar]`, `[data-pick-book]`; на `body` класс `has-pick-bar`.
 - `accounts.views.streak_card(client, today)`, `last_note_card(client)`; `client_home` даёт `day`, `streak`, `windows`, `note`.
 - Удалены осиротевшие `.day-strip*`, `.slot-card*`, `.my-booking*`, `.booking-board`, `.card--mine/--dim`; `.notice*` ещё нужен Домашкам.
+
+### 03 построил
+
+- `notifications.display.CLIENT_KIND_DISPLAY`, `client_items(notifications, now)`, `client_group_title(day, today)`, `client_groups(items, now=None) -> [(title, items)]`.
+- Тексты уведомлений: `schedule.services.moved_text(old_slot, new_slot)`; `bot.reminders.hw_text(today)` (константы `HW_TEXT` больше нет); `homework.services.checked_text(hw)`.
+- Ссылки уведомлений BOOKED/MOVED/REMOVED и напоминания о тренировке ведут на `client_bookings`; «Новые окна» — на `client_booking`.
+- `stats.views._streak_card` → `{count, unit, caption, bars, chart_label}`; в контексте прогресса `tiles` вместо `summary`.
+- `homework.js`: `[data-hw-cancel]` (отмена загрузки), `[data-hw-meta]`, `[data-hw-percent]`, `[data-hw-play]`. Отмена загрузки проверена только разметкой — **её стоит пройти в e2e (таск 05)**.
+- На Домашках убраны плитки серии и «ждут проверки», на Прогрессе — заголовок «Мой прогресс» (остался скрытым h1) и легенда календаря: их нет в макете. Блок Telegram внизу ленты уведомлений оставлен.

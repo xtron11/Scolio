@@ -174,7 +174,7 @@ def test_coach_book_notifies(ind, ind2):
     assert b.status == "active"
     n = _last(ind)
     assert n.kind == "booked" and n.text == "Инструктор записал вас на чт, 12 ноября, 13:00"
-    assert n.link == "/booking/"
+    assert n.link == "/booking/mine/"
     # записанный в этот день и чужой тип в список не попадают; полное окно — отказ
     assert services.bookable_clients(slot(start=time(15), end=time(16))) == [ind2]
     with pytest.raises(BookingError):
@@ -201,8 +201,8 @@ def test_coach_move(ind, ind2):
     assert moved.slot == fri and moved.date == FRI and moved.status == "active"
     n = _last(ind)
     assert n.kind == "moved"
-    assert n.text == "Тренировка перенесена: чт, 12 ноября, 13:00 → пт, 13 ноября, 12:00"
-    assert n.link == "/booking/"
+    assert n.text == "Теперь пятница, 13 ноября, в 12:00 вместо четверг, 12 ноября, 13:00."
+    assert n.link == "/booking/mine/"
 
 
 def test_coach_move_refuses_full_slot_and_busy_day(ind, ind2):
@@ -285,7 +285,7 @@ def test_create_windows_notifies_matching(ind, make_client, grp, clock):
     assert services.create_windows([THU, FRI], windows, notify_clients=True) == 4
     assert Slot.objects.filter(date=FRI, start_time=time(12), capacity=1).exists()
     n = Notification.objects.get(user=ind)
-    assert n.kind == "slots_opened" and n.text == "Открыта запись на 12, 13 ноября" and n.link == "/booking/"
+    assert n.kind == "slots_opened" and n.text == "Открыта запись на 12–13 ноября." and n.link == "/booking/"
     assert not Notification.objects.filter(user__in=[off, g]).exists()
 
     group = [services.Window(time(15), time(16), LessonType.GROUP)]
@@ -298,5 +298,5 @@ def test_create_windows_group_notifies_only_group(ind, grp):
     g = grp(1)
     windows = services.build_windows(time(12), time(13), 60, LessonType.GROUP)
     assert services.create_windows([FRI], windows, notify_clients=True) == 1
-    assert Notification.objects.get(user=g).text == "Открыта запись на 13 ноября"
+    assert Notification.objects.get(user=g).text == "Открыта запись на 13 ноября."
     assert not Notification.objects.filter(user=ind).exists()

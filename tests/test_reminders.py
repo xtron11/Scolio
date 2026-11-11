@@ -54,7 +54,7 @@ def test_hw_reminder_waits_for_chosen_time(joined_long_ago, clock):
     clock(MON, time(20, 0))
     assert reminders.run(timeutil.now_local())["hw"] == 1
     note = Notification.objects.get(user=joined_long_ago, kind="hw_reminder")
-    assert note.text == "Не забудьте загрузить ДЗ за сегодня"
+    assert note.text == "Пришлите домашку за понедельник до 23:59."
     assert note.link == "/homework/"
 
 
@@ -122,7 +122,7 @@ def test_lesson_reminder_from_18_the_day_before_once(joined_long_ago, clock):
     assert reminders.run(timeutil.now_local())["lesson"] == 1
     note = Notification.objects.get(user=joined_long_ago, kind="lesson_reminder")
     assert note.text == "Завтра тренировка в 12:00"
-    assert note.link == "/booking/"
+    assert note.link == "/booking/mine/"
     booking.refresh_from_db()
     assert booking.reminder_sent_at is not None
     clock(MON, time(18, 5))

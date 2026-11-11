@@ -13,7 +13,7 @@ from accounts.views import client_profile
 from core import timeutil
 from core.htmx import hx_toast
 from notifications.services import log_action
-from schedule.dates import MONTHS_NOM, WEEKDAYS_SHORT, plural
+from schedule.dates import MONTHS_NOM, WEEKDAYS_SHORT, day_month, plural
 
 from . import services
 
@@ -47,21 +47,30 @@ def _month_label(d: date, today: date) -> str:
     return MONTHS_NOM[d.month - 1] + (f" {d.year}" if d.year != today.year else "")
 
 
+STATUS_LABELS = {services.HW_DONE: "ДЗ сдано", services.TRAINING: "тренировка", services.MISSED: "пропуск"}
+
+
 def _streak_card(client, today: date) -> dict:
+    """Карточка серии: число, «дней подряд», подпись и 7 столбиков последних дней."""
     current, best = services.streak(client), services.best_streak(client)
-    start = date.fromordinal(today.toordinal() - 6)
-    week = [{"label": WEEKDAYS_SHORT[d.weekday()], "status": s, "is_today": d == today}
-            for d, s in services.statuses(client, start, today).items()]
-    if current == 0:
-        text = "Начните серию сегодня"
-    elif current >= best:
-        text = "Это ваш рекорд!"
-    else:
-        left = best - current
-        text = (f"Ещё {left} {plural(left, 'день', 'дня', 'дней')} — и новый рекорд: "
-                f"{best} {plural(best, 'день', 'дня', 'дней')} подряд!")
-    return {"count": current, "unit": plural(current, "день", "дня", "дней"), "week": week, "text": text,
-            "label": f"Серия: {current} {plural(current, 'день', 'дня', 'дней')} подряд"}
+    week = services.statuses(client, date.fromordinal(today.toordinal() - 6), today)
+    counted = sum(1 for status in week.values() if status in services.DONE_STATUSES)
+    return {
+        "count": current, "unit": f"{plural(current, 'день', 'дня', 'дней')} подряд",
+        "caption": services.streak_caption(current, best),
+        "bars": [{"status": status, "is_today": d == today} for d, status in week.items()],
+        "chart_label": "Последние 7 дней: " + ("все засчитаны" if counted == 7 else f"засчитано {counted} из 7"),
+    }
+
+
+def _day_label(d: date, status: str, is_today: bool) -> str:
+    """Подпись дня для экранного диктора: «3 ноября, ДЗ сдано», «9 ноября, сегодня», «10 ноября»."""
+    parts = [day_month(d)]
+    if is_today:
+        parts.append("сегодня")
+    if status in STATUS_LABELS:
+        parts.append(STATUS_LABELS[status])
+    return ", ".join(parts)
 
 
 def _calendar(client, month: date, today: date) -> dict:
@@ -72,8 +81,20 @@ def _calendar(client, month: date, today: date) -> dict:
     for d, status in result.items():
         if status in counts:
             counts[status] += 1
-        cells.append({"n": d.day, "status": status, "is_today": d == today})
+        cells.append({"n": d.day, "status": status, "is_today": d == today,
+                      "label": _day_label(d, status, d == today)})
     return {"title": f"{MONTHS_NOM[month.month - 1]} {month.year}", "cells": cells, "counts": counts}
+
+
+def _tiles(client, start: date, end: date) -> dict:
+    """Плитки итогов: «5 из 6 ДЗ сдано», «2 тренировки», «1 пропуск» (склонение по числу)."""
+    summary = services.period_summary(client, start, end)
+    done, total = services.hw_ratio(client, start, end)
+    return {
+        "hw": f"{done} из {total}",
+        "training": summary["training"], "training_label": plural(summary["training"], "тренировка", "тренировки", "тренировок"),
+        "missed": summary["missed"], "missed_label": plural(summary["missed"], "пропуск", "пропуска", "пропусков"),
+    }
 
 
 def _progress_context(request, client) -> dict:
@@ -115,7 +136,7 @@ def _progress_context(request, client) -> dict:
         "current_month_label": MONTHS_NOM[this_month.month - 1],
         "month_options": options, "from_value": from_value, "to_value": to_value,
         "period_label": period_label,
-        "summary": services.period_summary(client, period_start, period_end),
+        "tiles": _tiles(client, period_start, period_end),
         "calendars": [_calendar(client, m, today) for m in months],
         "weekdays": WEEKDAYS_SHORT,
     }
