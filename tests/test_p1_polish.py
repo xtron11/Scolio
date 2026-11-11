@@ -62,10 +62,11 @@ def make(user, kind=K.SLOTS_OPENED, text="Открыта запись", actor=""
 
 def test_coach_card_has_whatsapp_but_no_call(logged, coach_user):
     html = logged.get(reverse("client_settings")).content.decode()
-    m = re.search(r'<a[^>]*href="https://wa\.me/77019998877"[^>]*>\s*Написать в WhatsApp\s*</a>', html)
+    # C04: строка «Написать инструктору — Алия, WhatsApp» (макет 12)
+    m = re.search(r'<a[^>]*href="https://wa\.me/77019998877"[^>]*>\s*<span>Написать инструктору</span>', html)
     assert m, "нет ссылки WhatsApp"
     link = m.group(0)
-    assert 'target="_blank"' in link and 'rel="noopener"' in link and "btn--secondary" in link
+    assert 'target="_blank"' in link and 'rel="noopener"' in link
     assert "Позвонить" not in html and "tel:" not in html
     assert "Если нужно изменить данные" not in html
 
@@ -132,7 +133,7 @@ def test_coach_settings_page_has_clock(coach, coach_user):
 def test_client_clock_still_remind(logged, client_user):
     html = logged.get(reverse("client_settings")).content.decode()
     assert 'name="remind_custom"' in html and 'hx-target="#remind-times"' in html
-    assert re.search(r'clock__title">\s*Напоминать о ДЗ в', html)
+    assert re.search(r'clock__title">\s*Напоминать о домашке в', html)
 
 
 def test_morning_summary_runs_at_custom_time(coach_user, clock):

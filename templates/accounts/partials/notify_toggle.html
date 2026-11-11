@@ -2,7 +2,7 @@
 Строка-переключатель уведомлений; сохраняется сразу (HTMX, ответ заменяет всю строку).
 Шлёт видимое значение: field=<поле> и on=1, если включён (нет on — выключен); сервер присваивает, а не переворачивает.
 Форма переключателя обнимает только сам переключатель: кнопки Telegram — отдельные формы рядом (вложенных форм нет).
-Контекст: t {field,title,sub,on}; profile (для строки notify_telegram — его telegram_chat_id);
+Контекст: t {field,title,sub,on} (пустой sub — без подписи); profile (для строки notify_telegram — его telegram_chat_id);
 toggle_action — URL формы (по умолчанию client_notify_settings; у инструктора — свой).
 {% endcomment %}
 {% url 'client_notify_settings' as client_toggle_action %}
@@ -10,7 +10,7 @@ toggle_action — URL формы (по умолчанию client_notify_settings
 <div class="settings-row">
   <div class="settings-row__text">
     <span class="settings-row__title" id="toggle-{{ t.field }}">{{ t.title }}</span>
-    <span class="settings-row__sub">{{ t.sub }}</span>
+    {% if t.sub %}<span class="settings-row__sub">{{ t.sub }}</span>{% endif %}
     {% if t.field == "notify_telegram" %}
       {% if profile.telegram_chat_id %}
         {% include "accounts/partials/telegram_disconnect.html" %}

@@ -2,14 +2,16 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
-from django.contrib.auth.forms import PasswordChangeForm
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_http_methods, require_POST
 
 from core import timeutil
+from core.grammar import dative_name, pronoun
 from core.htmx import hx_toast, is_htmx
 from core.phone import format_phone, wa_digits
 from homework import services as homework_services
@@ -23,13 +25,13 @@ from stats import services as stats_services
 from . import services
 from .avatar import delete_avatar, save_avatar
 from .decorators import client_required, coach_required, role_home
-from .forms import AvatarForm, ClientDataForm, CoachPasswordForm, CoachProfileForm, LoginForm, NewClientForm
+from .forms import AvatarForm, ClientDataForm, ClientPasswordForm, CoachPasswordForm, CoachProfileForm, LoginForm, NewClientForm
 from .models import ClientProfile, LessonType, User
 
 NOTIFY_TOGGLES = [
     ("notify_telegram", "Дублировать в Telegram", "Все уведомления придут и в бот"),
-    ("notify_lesson_reminder", "Напоминать о тренировке", "Накануне вечером"),
-    ("notify_new_slots", "Новая запись открыта", "Когда инструктор создаёт тренировки"),
+    ("notify_lesson_reminder", "Напоминать о тренировке накануне", ""),
+    ("notify_new_slots", "Сообщать о новых окнах", ""),
 ]
 NOTIFY_FIELDS = tuple(f for f, _, _ in NOTIFY_TOGGLES)
 
@@ -145,14 +147,23 @@ def _remind_ctx(profile):
     return {"profile": profile, "remind_times": sorted(profile.remind_options or [])}
 
 
+def joined_label(user) -> str:
+    """«В Scolio с 2 сентября»; год — только если не текущий."""
+    d = timezone.localtime(user.date_joined).date()
+    text = f"В Scolio с {dates.day_month(d)}"
+    return text if d.year == timeutil.today().year else f"{text} {d.year}"
+
+
 def _settings_context(request, **extra):
     profile = client_profile(request.user)
     coach = services.get_coach()
     ctx = {
-        "toggles": [toggle_row(profile, f) for f in NOTIFY_FIELDS],
+        # Telegram на экране — своя строка (макет 12), здесь только переключатели напоминаний
+        "toggles": [toggle_row(profile, f) for f in NOTIFY_FIELDS if f != "notify_telegram"],
+        "telegram": toggle_row(profile, "notify_telegram"),
         "coach": coach,
         "coach_wa": wa_digits(coach.phone) if coach else "",
-        "password_form": PasswordChangeForm(request.user),
+        "joined": joined_label(request.user),
         "avatar_error": None,
         **_remind_ctx(profile),
     }
@@ -222,19 +233,33 @@ def client_notify_settings(request):
     return hx_toast(resp, toast) if toast else resp
 
 
+PASSWORD_CHANGED = "Пароль изменён"
+
+
+def password_hint(coach) -> str:
+    """Подсказка под формой пароля: «… Напишите Алие — она сбросит его и пришлёт новый.»"""
+    if coach is None:
+        return "Забыли текущий пароль? Напишите инструктору — пароль сбросят и пришлют новый."
+    return (f"Забыли текущий пароль? Напишите {dative_name(coach)} — {pronoun(coach)} "
+            "сбросит его и пришлёт новый.")
+
+
+@sensitive_post_parameters("old_password", "new_password1", "new_password2")
 @client_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def client_password(request):
-    """HTMX: смена пароля (старый + новый дважды); сессия сохраняется."""
-    form = PasswordChangeForm(request.user, request.POST)
-    saved = form.is_valid()
-    if saved:
-        form.save()
-        update_session_auth_hash(request, form.user)
-        form = PasswordChangeForm(request.user)
-    response = render(request, "accounts/partials/password_form.html",
-                      {"password_form": form, "password_saved": saved, "password_open": True})
-    return hx_toast(response, "Пароль изменён") if saved else response
+    """GET — страница «Сменить пароль»; POST — смена (ClientPasswordForm): успех — сессия сохраняется,
+    возврат в Настройки с тостом; ошибки — та же страница (400), введённые пароли не возвращаются."""
+    form = ClientPasswordForm(request.user, request.POST if request.method == "POST" else None)
+    if form.is_bound:
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, form.user)
+            messages.success(request, PASSWORD_CHANGED)
+            return redirect("client_settings")
+    return render(request, "accounts/password.html",
+                  {"form": form, "hint": password_hint(services.get_coach())},
+                  status=400 if form.is_bound else 200)
 
 
 # ---------- клиенты у инструктора ----------

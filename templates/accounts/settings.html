@@ -1,106 +1,73 @@
 {% extends "client/base.html" %}
 {% load static ui %}
+{% comment %}
+«Настройки» клиентки (макет v3/12). Шапка — общая из client/base.html (логотип + тёмная «Закрыть настройки»).
+Своё время — шторка-циферблат (макет 03, clock_dialog.html), выход — шторка (макет 05, logout_sheet.html).
+{% endcomment %}
 {% block title %}Настройки · Scolio{% endblock %}
 {% block content %}
-<div class="row settings-head">
-  <a href="{% url 'client_booking' %}" class="icon-btn" aria-label="Назад">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-  </a>
-  <h1 class="page-title settings-head__title">Настройки</h1>
-</div>
+<h1 class="set-title">Настройки</h1>
 
 {% with u=request.user %}
-<section class="card card--settings">
-  <div class="row profile-head">
-    <span class="avatar avatar--xl"{% if u.avatar %} role="img" aria-label="Фото профиля"{% endif %}>{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="">{% else %}{{ u.initials }}{% endif %}</span>
-    <div class="stack profile-head__body">
-      <span class="profile-head__name">{{ u.full_name }}</span>
-      <div class="row profile-head__actions">
-        <form method="post" action="{% url 'client_avatar' %}" enctype="multipart/form-data">
-          {% csrf_token %}
-          <label class="btn btn--outline btn--sm file-btn">
-            {% if u.avatar %}Сменить фото{% else %}Загрузить фото{% endif %}
-            <input type="file" name="avatar" accept="image/jpeg,image/png" class="visually-hidden" data-autosubmit>
-          </label>
-          <noscript><button type="submit" class="btn btn--sm btn--secondary">Отправить</button></noscript>
-        </form>
-        {% if u.avatar %}
-          <form method="post" action="{% url 'client_avatar_delete' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn--sm btn--ghost">Удалить</button>
-          </form>
-        {% endif %}
-      </div>
-      {% if avatar_error %}<span class="field__error" role="alert">{{ avatar_error }}</span>{% endif %}
-    </div>
+<section class="set-profile" aria-label="Профиль">
+  <form class="set-profile__photo" method="post" action="{% url 'client_avatar' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label class="set-avatar">
+      <span class="set-avatar__img">{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="">{% else %}{{ u.initials }}{% endif %}</span>
+      <span class="set-avatar__plus" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <input type="file" name="avatar" accept="image/jpeg,image/png" class="visually-hidden" aria-label="Сменить фото" data-autosubmit>
+    </label>
+    <noscript><button type="submit" class="btn btn--sm btn--secondary">Отправить</button></noscript>
+  </form>
+  <div class="set-profile__body">
+    <span class="set-profile__name">{{ u.display_name }}</span>
+    <span class="set-profile__phone">{{ u.phone|phone }}</span>
+    <span class="set-profile__since">{{ joined }}</span>
+    {% if u.avatar %}
+      <form method="post" action="{% url 'client_avatar_delete' %}">
+        {% csrf_token %}
+        <button type="submit" class="set-profile__delete">Удалить фото</button>
+      </form>
+    {% endif %}
+    {% if avatar_error %}<span class="set-profile__error" role="alert">{{ avatar_error }}</span>{% endif %}
   </div>
-  <div class="info-rows">
-    <div class="info-row"><span class="info-row__label">Фамилия и имя</span><span class="info-row__value">{{ u.full_name }}</span></div>
-    <div class="info-row"><span class="info-row__label">Телефон</span><span class="info-row__value">{{ u.phone|phone }}</span></div>
-    <div class="info-row"><span class="info-row__label">Аккаунт создан</span><span class="info-row__value">{{ u.date_joined|date:"j E Y" }}</span></div>
-  </div>
-  <span class="tiny muted">Имя и телефон меняет инструктор</span>
 </section>
 {% endwith %}
 
-<section class="stack settings-group">
-  <h2 class="eyebrow settings-group__title">Уведомления</h2>
-  <div class="card settings-list">
-    {% for t in toggles %}{% include "accounts/partials/notify_toggle.html" %}{% endfor %}
-    <div class="settings-row settings-row--column">
-      <div class="settings-row__text">
-        <span class="settings-row__title">Напоминать о ДЗ в</span>
-        <span class="settings-row__sub">Только если ДЗ не сдано и не было тренировки</span>
-      </div>
-      {% include "accounts/partials/remind_times.html" %}
-      <button type="button" class="btn btn--outline remind-custom" data-clock-open aria-haspopup="dialog" hidden>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        Выбрать своё время
-      </button>
-      <noscript>
-        <form class="row remind-noscript" method="post" action="{% url 'client_notify_settings' %}">
-          {% csrf_token %}
-          <label class="visually-hidden" for="remind-custom-time">Своё время</label>
-          <input class="input" id="remind-custom-time" type="time" name="remind_custom" step="300" required>
-          <button type="submit" class="btn btn--secondary">Добавить</button>
-        </form>
-      </noscript>
-      <span class="tiny muted">Можно держать до 3 вариантов — новое время заменит самое старое из них</span>
-    </div>
+<h2 class="set-heading">Уведомления</h2>
+<div class="set-list">
+  {% include "accounts/partials/client_telegram_row.html" with t=telegram %}
+  {% for t in toggles %}{% include "accounts/partials/notify_toggle.html" %}{% endfor %}
+  <div class="settings-row settings-row--column set-remind">
+    <span class="settings-row__title">Напоминать о домашке</span>
+    {% include "accounts/partials/remind_times.html" %}
+    <noscript>
+      <form class="row remind-noscript" method="post" action="{% url 'client_notify_settings' %}">
+        {% csrf_token %}
+        <label class="visually-hidden" for="remind-custom-time">Своё время</label>
+        <input class="input" id="remind-custom-time" type="time" name="remind_custom" step="300" required>
+        <button type="submit" class="btn btn--secondary">Добавить</button>
+      </form>
+    </noscript>
   </div>
-</section>
+  <a class="set-link" href="{% url 'client_password' %}">Сменить пароль</a>
+  {% if coach and coach_wa %}
+    <a class="set-link set-link--split" href="https://wa.me/{{ coach_wa }}" target="_blank" rel="noopener">
+      <span>Написать инструктору</span>
+      <span class="set-link__end">
+        {# фото инструктора — его обещает экран настроек инструктора («Фото видят клиенты в своих настройках») #}
+        {% if coach.avatar %}<span class="set-link__avatar" role="img" aria-label="Фото инструктора"><img src="{{ coach.avatar.url }}" alt=""></span>{% endif %}
+        <span class="set-link__note">{{ coach.first_name }}, WhatsApp</span>
+      </span>
+    </a>
+  {% endif %}
+  <button type="button" class="set-link set-link--danger" data-sheet-open="logout-sheet" aria-haspopup="dialog">Выйти из аккаунта</button>
+</div>
 
-<section class="stack settings-group">
-  <h2 class="eyebrow settings-group__title">Безопасность</h2>
-  <div class="card settings-list">
-    <details class="pwd-details"{% if password_form.errors %} open{% endif %}>
-      <summary class="pwd-details__summary">
-        Сменить пароль
-        <svg class="pwd-details__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </summary>
-      {% include "accounts/partials/password_form.html" %}
-    </details>
-  </div>
-</section>
-
-{% if coach %}
-<section class="card coach-card" aria-label="Ваш инструктор">
-  <span class="avatar avatar--alt coach-card__avatar"{% if coach.avatar %} role="img" aria-label="Фото инструктора"{% endif %}>{% if coach.avatar %}<img src="{{ coach.avatar.url }}" alt="">{% else %}{{ coach.first_name|first|upper }}{% endif %}</span>
-  <div class="coach-card__body">
-    <span class="coach-card__label">Ваш инструктор</span>
-    <span class="coach-card__name">{{ coach.first_name }}</span>
-  </div>
-  {% if coach_wa %}<a class="btn btn--secondary coach-card__wa" href="https://wa.me/{{ coach_wa }}" target="_blank" rel="noopener">Написать в WhatsApp</a>{% endif %}
-</section>
-{% endif %}
-
-<button type="button" class="btn btn--danger btn--lg btn--block" data-sheet-open="logout-sheet">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
-  Выйти из аккаунта
-</button>
-{% url 'logout' as logout_url %}
-{% include "components/sheet.html" with id="logout-sheet" title="Точно выйти?" action=logout_url confirm_label="Выйти" cancel_label="Остаться" danger=True %}
-{% include "accounts/partials/clock_dialog.html" %}
+{% include "accounts/partials/logout_sheet.html" %}
+{% include "accounts/partials/clock_dialog.html" with clock_title="Напоминать о домашке в" clock_submit="Сохранить" clock_kbd_label="Ввести время с клавиатуры" %}
 {% endblock %}
 {% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>
 <script src="{% vstatic 'js/clock.js' %}" defer></script>{% endblock %}

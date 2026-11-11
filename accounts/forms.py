@@ -1,6 +1,9 @@
+import re
+
 from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import PasswordChangeForm
+from django.views.decorators.debug import sensitive_variables
 
 from core.phone import PHONE_ERROR, normalize_phone
 
@@ -109,4 +112,42 @@ class CoachPasswordForm(PasswordChangeForm):
 
     def clean(self):
         self.validate_password_for_user(self.user, "new_password1")
+        return forms.Form.clean(self)
+
+
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_TOO_SHORT = "Не меньше 8 символов"
+PASSWORD_NO_DIGIT = "Нужна хотя бы одна цифра"
+PASSWORD_MISMATCH = "Пароли не совпадают"
+PASSWORD_INCORRECT = "Неверный текущий пароль"
+_DIGIT = re.compile(r"[0-9]")
+
+
+class ClientPasswordForm(PasswordChangeForm):
+    """Смена пароля клиенткой (макет 04): не меньше 8 символов и хотя бы одна цифра — те же правила,
+    что у живого чек-листа на странице. Правила только для клиентки: пароли, которые выдаёт инструктор,
+    и createcoach их не проверяют."""
+
+    error_messages = {
+        **PasswordChangeForm.error_messages,
+        "password_mismatch": PASSWORD_MISMATCH,
+        "password_incorrect": PASSWORD_INCORRECT,
+    }
+
+    @sensitive_variables("password")
+    def clean_new_password1(self):
+        password = self.cleaned_data["new_password1"]
+        errors = []
+        if len(password) < PASSWORD_MIN_LENGTH:
+            errors.append(forms.ValidationError(PASSWORD_TOO_SHORT, code="password_too_short"))
+        if not _DIGIT.search(password):
+            errors.append(forms.ValidationError(PASSWORD_NO_DIGIT, code="password_no_digit"))
+        if errors:
+            raise forms.ValidationError(errors)
+        return password
+
+    def clean(self):
+        self.validate_passwords("new_password1", "new_password2")
+        if not self.has_error("new_password1"):  # общие валидаторы Django — только для пароля по нашим правилам
+            self.validate_password_for_user(self.user, "new_password2")
         return forms.Form.clean(self)

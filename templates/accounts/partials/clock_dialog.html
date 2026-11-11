@@ -3,7 +3,8 @@
 Числа на циферблате рисует static/js/clock.js; «ОК» шлёт <clock_field>=ЧЧ:ММ через HTMX, ответ заменяет clock_target.
 Параметры include (по умолчанию — напоминание клиента о ДЗ): clock_action (URL формы), clock_field (имя поля),
 clock_target (группа кнопок времени, оттуда же берётся выбранное время), clock_title, clock_label (aria-label),
-clock_hh (час по умолчанию, когда выбрано «Выкл.»).
+clock_hh (час по умолчанию, когда выбрано «Выкл.»), clock_submit (кнопка сохранения, по умолчанию «ОК»),
+clock_kbd_label (aria-label кнопки ввода цифрами, по умолчанию «Ввести цифрами»).
 {% endcomment %}
 {% url 'client_notify_settings' as default_clock_action %}
 {% with action=clock_action|default:default_clock_action target=clock_target|default:"#remind-times" hh=clock_hh|default:"20" %}
@@ -46,13 +47,13 @@ clock_hh (час по умолчанию, когда выбрано «Выкл.�
       </div>
     </div>
     <div class="clock__actions">
-      <button type="button" class="icon-btn icon-btn--flat clock__kbd" data-clock-kbd aria-pressed="false" aria-label="Ввести цифрами">
+      <button type="button" class="icon-btn icon-btn--flat clock__kbd" data-clock-kbd aria-pressed="false" aria-label="{{ clock_kbd_label|default:'Ввести цифрами' }}">
         <svg class="clock__kbd-icon clock__kbd-icon--keys" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
         <svg class="clock__kbd-icon clock__kbd-icon--dial" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       </button>
       <span class="clock__spacer"></span>
       <button type="button" class="btn btn--ghost clock__btn" data-clock-cancel>Отмена</button>
-      <button type="submit" class="btn btn--primary clock__btn">ОК</button>
+      <button type="submit" class="btn btn--primary clock__btn">{{ clock_submit|default:"ОК" }}</button>
     </div>
   </form>
 </div>

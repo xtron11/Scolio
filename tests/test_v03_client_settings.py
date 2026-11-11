@@ -85,9 +85,9 @@ def test_settings_show_sorted_options_off_and_custom_button(logged, client_user)
     i17, i20, i21, ioff = (html.index(f'value="{v}"') for v in ("17:00", "20:00", "21:00", "off"))
     assert i17 < i20 < i21 < ioff  # кнопки отсортированы по времени, «Выкл.» последней
     assert 'value="19:00"' not in html
-    assert "Выбрать своё время" in html
-    assert "Можно держать до 3 вариантов — новое время заменит самое старое из них" in html
-    assert 'role="dialog"' in html and "Напоминать о ДЗ в" in html
+    assert re.search(r'data-clock-open[^>]*>Своё<', html)  # C04: «Своё» — в ряду вариантов, перед «Выкл.»
+    assert html.index(">Своё<") < ioff
+    assert 'role="dialog"' in html and "Напоминать о домашке в" in html
     assert 'type="time"' in html and 'step="300"' in html and "Добавить" in html  # <noscript>-запасной путь
 
 
@@ -149,7 +149,7 @@ def test_toggle_assigns_value_two_tabs_agree(logged, client_user, field):
 
 def test_coach_card_photo_name_and_whatsapp_only(logged, coach_user):
     html = logged.get(reverse("client_settings")).content.decode()
-    assert "Ваш инструктор" in html and "Алия" in html
+    assert "Написать инструктору" in html and "Алия, WhatsApp" in html
     assert "Позвонить" not in html and "tel:" not in html
     assert html.count("wa.me") == 1  # P1: «Написать в WhatsApp» вернули
     assert "Если нужно изменить данные" not in html

@@ -1,5 +1,6 @@
 """Таск 02: настройки клиента — аватар, уведомления, пароль, контакт инструктора, выход."""
 import io
+import re
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -30,14 +31,14 @@ def logged(client, client_user):
 
 def test_settings_page_shows_readonly_data(logged, client_user, coach_user):
     html = logged.get(reverse("client_settings")).content.decode()
-    assert "Сапарова Айгерим" in html and "+7 701 111 22 33" in html
-    assert "Аккаунт создан" in html and "Имя и телефон меняет инструктор" in html
+    assert "Айгерим Сапарова" in html and "+7 701 111 22 33" in html  # C04: «Имя Фамилия», как в макете 12
+    assert "В Scolio с " in html
     assert 'name="last_name"' not in html  # данные только для чтения
     assert ">АС<" in html  # без аватара — инициалы
-    # карточка инструктора из БД (V03: только фото/инициал и имя)
-    assert "Ваш инструктор" in html and "Алия" in html
+    # строка инструктора из БД (C04: «Написать инструктору — Алия, WhatsApp»)
+    assert "Написать инструктору" in html and "Алия, WhatsApp" in html
     # выход через шторку подтверждения
-    assert "Выйти из аккаунта" in html and "Точно выйти?" in html
+    assert "Выйти из аккаунта" in html and "Выйти из аккаунта?" in html
     assert f'action="{reverse("logout")}"' in html
 
 
@@ -133,28 +134,30 @@ def test_remind_time_saved(logged, client_user):
 
 def test_telegram_without_link_shows_connect_place(logged):
     html = logged.get(reverse("client_settings")).content.decode()
-    assert "Подключить Telegram" in html
+    assert re.search(r">\s*Подключить\s*<", html) and "Не подключён" in html
 
 
 def test_telegram_linked_hides_connect(logged, client_user):
     ClientProfile.objects.filter(user=client_user).update(telegram_chat_id=12345)
     html = logged.get(reverse("client_settings")).content.decode()
-    assert "Подключить Telegram" not in html
+    assert not re.search(r">\s*Подключить\s*<", html) and "Не подключён" not in html
 
 
 def test_change_password_keeps_session(logged, client_user):
     resp = logged.post(reverse("client_password"), {
         "old_password": "secret-pass", "new_password1": "new-pass-77", "new_password2": "new-pass-77"})
-    assert "Пароль изменён" in resp.content.decode()
+    assert resp.status_code == 302 and resp.url == reverse("client_settings")
     client_user.refresh_from_db()
     assert client_user.check_password("new-pass-77")
-    assert logged.get(reverse("client_settings")).status_code == 200  # сессия жива
+    settings_page = logged.get(reverse("client_settings"))
+    assert settings_page.status_code == 200  # сессия жива
+    assert "Пароль изменён" in settings_page.content.decode()
 
 
 def test_change_password_errors_in_russian(logged, client_user):
     html = logged.post(reverse("client_password"), {
         "old_password": "wrong", "new_password1": "new-pass-77", "new_password2": "other-pass"}).content.decode()
-    assert "Ваш старый пароль введен неправильно" in html
+    assert "Неверный текущий пароль" in html
     client_user.refresh_from_db()
     assert client_user.check_password("secret-pass")
 
@@ -167,8 +170,9 @@ def test_coach_cannot_open_client_settings(client, coach_user):
 def test_telegram_disconnect_button_visible_only_when_linked(logged, client_user):
     url = reverse("client_settings")
     html = logged.get(url).content.decode()
-    assert "Отключить Telegram" not in html and "Подключить Telegram" in html
+    on, off = re.compile(r">\s*Отключить\s*<"), re.compile(r">\s*Подключить\s*<")
+    assert not on.search(html) and off.search(html)
     ClientProfile.objects.filter(user=client_user).update(telegram_chat_id=555)
     html = logged.get(url).content.decode()
-    assert "Отключить Telegram" in html and "Подключить Telegram" not in html
+    assert on.search(html) and not off.search(html)
     assert reverse("telegram_unlink") in html

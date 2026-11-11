@@ -150,3 +150,12 @@
 - `stats.views._streak_card` → `{count, unit, caption, bars, chart_label}`; в контексте прогресса `tiles` вместо `summary`.
 - `homework.js`: `[data-hw-cancel]` (отмена загрузки), `[data-hw-meta]`, `[data-hw-percent]`, `[data-hw-play]`. Отмена загрузки проверена только разметкой — **её стоит пройти в e2e (таск 05)**.
 - На Домашках убраны плитки серии и «ждут проверки», на Прогрессе — заголовок «Мой прогресс» (остался скрытым h1) и легенда календаря: их нет в макете. Блок Telegram внизу ленты уведомлений оставлен.
+
+### 04 построил
+
+- `accounts.forms.ClientPasswordForm(PasswordChangeForm)` + константы `PASSWORD_MIN_LENGTH`, `PASSWORD_TOO_SHORT`, `PASSWORD_NO_DIGIT`, `PASSWORD_MISMATCH`, `PASSWORD_INCORRECT`.
+- `client_password` (`/settings/password/`): GET — страница; POST — 400 с ошибками или 302 → `client_settings` + тост «Пароль изменён»; `sensitive_post_parameters`.
+- `accounts.views.password_hint(coach)`, `joined_label(user)`, `PASSWORD_CHANGED`; в контексте Настроек `telegram` (dict строки), `joined`.
+- `NOTIFY_TOGGLES`: «Напоминать о тренировке накануне», «Сообщать о новых окнах». `clock_dialog.html` принимает `clock_submit` (по умолчанию «ОК») и `clock_kbd_label`; `clock.js` открывается делегированным кликом по `[data-clock-open]`.
+- Хуки `accounts.js`: `[data-pwd-form]`, `[data-pwd-new]`, `[data-pwd-eye]` (`data-shown`), `[data-pwd-rule="length|digit"]` (`data-ok`), `[data-pwd-repeat]`, `[data-pwd-mismatch]`, `[data-pwd-server-error]`. Шторка выхода — `accounts/partials/logout_sheet.html` (id `logout-sheet`).
+- Сохранение своего времени из циферблата в браузере не нажималось — **пройти в e2e (таск 05)**.

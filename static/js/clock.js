@@ -1,12 +1,18 @@
 /* Циферблат «Выбрать своё время» (напоминание клиента о ДЗ, утренняя сводка инструктора): часы → минуты (шаг 5),
-   ввод цифрами, «ОК» — HTMX-POST своего поля. Источник выбранного времени — data-clock-source, час по умолчанию — data-clock-default. */
+   ввод цифрами, «ОК»/«Сохранить» — HTMX-POST своего поля. Источник выбранного времени — data-clock-source, час по умолчанию — data-clock-default. */
 (function () {
   "use strict";
 
   var root = document.querySelector("[data-clock]");
-  var opener = document.querySelector("[data-clock-open]");
-  if (!root || !opener) return;
-  opener.hidden = false; // без JS кнопки нет — работает <noscript>-поле
+  if (!root || !document.querySelector("[data-clock-open]")) return;
+
+  // Без JS кнопки нет — работает <noscript>-поле. Кнопка может приехать в HTMX-ответе (у клиентки «Своё»
+  // живёт внутри #remind-times), поэтому показываем после каждой вставки, а открытие — делегированием.
+  function showOpeners() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-clock-open]"), function (b) { b.hidden = false; });
+  }
+  showOpeners();
+  document.addEventListener("htmx:afterSwap", showOpeners);
 
   var form = root.querySelector("form");
   var dial = root.querySelector("[data-clock-dial]");
@@ -20,6 +26,7 @@
   var kbdBtn = root.querySelector("[data-clock-kbd]");
   var hourInput = root.querySelector('[data-clock-input="hours"]');
   var minuteInput = root.querySelector('[data-clock-input="minutes"]');
+  var kbdLabel = kbdBtn.getAttribute("aria-label") || "Ввести цифрами"; // подпись — из шаблона (у клиентки своя)
 
   var OUTER = 0.84; // радиус внешнего кольца (доля половины циферблата)
   var INNER = 0.54; // внутреннее кольцо 13–23 и 00
@@ -105,7 +112,7 @@
     dialView.hidden = on;
     inputsView.hidden = !on;
     kbdBtn.setAttribute("aria-pressed", String(on));
-    kbdBtn.setAttribute("aria-label", on ? "Выбрать на циферблате" : "Ввести цифрами");
+    kbdBtn.setAttribute("aria-label", on ? "Выбрать на циферблате" : kbdLabel);
     if (on) {
       hourInput.value = pad(state.h);
       minuteInput.value = pad(state.m);
@@ -155,7 +162,9 @@
     valueInput.value = pad(state.h) + ":" + pad(state.m);
   }
 
-  opener.addEventListener("click", open);
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-clock-open]")) open();
+  });
 
   root.addEventListener("click", function (e) {
     if (e.target === root) return close(); // клик по затемнению

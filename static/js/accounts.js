@@ -1,4 +1,4 @@
-/* Аккаунты: «Сгенерировать» пароль, «Скопировать» текст, автозагрузка аватара. Делегирование — работает и для HTMX-фрагментов. */
+/* Аккаунты: «Сгенерировать» пароль, «Скопировать» текст, автозагрузка аватара, страница «Сменить пароль» (глаз, чек-лист). Делегирование — работает и для HTMX-фрагментов. */
 (function () {
   "use strict";
 
@@ -51,4 +51,57 @@
       e.target.form.submit();
     }
   });
+
+  // «Сменить пароль» клиентки: глаз показывает/скрывает новый пароль; чек-лист и «Пароли не совпадают» — по вводу.
+  // Те же правила проверяет сервер (accounts.forms.ClientPasswordForm); здесь только подсказка.
+  var pwdForm = document.querySelector("[data-pwd-form]");
+  if (pwdForm) {
+    var newInput = pwdForm.querySelector("[data-pwd-new]");
+    var repeatInput = pwdForm.querySelector("[data-pwd-repeat]");
+    var mismatch = pwdForm.querySelector("[data-pwd-mismatch]");
+    var rules = {
+      length: function (v) { return v.length >= 8; },
+      digit: function (v) { return /[0-9]/.test(v); }
+    };
+
+    var checkRules = function () {
+      var v = newInput.value;
+      Array.prototype.forEach.call(pwdForm.querySelectorAll("[data-pwd-rule]"), function (el) {
+        var rule = rules[el.getAttribute("data-pwd-rule")];
+        el.setAttribute("data-ok", String(!!(rule && rule(v))));
+      });
+    };
+
+    var checkRepeat = function () {
+      var differs = repeatInput.value !== "" && repeatInput.value !== newInput.value;
+      mismatch.hidden = !differs;
+      repeatInput.closest("[data-pwd-repeat-field]").classList.toggle("pwd-field--invalid", differs);
+      if (differs) repeatInput.setAttribute("aria-invalid", "true");
+      else repeatInput.removeAttribute("aria-invalid");
+      Array.prototype.forEach.call(pwdForm.querySelectorAll("[data-pwd-server-error]"), function (el) {
+        el.hidden = true; // ответ сервера устарел — дальше подсказывает живая проверка
+      });
+    };
+
+    newInput.addEventListener("input", function () {
+      checkRules();
+      if (repeatInput.value) checkRepeat();
+    });
+    repeatInput.addEventListener("input", checkRepeat);
+    checkRules();
+
+    pwdForm.addEventListener("click", function (e) {
+      var eye = e.target.closest("[data-pwd-eye]");
+      if (!eye) return;
+      var input = document.getElementById(eye.getAttribute("aria-controls"));
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      eye.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+      eye.setAttribute("data-shown", String(show));
+    });
+
+    pwdForm.addEventListener("submit", function () {
+      newInput.type = "password"; // браузер не сохраняет открытый пароль как текст в автозаполнении
+    });
+  }
 })();
