@@ -145,9 +145,14 @@ def _create_booking(client, slot) -> Booking:
         raise BookingError("На один день можно записаться только один раз.")
 
 
+def cancel_deadline_for(d: date) -> datetime:
+    """Срок отмены тренировки в день d: 23:59 накануне (Алматы)."""
+    return timeutil.local_dt(d - timedelta(days=1), time(23, 59))
+
+
 def cancel_deadline(booking) -> datetime:
     """23:59 дня накануне тренировки (Алматы)."""
-    return timeutil.local_dt(booking.date - timedelta(days=1), time(23, 59))
+    return cancel_deadline_for(booking.date)
 
 
 def can_client_cancel(booking) -> bool:

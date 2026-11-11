@@ -65,7 +65,8 @@ def _pick_texts(slot, today):
     title = f"{dates.WEEKDAYS_SHORT[d.weekday()]} {dates.day_month(d)}, {dates.hm(slot.start_time)}"
     if d == today:
         return title, f"{_minutes(slot)} мин · отменить нельзя"
-    return title, f"{_minutes(slot)} мин · отмена до 23:59 {dates.day_month(d - timedelta(days=1))}"
+    deadline = services.cancel_deadline_for(d)
+    return title, f"{_minutes(slot)} мин · отмена до {dates.hm(deadline.time())} {dates.day_month(deadline.date())}"
 
 
 def _action(name, pk, source, day=None):
@@ -82,8 +83,10 @@ def book_sheet_context(client, slot, source="booking", day=None) -> dict:
     if d == today:
         cancel_text = "Тренировка сегодня — после записи отменить её уже будет нельзя."
     else:
-        before = d - timedelta(days=1)
-        cancel_text = f"Отменить можно до 23:59 {dates.weekday_acc(before)}, {dates.day_month(before)}."
+        deadline = services.cancel_deadline_for(d)
+        before = deadline.date()
+        cancel_text = (f"Отменить можно до {dates.hm(deadline.time())} "
+                       f"{dates.weekday_acc(before)}, {dates.day_month(before)}.")
     targets = {"booking": "#booking-board", "week": "#week-board", "home": "#home-windows"}
     return {
         "sheet_id": f"book-{slot.pk}", "action": _action("client_book", slot.pk, source, day),
@@ -95,6 +98,11 @@ def book_sheet_context(client, slot, source="booking", day=None) -> dict:
     }
 
 
+def _cancel_note(booking):
+    deadline = services.cancel_deadline(booking)
+    return f"отменить можно до {dates.hm(deadline.time())} {dates.day_month(deadline.date())}"
+
+
 def _upcoming_item(booking, source, day=None):
     today = timeutil.today()
     can = services.can_client_cancel(booking)
@@ -102,8 +110,7 @@ def _upcoming_item(booking, source, day=None):
     return {
         "booking": booking, "time": dates.hm(booking.slot.start_time),
         "when": f"Сегодня, {weekday.lower()}" if booking.date == today else dates.day_full(booking.date),
-        "note": (f"отменить можно до 23:59 {dates.day_month(booking.date - timedelta(days=1))}" if can
-                 else "отменить уже нельзя"),
+        "note": (_cancel_note(booking) if can else "отменить уже нельзя"),
         "can_cancel": can, "is_today": booking.date == today, "sheet_id": f"cancel-{booking.pk}",
         "action": _action("client_cancel", booking.pk, source, day),
         "day_full": dates.day_full(booking.date),
@@ -175,9 +182,10 @@ def _week_context(client):
         title = f"{dates.WEEKDAYS_FULL[d.weekday()]}, {d.day}"
         tickets = []
         for s in free:
+            dark = not any(day["tickets"] for day in days) and not tickets
             pick_title, pick_sub = _pick_texts(s, today)
             tickets.append({"slot": s, "time": dates.hm(s.start_time), "minutes": _minutes(s),
-                            "aria": f"{title}, {dates.hm(s.start_time)}",
+                            "aria": f"{title}, {dates.hm(s.start_time)}", "dark": dark,
                             "pick_title": pick_title, "pick_sub": pick_sub,
                             "sheet": book_sheet_context(client, s, "week")})
         days.append({

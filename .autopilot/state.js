@@ -13,7 +13,7 @@ window.STATE =
   "skillDir": "C:/Users/xtron/.claude/skills/autopilot",
   "baseCommit": "d62fdc9",
   "startedAt": "2026-11-11T03:12:53+05:00",
-  "updatedAt": "2026-11-11T11:28:50+05:00",
+  "updatedAt": "2026-11-11T11:45:02+05:00",
   "finishedAt": null,
   "stages": [
     {
@@ -48,12 +48,14 @@ window.STATE =
     },
     {
       "id": "build",
-      "status": "active",
-      "startedAt": "2026-11-11T10:42:19+05:00"
+      "status": "done",
+      "startedAt": "2026-11-11T10:42:19+05:00",
+      "finishedAt": "2026-11-11T11:37:53+05:00"
     },
     {
       "id": "review",
-      "status": "pending"
+      "status": "active",
+      "startedAt": "2026-11-11T11:37:53+05:00"
     },
     {
       "id": "final",
@@ -62,8 +64,8 @@ window.STATE =
   ],
   "requirements": {
     "total": 19,
-    "done": 16,
-    "inTicket": 3,
+    "done": 19,
+    "inTicket": 0,
     "inSpec": 0,
     "placeholder": 0,
     "deferred": 0,
@@ -104,18 +106,18 @@ window.STATE =
       "review": "да — фундамент",
       "model": "сильная",
       "status": "done",
-      "retries": 0,
-      "repairs": 1,
       "startedAt": "2026-11-11T10:42:33+05:00",
       "finishedAt": "2026-11-11T10:57:42+05:00",
+      "retries": 0,
+      "repairs": 1,
+      "repairFindings": [
+        "dative_name: женские имена на согласную без изменений"
+      ],
       "tests": {
         "passed": 638,
         "failed": 0
       },
-      "commit": "cc94924",
-      "repairFindings": [
-        "dative_name: женские имена на согласную без изменений"
-      ]
+      "commit": "cc94924"
     },
     {
       "id": "02",
@@ -151,10 +153,10 @@ window.STATE =
       "review": "нет",
       "model": "обычная",
       "status": "done",
-      "retries": 0,
-      "repairs": 0,
       "startedAt": "2026-11-11T10:54:13+05:00",
       "finishedAt": "2026-11-11T11:04:29+05:00",
+      "retries": 0,
+      "repairs": 0,
       "tests": {
         "passed": 679,
         "failed": 0
@@ -193,10 +195,10 @@ window.STATE =
       "review": "нет",
       "model": "обычная",
       "status": "done",
-      "retries": 0,
-      "repairs": 0,
       "startedAt": "2026-11-11T11:04:31+05:00",
       "finishedAt": "2026-11-11T11:15:22+05:00",
+      "retries": 0,
+      "repairs": 0,
       "tests": {
         "passed": 705,
         "failed": 0
@@ -230,10 +232,10 @@ window.STATE =
       "review": "да — пароли",
       "model": "сильная",
       "status": "done",
-      "retries": 0,
-      "repairs": 0,
       "startedAt": "2026-11-11T11:15:23+05:00",
       "finishedAt": "2026-11-11T11:28:49+05:00",
+      "retries": 0,
+      "repairs": 0,
       "tests": {
         "passed": 724,
         "failed": 0
@@ -263,14 +265,45 @@ window.STATE =
       ],
       "review": "нет",
       "model": "сильная",
+      "status": "done",
+      "startedAt": "2026-11-11T11:27:57+05:00",
+      "finishedAt": "2026-11-11T11:37:52+05:00",
+      "retries": 0,
+      "repairs": 0,
+      "tests": {
+        "passed": 746,
+        "failed": 0
+      },
+      "commit": "36a3540"
+    },
+    {
+      "id": "F1",
+      "title": "Ремонт ветки по код-ревью",
+      "requirements": [
+        "R02",
+        "R04",
+        "R05",
+        "R06"
+      ],
+      "blockedBy": [],
+      "wave": 6,
+      "zone": [
+        "schedule/services.py",
+        "schedule/views.py",
+        "templates/schedule/partials/week_board.html",
+        "static/css/app.css",
+        "tests/"
+      ],
+      "review": "да — ремонт ветки",
+      "model": "сильная",
       "status": "in-progress",
       "retries": 0,
       "repairs": 0,
-      "startedAt": "2026-11-11T11:27:57+05:00"
+      "startedAt": "2026-11-11T11:45:02+05:00"
     }
   ],
   "tests": {
-    "passed": 724,
+    "passed": 746,
     "failed": 0
   },
   "debt": {
@@ -334,9 +367,13 @@ window.STATE =
     "2026-11-11T11:27:56+05:00",
     "2026-11-11T11:27:57+05:00",
     "2026-11-11T11:28:49+05:00",
-    "2026-11-11T11:28:50+05:00"
+    "2026-11-11T11:28:50+05:00",
+    "2026-11-11T11:37:52+05:00",
+    "2026-11-11T11:37:53+05:00",
+    "2026-11-11T11:45:01+05:00",
+    "2026-11-11T11:45:02+05:00"
   ],
-  "rev": 35,
+  "rev": 40,
   "waiting": null,
   "waits": [
     {
@@ -597,6 +634,43 @@ window.STATE =
       "k": "add",
       "key": "concerns",
       "n": 3
+    },
+    {
+      "t": "2026-11-11T11:37:52+05:00",
+      "k": "ticket",
+      "ids": [
+        "05"
+      ],
+      "act": "done",
+      "tests": {
+        "passed": 746,
+        "failed": 0
+      }
+    },
+    {
+      "t": "2026-11-11T11:37:53+05:00",
+      "k": "stage",
+      "id": "review",
+      "act": "start"
+    },
+    {
+      "t": "2026-11-11T11:45:01+05:00",
+      "k": "tickets",
+      "n": 6
+    },
+    {
+      "t": "2026-11-11T11:45:01+05:00",
+      "k": "add",
+      "key": "report",
+      "n": 7
+    },
+    {
+      "t": "2026-11-11T11:45:02+05:00",
+      "k": "ticket",
+      "ids": [
+        "F1"
+      ],
+      "act": "start"
     }
   ],
   "reqList": [
@@ -673,17 +747,17 @@ window.STATE =
     {
       "id": "R15",
       "text": "«написал тесты для проверки работоспособности сайта»",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R16i",
       "text": "(подразумевается) всё, что клиент мог делать до смены дизайна, работает и после",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R17i",
       "text": "(подразумевается) «для клиента» — часть инструктора остаётся как есть",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R18i",
@@ -716,5 +790,14 @@ window.STATE =
       "problems": 0
     }
   },
-  "result": null
+  "result": null,
+  "report": [
+    "Карточка серии собрана в двух местах (Главная и Прогресс) — при будущей правке они могут разойтись",
+    "Если в базе нет инструктора, вместо имени показываются общие слова («Инструктор», «Отменено инструктором») — в обычной работе не видно",
+    "Смена пароля: ошибки общих проверок Django показываются под полем повтора и прячутся при вводе в него",
+    "Подбор текущего пароля на странице смены пароля не ограничен по попыткам — как и на входе (известный баг)",
+    "Экранный диктор читает меню как «Уведомления, 1 новых» — число не согласовано",
+    "На узком экране «Прочитать все» и «Очистить» переносятся под заголовок Уведомлений",
+    "Билеты «Вся неделя» не переключаются стрелками клавиатуры, только Tab"
+  ]
 }

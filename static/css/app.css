@@ -198,28 +198,6 @@ img { max-width: 100%; display: block; }
 }
 .divided > * + * { border-top: 1px solid var(--divider); }
 
-/* ---------- плашка-статус (крупная) ---------- */
-.notice {
-  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
-  color: var(--text); text-decoration: none;
-}
-a.notice:hover { color: var(--text); }
-.notice__icon {
-  width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-btn);
-  display: flex; align-items: center; justify-content: center;
-  background: var(--primary-light); color: var(--primary-dark);
-}
-.notice__body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.notice__title { font-size: 15px; font-weight: 700; }
-.notice__text { font-size: 13px; color: var(--text-2); }
-.notice__chevron { flex-shrink: 0; color: var(--text-2); }
-.notice--ok { border-color: var(--primary-border); }
-.notice--warn { border-color: var(--peach-border); }
-.notice--warn .notice__icon { background: var(--peach-light); color: var(--peach-text); }
-.notice--error { border-color: var(--danger); }
-.notice--error .notice__icon { background: var(--peach-light); color: var(--danger); }
-
 /* ---------- статус (маленькая плашка) ---------- */
 .status {
   display: inline-flex; align-items: center; gap: 6px;
@@ -228,7 +206,6 @@ a.notice:hover { color: var(--text); }
   background: var(--bg); color: var(--text-2);
 }
 .status--lg { padding: 10px 12px; border-radius: var(--radius-btn); font-size: 14px; }
-.status--plain { background: transparent; padding: 10px 12px; font-size: 14px; font-weight: 600; }
 .status--checked, .status--individual, .status--ok { background: var(--primary-light); color: var(--primary-dark); }
 .status--pending { background: var(--pending); color: var(--pending-text); }
 .status--training { background: var(--training); color: var(--training-text); }
@@ -400,7 +377,6 @@ body.sheet-open { overflow: hidden; }
   min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 20px;
 }
 .auth__card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px; }
-.auth__card .logo__name { font-size: 22px; }
 .auth__note { font-size: 13px; color: var(--text-2); text-align: center; line-height: 1.5; }
 
 /* ---------- оболочка клиента (телефон) ---------- */
