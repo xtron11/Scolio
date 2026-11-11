@@ -1677,3 +1677,20 @@ body.sheet-open { overflow: hidden; }
 }
 .shell-client .out-sheet__btn--danger { min-height: 56px; background: var(--danger); color: var(--ab-surface); font-weight: 700; font-size: 17px; }
 .shell-client .out-sheet__btn:focus-visible { outline: 2px solid var(--ab-green); outline-offset: 2px; }
+
+/* === F2: шапка «Уведомлений» клиентки в одну строку === */
+/* Заголовок (Unbounded 24px, ≈212px) не сжимается; справа «Прочитать все» и круглая «Очистить».
+   На 375px в 335px колонки всё это не помещается, поэтому у «Очистить» тап-зона --tap, а видимый круг 36px,
+   и блок чуть выступает в боковое поле. */
+.shell-client .notif-head { flex-wrap: nowrap; gap: 4px; }
+.shell-client .notif-head .page-title { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+.shell-client .notif-head__actions { flex: 0 1 auto; flex-wrap: nowrap; gap: 0; margin-right: -14px; }
+.shell-client .notif-head__actions .btn--link { min-height: var(--tap); padding: 0; font-size: 13px; white-space: nowrap; }
+.shell-client .notif-head__actions .notif-clear {
+  position: relative; width: var(--tap); padding: 0; border-radius: 50%; background: none; color: var(--ab-ink);
+  display: grid; place-items: center;
+}
+.shell-client .notif-head__actions .notif-clear::before {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--ab-bg);
+}
+.shell-client .notif-head__actions .notif-clear svg { position: relative; }
