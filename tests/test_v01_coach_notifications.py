@@ -142,9 +142,9 @@ def test_coach_opens_foreign_notification_404(coach, client_user):
 def test_client_cannot_open_coach_feed(client, client_user):
     client.force_login(client_user)
     resp = client.get(reverse("coach_notifications"))
-    assert resp.status_code == 302 and resp.url == reverse("client_booking")
+    assert resp.status_code == 302 and resp.url == reverse("client_home")
     resp = client.post(reverse("coach_notifications_read_all"))
-    assert resp.status_code == 302 and resp.url == reverse("client_booking")
+    assert resp.status_code == 302 and resp.url == reverse("client_home")
 
 
 def test_anonymous_redirected_to_login(client):

@@ -245,3 +245,12 @@ def clients_table(period_days: int = 30, kind: str = "all", laggards: bool = Fal
     rows.sort(key=lambda r: r["name"].lower())  # при равенстве ключа — по имени
     rows.sort(key=keys[sort], reverse=desc)
     return rows
+
+
+def streak_caption(count: int, best: int) -> str:
+    """Подпись под серией: «Ещё 2 — и новый рекорд» / «Это ваш рекорд!» / «Начните серию сегодня»."""
+    if count <= 0:
+        return "Начните серию сегодня"
+    if count >= best:
+        return "Это ваш рекорд!"
+    return f"Ещё {best - count} — и новый рекорд"

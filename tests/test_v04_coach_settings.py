@@ -190,6 +190,6 @@ def test_client_cannot_open_coach_settings_urls(client, client_user, name):
     url = reverse(name)
     assert url.startswith("/coach/settings/")
     for resp in (client.get(url), client.post(url, {"field": "notify_telegram", "first_name": "X"})):
-        assert resp.status_code == 302 and resp.url == reverse("client_booking")
+        assert resp.status_code == 302 and resp.url == reverse("client_home")
     assert not CoachSettings.objects.exists()
     assert User.objects.get(pk=client_user.pk).first_name == "Айгерим"

@@ -120,3 +120,13 @@
 - Отображение для клиентки — `notifications.display`: `CLIENT_KIND_DISPLAY` (заголовок, подпись действия по виду) и `client_groups(items) -> [(title, items)]` («Сегодня», «Вчера», «7 ноября»). `KIND_DISPLAY` и `coach_groups` инструктора не меняются.
 
 ## Что построили таски
+
+### 01 построил
+
+- URL `client_home` (`/home/`) → `accounts.views.client_home`; `role_home(client)` → `"client_home"`.
+- `accounts.views.day_card(client) -> {kind: training|hw_done|hw_needed|none, greeting, title, time?, text?, status?, checked?}`.
+- `templates/client/base.html`: блоки `topbar` / `content` / `bottom`; меню — `components/client_nav.html`; `components/back_header.html(href, label, title)` → `header.ab-topbar.ab-topbar--back`; `components/client_logo.html(href)`.
+- `#unread-badge` теперь сама ссылка-пункт меню «Уведомления» (`notifications/partials/unread_badge.html`): OOB обновляет и точку, и `aria-label`.
+- `core.grammar.dative_name(str)`, `pronoun(user)`; `schedule.dates.day_month_short`, `weekday_acc`, `dates_span`, `weekday_short_lower`, `month_lower` (+ `MONTHS_SHORT`, `WEEKDAYS_ACC`); `homework.services.STAMP`, `note_excerpt(note, limit=80)`; `stats.services.streak_caption(count, best)`; фильтр `note_html_plain`.
+- CSS: `.ab-topbar`, `.ab-round(--dark)`, `.ab-logo*`, `.ab-nav`, `.ab-nav__item(--main)`, `.ab-nav__dot`, `.day-card*`; токены `--ab-*` (+ `--ab-green-soft`); `.shell-client { --tabbar-h: 108px }`. Правило `.client-header` удалено; `.tabbar*`, `.logo*` остались (инструктор).
+- В Настройках пока две шапки (новая + старая «‹ Назад» внутри `settings.html`) — старую убирает 04.

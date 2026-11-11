@@ -1,0 +1,16 @@
+{# Нижнее меню клиентки: тёмная плашка из 5 пунктов без подписей. tab — текущий пункт (active_tab или url_name). #}
+<nav class="ab-nav" aria-label="Разделы">
+  <a class="ab-nav__item" href="{% url 'client_home' %}" aria-label="Главная"{% if tab == "client_home" %} aria-current="page"{% endif %}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+  </a>
+  <a class="ab-nav__item" href="{% url 'client_booking' %}" aria-label="Запись"{% if tab == "client_booking" %} aria-current="page"{% endif %}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4"/></svg>
+  </a>
+  <a class="ab-nav__item ab-nav__item--main" href="{% url 'client_homework' %}" aria-label="Домашки — загрузить видео"{% if tab == "client_homework" %} aria-current="page"{% endif %}>
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3"/></svg>
+  </a>
+  <a class="ab-nav__item" href="{% url 'client_progress' %}" aria-label="Прогресс"{% if tab == "client_progress" %} aria-current="page"{% endif %}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12 M12 20V5 M19 20v-9"/></svg>
+  </a>
+  {% include "notifications/partials/unread_badge.html" %}
+</nav>

@@ -39,4 +39,4 @@ def test_coach_settings_menu_active(client, coach_user):
 def test_client_cannot_open_coach_settings(client, client_user):
     client.force_login(client_user)
     resp = client.get(reverse("coach_settings_page"))
-    assert resp.status_code == 302 and resp.url == reverse("client_booking")
+    assert resp.status_code == 302 and resp.url == reverse("client_home")

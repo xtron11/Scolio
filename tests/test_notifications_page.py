@@ -80,7 +80,7 @@ def test_open_marks_read_and_redirects(logged, client_user):
     n.refresh_from_db()
     assert n.read_at == NOW
     html = logged.get(reverse("client_notifications")).content.decode()
-    assert 'aria-label="Непрочитанных: 1"' in html  # счётчик в меню уменьшился
+    assert 'aria-label="Уведомления, 1 новых"' in html  # счётчик в меню уменьшился
 
 
 def test_open_foreign_notification_is_404(logged, make_client):
@@ -107,7 +107,7 @@ def test_read_all_marks_only_own(logged, client_user, make_client):
     foreign.refresh_from_db()
     assert foreign.read_at is None
     html = logged.get(reverse("client_notifications")).content.decode()
-    assert "Всё прочитано" in html and "tabbar__badge" not in html
+    assert "Всё прочитано" in html and "ab-nav__dot" not in html
 
 
 def test_read_all_htmx_updates_badge_oob(logged, client_user):

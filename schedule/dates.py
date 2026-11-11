@@ -86,3 +86,40 @@ def schedule_title(d: date, today: date) -> str:
     if d == today:
         return f"Сегодня, {WEEKDAYS_FULL[d.weekday()].lower()} {day_month(d)}"
     return day_full(d)
+
+
+MONTHS_SHORT = ["янв", "февр", "марта", "апр", "мая", "июня", "июля", "авг", "сент", "окт", "нояб", "дек"]
+WEEKDAYS_ACC = ["в понедельник", "во вторник", "в среду", "в четверг", "в пятницу", "в субботу", "в воскресенье"]
+
+
+def day_month_short(d: date) -> str:
+    """«10 нояб»."""
+    return f"{d.day} {MONTHS_SHORT[d.month - 1]}"
+
+
+def weekday_acc(d: date) -> str:
+    """«во вторник», «в среду»."""
+    return WEEKDAYS_ACC[d.weekday()]
+
+
+def weekday_short_lower(d: date) -> str:
+    """«ср»."""
+    return WEEKDAYS_SHORT[d.weekday()].lower()
+
+
+def month_lower(d: date) -> str:
+    """«ноябрь»."""
+    return MONTHS_NOM[d.month - 1].lower()
+
+
+def dates_span(dates) -> str:
+    """Даты подряд — диапазон: «10–15 ноября», «30 ноября – 2 декабря»; иначе списком: «10, 12 ноября»."""
+    ordered = sorted(set(dates))
+    if not ordered:
+        return ""
+    if len(ordered) == 1 or (ordered[-1] - ordered[0]).days != len(ordered) - 1:
+        return dates_list(ordered)
+    first, last = ordered[0], ordered[-1]
+    if (first.year, first.month) == (last.year, last.month):
+        return f"{first.day}–{last.day} {MONTHS_GEN[last.month - 1]}"
+    return f"{day_month(first)} – {day_month(last)}"

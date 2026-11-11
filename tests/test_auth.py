@@ -6,7 +6,7 @@ from django.urls import NoReverseMatch, reverse
 def test_client_logs_in_with_any_phone_format(client, client_user, typed):
     resp = client.post(reverse("login"), {"phone": typed, "password": "secret-pass"})
     assert resp.status_code == 302
-    assert resp.url == reverse("client_booking")
+    assert resp.url == reverse("client_home")
 
 
 def test_coach_logs_in_to_today(client, coach_user):
@@ -32,7 +32,7 @@ def test_bad_phone_format_message(client, db):
 def test_home_redirects_by_role(client, client_user, coach_user):
     assert client.get(reverse("home")).url.startswith(reverse("login"))
     client.force_login(client_user)
-    assert client.get(reverse("home")).url == reverse("client_booking")
+    assert client.get(reverse("home")).url == reverse("client_home")
     client.force_login(coach_user)
     assert client.get(reverse("home")).url == reverse("coach_today")
 
@@ -46,7 +46,7 @@ def test_logout_is_post_only(client, client_user):
     assert "_auth_user_id" not in client.session
 
 
-CLIENT_PAGES = ["client_booking", "client_homework", "client_notifications", "client_progress", "client_settings"]
+CLIENT_PAGES = ["client_home", "client_booking", "client_homework", "client_notifications", "client_progress", "client_settings"]
 COACH_PAGES = ["coach_today", "coach_create_slots", "coach_review", "coach_clients"]
 
 
@@ -62,7 +62,7 @@ def test_client_cannot_open_coach_pages(client, client_user, name):
     client.force_login(client_user)
     resp = client.get(reverse(name))
     assert resp.status_code == 302
-    assert resp.url == reverse("client_booking")
+    assert resp.url == reverse("client_home")
 
 
 @pytest.mark.parametrize("name", CLIENT_PAGES)
@@ -101,4 +101,4 @@ def test_login_returns_to_next(client, client_user):
     assert resp.url == "/homework/"
     client.logout()
     resp = client.post(reverse("login") + "?next=https://evil.example/", {"phone": "87011112233", "password": "secret-pass"})
-    assert resp.url == reverse("client_booking")
+    assert resp.url == reverse("client_home")

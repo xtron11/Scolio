@@ -11,9 +11,9 @@ window.STATE =
   "memoryFile": "AGENTS.md",
   "memoryOwner": "autopilot",
   "skillDir": "C:/Users/xtron/.claude/skills/autopilot",
-  "baseCommit": null,
+  "baseCommit": "d62fdc9",
   "startedAt": "2026-11-11T03:12:53+05:00",
-  "updatedAt": "2026-11-11T10:42:06+05:00",
+  "updatedAt": "2026-11-11T10:42:33+05:00",
   "finishedAt": null,
   "stages": [
     {
@@ -42,12 +42,14 @@ window.STATE =
     },
     {
       "id": "plan",
-      "status": "active",
-      "startedAt": "2026-11-11T10:41:14+05:00"
+      "status": "done",
+      "startedAt": "2026-11-11T10:41:14+05:00",
+      "finishedAt": "2026-11-11T10:42:19+05:00"
     },
     {
       "id": "build",
-      "status": "pending"
+      "status": "active",
+      "startedAt": "2026-11-11T10:42:19+05:00"
     },
     {
       "id": "review",
@@ -101,9 +103,10 @@ window.STATE =
       ],
       "review": "да — фундамент",
       "model": "сильная",
-      "status": "pending",
+      "status": "in-progress",
       "retries": 0,
-      "repairs": 0
+      "repairs": 0,
+      "startedAt": "2026-11-11T10:42:33+05:00"
     },
     {
       "id": "02",
@@ -260,9 +263,12 @@ window.STATE =
     "2026-11-11T10:40:07+05:00",
     "2026-11-11T10:41:14+05:00",
     "2026-11-11T10:42:05+05:00",
-    "2026-11-11T10:42:06+05:00"
+    "2026-11-11T10:42:06+05:00",
+    "2026-11-11T10:42:15+05:00",
+    "2026-11-11T10:42:19+05:00",
+    "2026-11-11T10:42:33+05:00"
   ],
-  "rev": 13,
+  "rev": 16,
   "waiting": null,
   "waits": [
     {
@@ -344,6 +350,20 @@ window.STATE =
       "g": "G3",
       "ok": true,
       "problems": 0
+    },
+    {
+      "t": "2026-11-11T10:42:19+05:00",
+      "k": "stage",
+      "id": "build",
+      "act": "start"
+    },
+    {
+      "t": "2026-11-11T10:42:33+05:00",
+      "k": "ticket",
+      "ids": [
+        "01"
+      ],
+      "act": "start"
     }
   ],
   "reqList": [

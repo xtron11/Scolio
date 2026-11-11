@@ -14,12 +14,12 @@ def test_client_shell(client, client_user):
     Notification.objects.create(user=client_user, kind="moved", text="c", read_at="2026-11-01T10:00+05:00")
     client.force_login(client_user)
     html = client.get(reverse("client_booking")).content.decode()
-    assert 'class="logo' in html  # логотип-позвоночник
-    assert f'href="{reverse("client_settings")}"' in html and 'aria-label="Настройки"' in html
-    for label in ("Запись", "Домашки", "Уведомления", "Прогресс"):
-        assert label in html
-    assert 'class="badge tabbar__badge"' in html
-    assert '>2</span>' in html  # два непрочитанных
+    assert 'class="ab-logo"' in html  # логотип-позвоночник
+    assert f'href="{reverse("client_settings")}" class="ab-round" aria-label="Настройки"' in html
+    for label in ("Главная", "Запись", "Домашки — загрузить видео", "Прогресс"):
+        assert f'aria-label="{label}"' in html
+    assert 'class="ab-nav__dot"' in html
+    assert 'aria-label="Уведомления, 2 новых"' in html  # два непрочитанных
     assert "htmx.org@2.0" in html
     assert "hx-headers" in html and "X-CSRFToken" in html
     assert "app.css" in html and "app.js" in html
@@ -28,7 +28,7 @@ def test_client_shell(client, client_user):
 def test_client_shell_without_unread_has_no_badge(client, client_user):
     client.force_login(client_user)
     html = client.get(reverse("client_booking")).content.decode()
-    assert "tabbar__badge" not in html
+    assert "ab-nav__dot" not in html and 'aria-label="Уведомления"' in html
 
 
 def test_coach_shell(client, coach_user, client_user, settings):

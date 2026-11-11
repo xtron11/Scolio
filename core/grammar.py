@@ -28,3 +28,34 @@ def is_female(user) -> bool:
 
 def verb(user, masc: str, fem: str) -> str:
     return fem if is_female(user) else masc
+
+
+def pronoun(user) -> str:
+    """«она» / «он» — по тем же правилам рода, что verb."""
+    return verb(user, "он", "она")
+
+
+# Имена на «-ия», у которых дательный на «-ии» (Марии), а не на «-ие» (Алие).
+DATIVE_IYA_EXCEPTIONS = {"мария", "лидия", "наталия", "юлия", "виктория", "валерия", "анастасия",
+                         "евгения", "ксения", "софия"}
+VOWELS = "аеёиоуыэюя"
+
+
+def dative_name(first_name: str) -> str:
+    """Имя в дательном падеже: «Алия» → «Алие», «Мария» → «Марии», «Анна» → «Анне»,
+    «Любовь» → «Любови», «Иван» → «Ивану», «Сергей» → «Сергею». Непонятное окончание — без изменений."""
+    name = (first_name or "").strip()
+    low = name.lower()
+    if not low:
+        return name
+    if low.endswith("ия"):
+        return name[:-1] + ("и" if low in DATIVE_IYA_EXCEPTIONS else "е")
+    if low[-1] in "ая":
+        return name[:-1] + "е"
+    if low == "любовь":
+        return name[:-1] + "и"
+    if low[-1] == "й":
+        return name[:-1] + "ю"
+    if low[-1].isalpha() and low[-1] not in VOWELS and low[-1] not in "ьъ":
+        return name + "у"
+    return name

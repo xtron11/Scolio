@@ -1,0 +1,23 @@
+{% extends "client/base.html" %}
+{% block title %}Главная · Scolio{% endblock %}
+{% block content %}
+<section class="day-card day-card--{{ day.kind }}" aria-label="Сегодня">
+  <span class="day-card__hello">{{ day.greeting }}{% if day.title %} {{ day.title }}{% endif %}</span>
+  {% if day.kind == "training" %}
+  <span class="day-card__time">{{ day.time }}</span>
+  <span class="day-card__text">{{ day.text }}</span>
+  <div class="day-card__actions">
+    <a class="day-card__btn day-card__btn--accent" href="{% url 'client_booking' %}">Мои записи</a>
+    <a class="day-card__btn" href="{% url 'client_homework' %}">Всё равно загрузить</a>
+  </div>
+  {% elif day.kind == "hw_needed" %}
+  <span class="day-card__text day-card__text--lg">{{ day.text }}</span>
+  <div class="day-card__actions">
+    <a class="day-card__btn day-card__btn--accent" href="{% url 'client_homework' %}">Загрузить видео</a>
+  </div>
+  {% elif day.kind == "hw_done" %}
+  <span class="day-card__status{% if day.checked %} day-card__status--ok{% endif %}">{{ day.status }}</span>
+  {% endif %}
+</section>
+{# Ниже — серия, свободные окна и заметка инструктора (таск 02). #}
+{% endblock %}

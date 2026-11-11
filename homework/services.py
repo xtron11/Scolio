@@ -1,5 +1,6 @@
 """Бизнес-логика ДЗ: проверка загрузки, сохранение (с заменой), удаление клиентом, проверка инструктором, очередь."""
 import logging
+import re
 
 from django.db import transaction
 from django.urls import reverse
@@ -123,6 +124,15 @@ def note_preview(note: str, limit: int = NOTE_PREVIEW) -> str:
         return text
     cut = text[:limit].rsplit(" ", 1)[0] or text[:limit]
     return cut.rstrip(" ,.;:—-") + "…"
+
+
+# Отметка времени в заметке инструктора: [1:35].
+STAMP = re.compile(r"\[(\d{1,2}):([0-5]\d)\]")
+
+
+def note_excerpt(note: str, limit: int = NOTE_PREVIEW) -> str:
+    """Заметка в одну строку для карточек: отметки [m:ss] → m:ss, обрезка по слову с «…»."""
+    return note_preview(STAMP.sub(r"\1:\2", note or ""), limit)
 
 
 def checked_text(hw: Homework) -> str:

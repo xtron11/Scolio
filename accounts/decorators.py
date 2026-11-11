@@ -6,8 +6,8 @@ from django.shortcuts import redirect
 
 
 def role_home(user) -> str:
-    """URL-имя главной страницы роли: инструктор → coach_today, клиент → client_booking."""
-    return "coach_today" if user.is_coach else "client_booking"
+    """URL-имя главной страницы роли: инструктор → coach_today, клиент → client_home."""
+    return "coach_today" if user.is_coach else "client_home"
 
 
 def _role_required(check):

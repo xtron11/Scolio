@@ -7,9 +7,13 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from core import timeutil
 from core.htmx import hx_toast, is_htmx
 from core.phone import format_phone, wa_digits
+from homework.models import Homework
 from notifications.services import log_action
+from schedule import dates
+from schedule import services as schedule_services
 
 from . import services
 from .avatar import delete_avatar, save_avatar
@@ -49,6 +53,41 @@ def login_view(request):
 def logout_view(request):
     logout(request)
     return redirect("login")
+
+
+# ---------- клиент: «Главная» ----------
+
+def _countdown(start, now) -> str:
+    """«Через 1 ч 40 мин» / «Через 25 мин» — до начала тренировки, минуты с округлением вверх."""
+    minutes = max(1, -(-int((start - now).total_seconds()) // 60))
+    return f"Через {dates.length(minutes)}"
+
+
+def day_card(client) -> dict:
+    """Карточка дня на Главной. kind: training | hw_done | hw_needed | none.
+    Порядок как у баннера Записи: тренировка сегодня важнее домашки."""
+    now = timeutil.now_local()
+    today = now.date()
+    card = {"greeting": f"Привет, {client.first_name}."}
+    booking = schedule_services.active_booking_on(client, today)
+    if booking is not None:
+        start = timeutil.local_dt(booking.date, booking.slot.start_time)
+        time_text = dates.hm(booking.slot.start_time)
+        lead = f"Тренировка в {time_text}." if start <= now else f"{_countdown(start, now)}."
+        return {**card, "kind": "training", "title": "Сегодня тренировка", "time": time_text,
+                "text": f"{lead} Домашку сегодня присылать не нужно."}
+    hw = Homework.objects.filter(client=client, date=today).first()
+    if hw is not None:
+        return {**card, "kind": "hw_done", "title": "Домашка на сегодня сдана",
+                "status": hw.get_status_display(), "checked": hw.status == Homework.Status.CHECKED}
+    if schedule_services.homework_required(client, today):
+        return {**card, "kind": "hw_needed", "title": "Сегодня домашка", "text": "Пришлите видео до 23:59"}
+    return {**card, "kind": "none", "title": ""}
+
+
+@client_required
+def client_home(request):
+    return render(request, "accounts/home.html", {"day": day_card(request.user)})
 
 
 # ---------- настройки клиента ----------

@@ -60,6 +60,29 @@
   --radius-field: 10px;
   --tap: 44px;
   --tabbar-h: 76px;
+
+  /* C01: палитра и шрифты клиентской части по макету v3 */
+  --ab-ink: #142420;
+  --ab-bg: #F2F5F3;
+  --ab-surface: #FFFFFF;
+  --ab-green: #127160;
+  --ab-green-dark: #0F6152;
+  --ab-green-light: #E3F1EC;
+  --ab-green-soft: #D3EAE3; /* C01: приветствие на зелёной карточке дня */
+  --ab-yellow: #F2B441;
+  --ab-text-2: #556661;
+  --ab-text-3: #6B7A75;
+  --ab-text-4: #3E4F4A;
+  --ab-muted: #8A9893;
+  --ab-line: #E2E8E5;
+  --ab-line-2: #C9D6D0;
+  --ab-dash: #A9BAB4;
+  --ab-error: #B00020;
+  --ab-on-dark-soft: rgba(255, 255, 255, 0.14);
+  --ab-on-dark-line: rgba(255, 255, 255, 0.3);
+  --ab-overlay: rgba(20, 36, 32, 0.55);
+  --ab-display: "Unbounded", system-ui, sans-serif;
+  --ab-text: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* ---------- база ---------- */
@@ -379,7 +402,6 @@ body.sheet-open { overflow: hidden; }
   padding: 20px 20px calc(var(--tabbar-h) + 24px);
   display: flex; flex-direction: column; gap: 20px;
 }
-.client-header { display: flex; align-items: center; justify-content: space-between; }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   height: var(--tabbar-h); padding: 6px 8px 14px;
@@ -1213,3 +1235,112 @@ a.hw-tile:hover { color: var(--text); border-color: var(--primary); }
   .coach-notif__filters::-webkit-scrollbar { display: none; }
   .coach-notif__filters .segmented__item { flex: 0 0 auto; }
 }
+
+/* === C01: оболочка клиентки (шапка, нижнее меню, колонка 480), карточка дня, вход === */
+.shell-client, .page-auth { --font: var(--ab-text); }
+.shell-client {
+  --tabbar-h: 108px; /* плашка 68 + отступ 20 + приподнятая центральная кнопка */
+  background: var(--ab-bg); color: var(--ab-ink);
+}
+.shell-client .client-main {
+  min-height: 100vh; min-height: 100dvh; padding-top: 0; gap: 16px;
+  background: var(--ab-surface);
+}
+
+/* шапка: логотип + круглая «Настройки»; вложенные экраны — «‹» и заголовок */
+.shell-client .ab-topbar {
+  height: 64px; flex-shrink: 0; margin-right: -4px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.shell-client .ab-topbar--back { justify-content: flex-start; margin-left: -8px; }
+.shell-client .ab-topbar__title {
+  flex: 1; min-width: 0; font-family: var(--ab-display); font-weight: 700; font-size: 19px; line-height: 1.2;
+}
+.shell-client .ab-round {
+  width: var(--tap); height: var(--tap); flex-shrink: 0; border-radius: 50%;
+  display: grid; place-items: center; text-decoration: none;
+  background: var(--ab-bg); color: var(--ab-ink);
+}
+.shell-client .ab-round:hover { background: var(--ab-line); color: var(--ab-ink); }
+.shell-client .ab-round--dark, .shell-client .ab-round--dark:hover { background: var(--ab-ink); color: var(--ab-surface); }
+
+.shell-client .ab-logo, .page-auth .ab-logo {
+  display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap);
+  text-decoration: none; color: var(--ab-ink);
+}
+.shell-client .ab-logo:hover, .page-auth .ab-logo:hover { color: var(--ab-ink); }
+.shell-client .ab-logo__spine, .page-auth .ab-logo__spine { stroke: var(--ab-green); }
+.shell-client .ab-logo__vertebra, .page-auth .ab-logo__vertebra { fill: var(--ab-yellow); }
+.shell-client .ab-logo__name, .page-auth .ab-logo__name { font-family: var(--ab-display); font-weight: 700; font-size: 18px; }
+
+/* нижнее меню: тёмная плашка внизу колонки, по центру — жёлтая кнопка видео */
+.shell-client .ab-nav {
+  position: fixed; z-index: 20; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  max-width: 448px; height: 68px; margin: 0 auto; border-radius: 34px;
+  background: var(--ab-ink);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); place-items: center;
+}
+.shell-client .ab-nav__item {
+  position: relative; width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center; text-decoration: none; color: var(--ab-dash);
+}
+.shell-client .ab-nav__item:hover { color: var(--ab-surface); }
+.shell-client .ab-nav__item[aria-current="page"] { color: var(--ab-surface); background: var(--ab-on-dark-soft); }
+.shell-client .ab-nav__item--main,
+.shell-client .ab-nav__item--main:hover,
+.shell-client .ab-nav__item--main[aria-current="page"] {
+  width: 64px; height: 64px; margin-top: -30px;
+  border: 5px solid var(--ab-surface); background: var(--ab-yellow); color: var(--ab-ink);
+}
+.shell-client .ab-nav__item--main[aria-current="page"] { border-color: var(--ab-green-light); }
+.shell-client .ab-nav__dot {
+  position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--ab-yellow);
+}
+.shell-client .ab-nav :focus-visible, .shell-client .ab-nav__item:focus-visible { outline-color: var(--ab-yellow); }
+
+/* Главная: карточка дня */
+.shell-client .day-card {
+  margin: 0 -8px; padding: 18px 20px; border-radius: 28px;
+  background: var(--ab-green); color: var(--ab-surface);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.shell-client .day-card__hello { font-size: 15px; color: var(--ab-green-soft); }
+.shell-client .day-card__time {
+  font-family: var(--ab-display); font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: -0.02em;
+}
+.shell-client .day-card__status {
+  font-family: var(--ab-display); font-weight: 700; font-size: 28px; line-height: 1.15;
+}
+.shell-client .day-card__text { font-size: 15px; line-height: 1.45; }
+.shell-client .day-card__text--lg { font-family: var(--ab-display); font-weight: 600; font-size: 22px; line-height: 1.25; }
+.shell-client .day-card__actions { display: flex; gap: 8px; margin-top: 4px; }
+.shell-client .day-card__btn {
+  flex: 1 1 0; min-height: 46px; padding: 0 12px; border-radius: 15px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 15px; font-weight: 600; text-decoration: none;
+  background: var(--ab-on-dark-soft); color: var(--ab-surface);
+}
+.shell-client .day-card__btn:hover { background: var(--ab-on-dark-line); color: var(--ab-surface); }
+.shell-client .day-card__btn--accent,
+.shell-client .day-card__btn--accent:hover { background: var(--ab-yellow); color: var(--ab-ink); font-weight: 700; }
+
+/* вход в новом стиле: тексты и поля прежние */
+.page-auth { background: var(--ab-surface); color: var(--ab-ink); }
+.page-auth .auth__card .ab-logo__name { font-size: 22px; }
+.page-auth .page-title { font-family: var(--ab-display); font-weight: 700; font-size: 28px; letter-spacing: -0.01em; }
+.page-auth .page-subtitle { color: var(--ab-text-2); }
+.page-auth .card { background: var(--ab-bg); border: 0; border-radius: 28px; }
+.page-auth .field { color: var(--ab-text-4); font-weight: 600; }
+.page-auth .input {
+  min-height: 52px; padding: 0 16px; border-color: var(--ab-line-2); border-radius: 15px;
+  background: var(--ab-surface); color: var(--ab-ink);
+}
+.page-auth .input:focus { border-color: var(--ab-green); box-shadow: 0 0 0 3px var(--ab-green-light); }
+.page-auth .field--invalid .input { border-color: var(--ab-error); }
+.page-auth .field__error, .page-auth .form-error { color: var(--ab-error); }
+.page-auth .form-error { background: var(--ab-surface); border-radius: 15px; }
+.page-auth .btn--primary { border-color: var(--ab-green); border-radius: 15px; background: var(--ab-green); color: var(--ab-surface); }
+.page-auth .btn--primary:hover { border-color: var(--ab-green-dark); background: var(--ab-green-dark); color: var(--ab-surface); }
+.page-auth .auth__note { color: var(--ab-text-3); }
+.page-auth :focus-visible { outline-color: var(--ab-green); }

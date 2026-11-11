@@ -189,7 +189,7 @@ def test_client_clear_hides_own_only(logged, client_user, make_client):
     assert foreign.cleared_at is None and foreign.read_at is None
     assert Notification.objects.count() == 3  # строки не удаляются
     page = logged.get(reverse("client_notifications")).content.decode()
-    assert "Пока уведомлений нет" in page and "tabbar__badge" not in page
+    assert "Пока уведомлений нет" in page and "ab-nav__dot" not in page
 
 
 def test_clear_requires_post(logged):
@@ -244,7 +244,7 @@ def test_context_unread_ignores_cleared(logged, client_user):
     n = make(client_user)
     Notification.objects.filter(pk=n.pk).update(cleared_at=timeutil.now_local())
     html = logged.get(reverse("client_booking")).content.decode()
-    assert "tabbar__badge" not in html
+    assert "ab-nav__dot" not in html
 
 
 # ---------- 4. прокрутка только списка ----------
