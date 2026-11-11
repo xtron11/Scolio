@@ -7,7 +7,7 @@
   <span class="day-card__time">{{ day.time }}</span>
   <span class="day-card__text">{{ day.text }}</span>
   <div class="day-card__actions">
-    <a class="day-card__btn day-card__btn--accent" href="{% url 'client_booking' %}">Мои записи</a>
+    <a class="day-card__btn day-card__btn--accent" href="{% url 'client_bookings' %}">Мои записи</a>
     <a class="day-card__btn" href="{% url 'client_homework' %}">Всё равно загрузить</a>
   </div>
   {% elif day.kind == "hw_needed" %}
@@ -19,5 +19,43 @@
   <span class="day-card__status{% if day.checked %} day-card__status--ok{% endif %}">{{ day.status }}</span>
   {% endif %}
 </section>
-{# Ниже — серия, свободные окна и заметка инструктора (таск 02). #}
+<a class="streak-pill" href="{% url 'client_progress' %}">
+  <svg class="streak-pill__chart" width="96" height="40" viewBox="0 0 96 40" aria-hidden="true">
+    <path class="streak-pill__wave" d="M4 20c10-14 14 14 22 0s14-14 22 0 14 14 22 0 14-14 22 0" fill="none" stroke-width="2"/>
+    {% for b in streak.bars %}<rect class="streak-pill__bar streak-pill__bar--{{ b.status }}" x="{% cycle 2 15 28 41 54 67 80 %}" y="{% cycle 13 17 9 %}" width="9" height="14" rx="3"/>{% endfor %}
+  </svg>
+  <span class="streak-pill__text"><span class="streak-pill__title">{{ streak.title }}</span><span class="streak-pill__caption">{{ streak.caption }}</span></span>
+</a>
+
+<section class="home-windows" id="home-windows" aria-label="Свободные окна">
+  <div class="home-windows__head">
+    <h2 class="home-windows__title">Свободные окна</h2>
+    <a class="home-windows__all" href="{% url 'client_week' %}">Вся неделя</a>
+  </div>
+  {% if windows %}
+  <div class="home-windows__lane">
+    {% for w in windows %}
+      <button type="button" class="ticket ticket--home{% if forloop.first %} ticket--dark{% endif %}" aria-label="{{ w.aria }}" data-sheet-open="{{ w.sheet.sheet_id }}">
+        <span class="ticket__top ticket__top--home"><span class="ticket__weekday">{{ w.weekday }}</span><span class="ticket__date">{{ w.date_label }}</span></span>
+        <span class="ticket__cut" aria-hidden="true"></span>
+        <span class="ticket__time ticket__time--home">{{ w.time }}</span>
+      </button>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="home-windows__empty">На этой неделе свободных окон нет</p>
+  {% endif %}
+  {% for w in windows %}{% include "schedule/partials/book_sheet.html" with sheet=w.sheet %}{% endfor %}
+</section>
+
+{% if note %}
+<section class="note-card" aria-label="Заметка инструктора">
+  <span class="note-card__avatar" aria-hidden="true">{{ note.initials }}</span>
+  <div class="note-card__body">
+    <span class="note-card__title">{{ note.title }}</span>
+    <span class="note-card__text">«{{ note.excerpt }}»</span>
+    <a class="note-card__link" href="{{ note.href }}">Посмотреть с отметками</a>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

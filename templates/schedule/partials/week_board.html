@@ -1,0 +1,28 @@
+{# «Вся неделя»: свободные окна на 7 дней билетами. HTMX меняет блок целиком. #}
+<div id="week-board" class="week-board" hx-target="#week-board" hx-swap="outerHTML">
+  {% for d in days %}
+    <section class="wk-day" aria-label="{{ d.title }}">
+      <div class="wk-day__head">
+        <h2 class="wk-day__title">{{ d.title }}</h2>
+        {% if d.mine %}<span class="wk-day__note wk-day__note--mine">{{ d.mine }}</span>
+        {% elif d.empty %}<span class="wk-day__note wk-day__note--none">нет окон</span>
+        {% else %}<span class="wk-day__note">{{ d.count }}</span>{% endif %}
+      </div>
+      {% if d.tickets %}
+      <div class="wk-tickets" role="radiogroup" aria-label="{{ d.title }}">
+        {% for t in d.tickets %}
+          <button type="button" class="ticket" role="radio" aria-checked="false" aria-label="{{ t.aria }}"
+                  data-pick-slot="{{ t.slot.pk }}" data-pick-title="{{ t.pick_title }}" data-pick-sub="{{ t.pick_sub }}">
+            <span class="ticket__top" data-pick-label data-pick-label-picked="выбрано">{{ t.minutes }} мин</span>
+            <span class="ticket__cut" aria-hidden="true"></span>
+            <span class="ticket__time">{{ t.time }}</span>
+          </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+  {% endfor %}
+  {% for d in days %}{% for t in d.tickets %}
+    {% include "schedule/partials/book_sheet.html" with sheet=t.sheet %}
+  {% endfor %}{% endfor %}
+</div>

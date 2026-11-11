@@ -1,0 +1,22 @@
+{# Шторка «Записаться на тренировку?» (макет 08). include with sheet=<book_sheet_context>: sheet_id, action, target, weekday, day_num, start, end, kind_label, cancel_text, hw_text. #}
+<div class="sheet-backdrop" id="{{ sheet.sheet_id }}" hidden>
+  <div class="sheet book-sheet" role="dialog" aria-modal="true" aria-labelledby="{{ sheet.sheet_id }}-title">
+    <span class="sheet__handle" aria-hidden="true"></span>
+    <h2 class="sheet__title" id="{{ sheet.sheet_id }}-title">Записаться на тренировку?</h2>
+    <div class="book-sheet__when">
+      <div class="book-sheet__tile"><span class="book-sheet__weekday">{{ sheet.weekday }}</span><span class="book-sheet__num">{{ sheet.day_num }}</span></div>
+      <div class="book-sheet__time"><span class="book-sheet__start">{{ sheet.start }}</span><span class="book-sheet__end">до {{ sheet.end }} · {{ sheet.kind_label }}</span></div>
+    </div>
+    <ul class="book-sheet__notes">
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ sheet.cancel_text }}</li>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3"/></svg>{{ sheet.hw_text }}</li>
+    </ul>
+    <div class="sheet__actions">
+      <form method="post" action="{{ sheet.action }}" hx-post="{{ sheet.action }}" hx-target="{{ sheet.target }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--lg btn--block btn--primary">Записаться</button>
+      </form>
+      <button type="button" class="btn btn--lg btn--block btn--ghost" data-sheet-close>Выбрать другое время</button>
+    </div>
+  </div>
+</div>

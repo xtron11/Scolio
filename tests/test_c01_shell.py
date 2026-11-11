@@ -94,7 +94,7 @@ def test_day_card_training_with_countdown(logged, me):
     assert "12:00" in card
     assert "Через 1 ч 40 мин. Домашку сегодня присылать не нужно." in card
     html = day_card(logged.get(reverse("client_home")).content.decode())
-    assert f'href="{reverse("client_booking")}"' in html and ">Мои записи<" in html
+    assert f'href="{reverse("client_bookings")}"' in html and ">Мои записи<" in html
     assert f'href="{reverse("client_homework")}"' in html and ">Всё равно загрузить<" in html
 
 

@@ -127,6 +127,17 @@
 - `accounts.views.day_card(client) -> {kind: training|hw_done|hw_needed|none, greeting, title, time?, text?, status?, checked?}`.
 - `templates/client/base.html`: блоки `topbar` / `content` / `bottom`; меню — `components/client_nav.html`; `components/back_header.html(href, label, title)` → `header.ab-topbar.ab-topbar--back`; `components/client_logo.html(href)`.
 - `#unread-badge` теперь сама ссылка-пункт меню «Уведомления» (`notifications/partials/unread_badge.html`): OOB обновляет и точку, и `aria-label`.
-- `core.grammar.dative_name(str)`, `pronoun(user)`; `schedule.dates.day_month_short`, `weekday_acc`, `dates_span`, `weekday_short_lower`, `month_lower` (+ `MONTHS_SHORT`, `WEEKDAYS_ACC`); `homework.services.STAMP`, `note_excerpt(note, limit=80)`; `stats.services.streak_caption(count, best)`; фильтр `note_html_plain`.
+- `core.grammar.dative_name(first_name: str | user, female: bool | None = None)` — **передавай user (инструктора), а не строку**: род берётся из `is_female(user)`; женское имя на согласную не склоняется. `pronoun(user)`; `schedule.dates.day_month_short`, `weekday_acc`, `dates_span`, `weekday_short_lower`, `month_lower` (+ `MONTHS_SHORT`, `WEEKDAYS_ACC`); `homework.services.STAMP`, `note_excerpt(note, limit=80)`; `stats.services.streak_caption(count, best)`; фильтр `note_html_plain`.
 - CSS: `.ab-topbar`, `.ab-round(--dark)`, `.ab-logo*`, `.ab-nav`, `.ab-nav__item(--main)`, `.ab-nav__dot`, `.day-card*`; токены `--ab-*` (+ `--ab-green-soft`); `.shell-client { --tabbar-h: 108px }`. Правило `.client-header` удалено; `.tabbar*`, `.logo*` остались (инструктор).
 - В Настройках пока две шапки (новая + старая «‹ Назад» внутри `settings.html`) — старую убирает 04.
+
+### 02 построил
+
+- `schedule.services.past_bookings(client, limit=30) -> list[Booking]`; `booking_outcome(booking) -> str`.
+- `schedule.views.book_sheet_context(client, slot, source="booking", day=None) -> dict` (`source`: booking|week|home); `home_windows(client) -> [{slot, weekday, date_label, time, aria, sheet}]`.
+- URL `client_week` (`/booking/week/`), `client_bookings` (`/booking/mine/`); контекст обеих несёт `active_tab`.
+- `client_book` / `client_cancel` принимают `?from=booking|week|mine|home` (+ `day`): перерисовывают `#booking-board` / `#week-board` / `#bookings-board`; для `home` — `HX-Redirect` на Главную, тост через messages. **Ссылки «Мои записи» из уведомлений (таск 03) — на `client_bookings`.**
+- Шаблоны: `schedule/partials/book_sheet.html` (`include with sheet=<контекст>`, id `book-<pk>`), `pick_bar.html`, `week_board.html`, `bookings_board.html`; `client/booking.html`, `client/week.html`, `client/bookings.html`.
+- `booking.js`: `[data-pick-slot]` (`data-pick-title` / `data-pick-sub`), `[data-pick-bar]`, `[data-pick-book]`; на `body` класс `has-pick-bar`.
+- `accounts.views.streak_card(client, today)`, `last_note_card(client)`; `client_home` даёт `day`, `streak`, `windows`, `note`.
+- Удалены осиротевшие `.day-strip*`, `.slot-card*`, `.my-booking*`, `.booking-board`, `.card--mine/--dim`; `.notice*` ещё нужен Домашкам.

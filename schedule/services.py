@@ -179,6 +179,35 @@ def upcoming_bookings(client) -> list:
                 .select_related("slot").order_by("date", "slot__start_time"))
 
 
+def past_bookings(client, limit: int = 30) -> list:
+    """Записи клиентки, которые уже прошли: дата раньше сегодня, плюс сегодняшние с начавшимся окном.
+    Любой статус; новые сверху."""
+    today = timeutil.today()
+    now = timeutil.now_local()
+    rows = (Booking.objects.filter(client=client, date__lte=today).select_related("slot")
+            .order_by("-date", "-slot__start_time"))
+    result = []
+    for b in rows:
+        if b.date == today and not slot_started(b.slot, now):
+            continue
+        result.append(b)
+        if len(result) >= limit:
+            break
+    return result
+
+
+def booking_outcome(booking) -> str:
+    """Исход прошедшей записи: attended | cancelled_by_client | cancelled_by_coach | no_show."""
+    status = booking.status
+    if status == Booking.Status.CANCELLED_BY_CLIENT:
+        return "cancelled_by_client"
+    if status in (Booking.Status.CANCELLED_BY_COACH, Booking.Status.REMOVED_BY_COACH):
+        return "cancelled_by_coach"
+    if status == Booking.Status.NO_SHOW:
+        return "no_show"
+    return "attended"
+
+
 def homework_required(client, d: date) -> bool:
     """ДЗ нужно, если в этот день нет активной записи и день не раньше создания аккаунта."""
     if d < timezone.localtime(client.date_joined).date():

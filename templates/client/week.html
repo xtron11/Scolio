@@ -1,0 +1,9 @@
+{% extends "client/base.html" %}
+{% load static ui %}
+{% block title %}Свободные окна · Scolio{% endblock %}
+{% block topbar %}{% url 'client_home' as home_url %}{% include "components/back_header.html" with href=home_url label="Назад на главную" title="Свободные окна" %}{% endblock %}
+{% block content %}
+{% include "schedule/partials/week_board.html" %}
+{% endblock %}
+{% block bottom %}{% include "schedule/partials/pick_bar.html" %}{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/booking.js' %}" defer></script>{% endblock %}

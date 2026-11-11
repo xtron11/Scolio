@@ -1,0 +1,6 @@
+{% extends "client/base.html" %}
+{% block title %}Мои записи · Scolio{% endblock %}
+{% block topbar %}{% url 'client_booking' as booking_url %}{% include "components/back_header.html" with href=booking_url label="Назад к записи" title="Мои записи" %}{% endblock %}
+{% block content %}
+{% include "schedule/partials/bookings_board.html" %}
+{% endblock %}

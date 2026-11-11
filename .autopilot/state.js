@@ -13,7 +13,7 @@ window.STATE =
   "skillDir": "C:/Users/xtron/.claude/skills/autopilot",
   "baseCommit": "d62fdc9",
   "startedAt": "2026-11-11T03:12:53+05:00",
-  "updatedAt": "2026-11-11T10:42:33+05:00",
+  "updatedAt": "2026-11-11T10:57:42+05:00",
   "finishedAt": null,
   "stages": [
     {
@@ -62,8 +62,8 @@ window.STATE =
   ],
   "requirements": {
     "total": 19,
-    "done": 0,
-    "inTicket": 19,
+    "done": 3,
+    "inTicket": 16,
     "inSpec": 0,
     "placeholder": 0,
     "deferred": 0,
@@ -103,10 +103,19 @@ window.STATE =
       ],
       "review": "да — фундамент",
       "model": "сильная",
-      "status": "in-progress",
+      "status": "done",
       "retries": 0,
-      "repairs": 0,
-      "startedAt": "2026-11-11T10:42:33+05:00"
+      "repairs": 1,
+      "startedAt": "2026-11-11T10:42:33+05:00",
+      "finishedAt": "2026-11-11T10:57:42+05:00",
+      "tests": {
+        "passed": 638,
+        "failed": 0
+      },
+      "commit": "cc94924",
+      "repairFindings": [
+        "dative_name: женские имена на согласную без изменений"
+      ]
     },
     {
       "id": "02",
@@ -141,9 +150,10 @@ window.STATE =
       ],
       "review": "нет",
       "model": "обычная",
-      "status": "pending",
+      "status": "in-progress",
       "retries": 0,
-      "repairs": 0
+      "repairs": 0,
+      "startedAt": "2026-11-11T10:54:13+05:00"
     },
     {
       "id": "03",
@@ -238,7 +248,10 @@ window.STATE =
       "repairs": 0
     }
   ],
-  "tests": null,
+  "tests": {
+    "passed": 638,
+    "failed": 0
+  },
   "debt": {
     "placeholders": [],
     "assumptions": [],
@@ -251,7 +264,13 @@ window.STATE =
     "deferred": 0,
     "items": []
   },
-  "concerns": [],
+  "concerns": [
+    "T01: карточка дня — состояния «ДЗ сдано»/«ДЗ нужно» сделаны без макета (решение по спеке)",
+    "static/css/app.css:396 .auth__card .logo__name — осиротело после нового входа",
+    "templates/client/base.html:9 — aria-current на «Закрыть настройки» (ссылка на /home/), закреплено test_c01_shell",
+    "unread_badge.html:4 — «1 новых» без согласования числа",
+    "unread_badge.html:4 — OOB всегда ставит aria-current"
+  ],
   "blind": null,
   "beats": [
     "2026-11-11T03:12:53+05:00",
@@ -266,9 +285,14 @@ window.STATE =
     "2026-11-11T10:42:06+05:00",
     "2026-11-11T10:42:15+05:00",
     "2026-11-11T10:42:19+05:00",
-    "2026-11-11T10:42:33+05:00"
+    "2026-11-11T10:42:33+05:00",
+    "2026-11-11T10:53:51+05:00",
+    "2026-11-11T10:53:52+05:00",
+    "2026-11-11T10:54:13+05:00",
+    "2026-11-11T10:56:29+05:00",
+    "2026-11-11T10:57:42+05:00"
   ],
-  "rev": 16,
+  "rev": 23,
   "waiting": null,
   "waits": [
     {
@@ -364,13 +388,74 @@ window.STATE =
         "01"
       ],
       "act": "start"
+    },
+    {
+      "t": "2026-11-11T10:53:51+05:00",
+      "k": "ticket",
+      "ids": [
+        "01"
+      ],
+      "act": "done",
+      "tests": {
+        "passed": 638,
+        "failed": 0
+      }
+    },
+    {
+      "t": "2026-11-11T10:53:52+05:00",
+      "k": "add",
+      "key": "concerns",
+      "n": 1
+    },
+    {
+      "t": "2026-11-11T10:54:13+05:00",
+      "k": "ticket",
+      "ids": [
+        "01"
+      ],
+      "act": "review"
+    },
+    {
+      "t": "2026-11-11T10:54:13+05:00",
+      "k": "ticket",
+      "ids": [
+        "02"
+      ],
+      "act": "start"
+    },
+    {
+      "t": "2026-11-11T10:56:29+05:00",
+      "k": "ticket",
+      "ids": [
+        "01"
+      ],
+      "act": "repair",
+      "note": "dative_name: женские имена на согласную без изменений"
+    },
+    {
+      "t": "2026-11-11T10:56:29+05:00",
+      "k": "add",
+      "key": "concerns",
+      "n": 4
+    },
+    {
+      "t": "2026-11-11T10:57:42+05:00",
+      "k": "ticket",
+      "ids": [
+        "01"
+      ],
+      "act": "done",
+      "tests": {
+        "passed": 638,
+        "failed": 0
+      }
     }
   ],
   "reqList": [
     {
       "id": "R01",
       "text": "«изменил дизайн сайта для клиента»",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R02",
@@ -455,12 +540,12 @@ window.STATE =
     {
       "id": "R18i",
       "text": "(подразумевается) макет телефонный (390 px) — клиентская часть должна нормально выглядеть и на компьютере",
-      "status": "in-ticket"
+      "status": "done"
     },
     {
       "id": "R19i",
       "text": "(подразумевается) страница входа — общая для клиента и инструктора, в макете её нет",
-      "status": "in-ticket"
+      "status": "done"
     }
   ],
   "gates": {

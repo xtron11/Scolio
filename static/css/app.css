@@ -83,6 +83,13 @@
   --ab-overlay: rgba(20, 36, 32, 0.55);
   --ab-display: "Unbounded", system-ui, sans-serif;
   --ab-text: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ab-blue: #7FB6E6; /* C02: столбик «тренировка» в серии */
+  --ab-green-glow: rgba(18, 113, 96, 0.32); /* C02: тень выбранного */
+  --ab-green-pale: #CFE6DF; /* C02: подпись на зелёной плашке */
+  --ab-track: #DCE4E0; /* C02: линия недели */
+  --ab-dashed: #D2DBD7; /* C02: рамка занятого окна */
+  --ab-cancel-line: #EBCFC3; /* C02: рамка «Отменить запись» */
+  --ab-on-dark-dash: rgba(255, 255, 255, 0.5); /* C02: пунктир на тёмном билете */
 }
 
 /* ---------- база ---------- */
@@ -178,8 +185,6 @@ img { max-width: 100%; display: block; }
   padding: 16px;
 }
 .card--lg { border-radius: var(--radius-card-lg); padding: 20px; }
-.card--mine { background: var(--primary-tint); border: 1.5px solid var(--primary); }
-.card--dim { opacity: 0.75; }
 .card--flush { padding: 0; }
 .card__row { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; }
 .card__row + .card__row { border-top: 1px solid var(--divider); }
@@ -579,39 +584,8 @@ body.sheet-open { overflow: hidden; }
 
 /* === T03: запись и создание окон === */
 /* клиент: «Запись» */
-.booking-board { display: flex; flex-direction: column; gap: 20px; }
-.day-strip__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.day-strip__nav { display: flex; gap: 6px; }
 .icon-btn--sm { width: var(--tap); height: var(--tap); border-radius: var(--radius-btn); }
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
-.day-strip { display: flex; gap: 6px; }
-.day-strip__day {
-  flex: 1; min-width: 0; min-height: 68px; padding: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  border: 1px solid var(--border); border-radius: var(--radius-btn-lg);
-  background: var(--surface); color: var(--text); text-decoration: none; cursor: pointer;
-}
-.day-strip__day:hover { color: var(--text); border-color: var(--primary); }
-.day-strip__day[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.day-strip__label { font-size: 12px; font-weight: 600; }
-.day-strip__num { font-size: 18px; font-weight: 800; }
-.day-strip__dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
-.day-strip__dot--on { background: var(--primary); }
-.day-strip__day[aria-pressed="true"] .day-strip__dot--on { background: var(--on-primary); }
-.slot-card {
-  display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 10px 10px 10px 16px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
-}
-.slot-card__body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.slot-card__time { font-size: 17px; font-weight: 800; }
-.my-booking {
-  display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
-}
-.my-booking__body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.my-booking__title { font-size: 15px; font-weight: 700; }
-.my-booking__cancel { padding: 0 14px; font-size: 14px; font-weight: 600; }
-.my-booking__empty { font-size: 14px; }
 
 /* инструктор: «Создать запись» */
 .created-banner {
@@ -1344,3 +1318,217 @@ a.hw-tile:hover { color: var(--text); border-color: var(--primary); }
 .page-auth .btn--primary:hover { border-color: var(--ab-green-dark); background: var(--ab-green-dark); color: var(--ab-surface); }
 .page-auth .auth__note { color: var(--ab-text-3); }
 .page-auth :focus-visible { outline-color: var(--ab-green); }
+
+/* === C02: запись, вся неделя, мои записи, Главная (серия, окна, заметка) === */
+
+/* заголовок «Запись» и месяц со стрелками недель */
+.shell-client .bk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.shell-client .bk-head__title { font-family: var(--ab-display); font-weight: 700; font-size: 24px; letter-spacing: -0.01em; }
+.shell-client .bk-head__side { display: flex; align-items: center; gap: 6px; }
+.shell-client .bk-head__month { margin-right: 4px; font-size: 14px; color: var(--ab-text-2); }
+.shell-client .bk-head .ab-round:disabled { opacity: 0.4; }
+.shell-client .booking-board { display: flex; flex-direction: column; gap: 16px; }
+
+/* неделя Пн–Вс столбиком + окна дня справа */
+.shell-client .bk-grid { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; margin: 0 -4px; }
+.shell-client .bk-week { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.shell-client .bk-week::before {
+  content: ""; position: absolute; left: 34px; top: 4px; bottom: 4px; width: 3px;
+  background: var(--ab-track); border-radius: 2px;
+}
+.shell-client .bk-day {
+  position: relative; z-index: 1; width: 64px; height: 52px; border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: var(--ab-bg); color: var(--ab-ink); text-decoration: none;
+}
+.shell-client .bk-day:nth-child(1) { margin-left: -4px; }
+.shell-client .bk-day:nth-child(2) { margin-left: 4px; }
+.shell-client .bk-day:nth-child(3) { margin-left: 10px; }
+.shell-client .bk-day:nth-child(4) { margin-left: 8px; }
+.shell-client .bk-day:nth-child(5) { margin-left: 2px; }
+.shell-client .bk-day:nth-child(6) { margin-left: -4px; }
+.shell-client .bk-day:nth-child(7) { margin-left: -8px; }
+.shell-client .bk-day:hover { color: var(--ab-ink); background: var(--ab-line); }
+.shell-client .bk-day[aria-pressed="true"],
+.shell-client .bk-day[aria-pressed="true"]:hover {
+  background: var(--ab-green); color: var(--ab-surface); box-shadow: 0 6px 14px var(--ab-green-glow);
+}
+.shell-client .bk-day--past { opacity: 0.45; cursor: default; }
+.shell-client .bk-day__label { font-size: 11px; font-weight: 600; opacity: 0.8; }
+.shell-client .bk-day__num { font-family: var(--ab-display); font-size: 17px; font-weight: 700; line-height: 1; }
+.shell-client .bk-day__dot {
+  position: absolute; right: -4px; top: -4px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ab-yellow); border: 2px solid var(--ab-surface);
+}
+.shell-client .bk-slots { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.shell-client .bk-slots__title { font-family: var(--ab-display); font-weight: 500; font-size: 17px; }
+.shell-client .bk-slot {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px; border-radius: 16px;
+  background: var(--ab-bg); border: 2px solid transparent; cursor: pointer;
+}
+.shell-client .bk-slot.is-picked { background: var(--ab-green-light); border-color: var(--ab-green); }
+.shell-client .bk-slot__radio { width: 20px; height: 20px; margin: 0; accent-color: var(--ab-green); flex-shrink: 0; }
+.shell-client .bk-slot__body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.shell-client .bk-slot__time { font-size: 17px; font-weight: 700; }
+.shell-client .bk-slot__sub { font-size: 13px; color: var(--ab-text-2); }
+.shell-client .bk-slot--busy { background: transparent; border: 1.5px dashed var(--ab-dashed); opacity: 0.6; cursor: default; }
+.shell-client .bk-slot--mine { background: var(--ab-green-light); border-color: var(--ab-green-light); cursor: default; }
+.shell-client .bk-slot__badge { font-size: 12px; font-weight: 700; color: var(--ab-green-dark); white-space: nowrap; }
+.shell-client .bk-slot__time { white-space: nowrap; }
+
+/* ближайшая тренировка и строки «Мои записи» */
+.shell-client .bk-next { display: flex; flex-direction: column; gap: 8px; }
+.shell-client .bk-next__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.shell-client .bk-next__title { font-size: 15px; font-weight: 600; }
+.shell-client .bk-next__all { font-size: 14px; font-weight: 600; }
+.shell-client .bk-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px;
+  padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--ab-line);
+}
+.shell-client .bk-card--today { background: var(--ab-green-light); border-color: var(--ab-green-light); }
+.shell-client .bk-card__time { font-family: var(--ab-display); font-weight: 700; font-size: 22px; }
+.shell-client .bk-card__body { display: flex; flex-direction: column; gap: 2px; }
+.shell-client .bk-card__when { font-weight: 600; }
+.shell-client .bk-card__note { font-size: 13px; color: var(--ab-text-2); }
+.shell-client .bk-card--today .bk-card__note { color: var(--ab-text-4); }
+.shell-client .bk-card__cancel {
+  grid-column: 1 / -1; justify-self: start; min-height: var(--tap); padding: 0 14px; border-radius: 12px;
+  border: 1.5px solid var(--ab-cancel-line); background: var(--ab-surface); color: var(--danger);
+  font-weight: 700; font-size: 14px; cursor: pointer;
+}
+.shell-client .bk-card__cancel:hover { background: var(--ab-bg); }
+
+/* плашка выбранного окна над меню */
+.shell-client .pick-bar {
+  position: fixed; z-index: 19; left: 12px; right: 12px; bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  max-width: 456px; margin: 0 auto; padding: 12px 12px 12px 18px; border-radius: 22px;
+  background: var(--ab-green); color: var(--ab-surface); display: flex; align-items: center; gap: 12px;
+}
+.shell-client .pick-bar__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.shell-client .pick-bar__title { font-weight: 700; font-size: 16px; }
+.shell-client .pick-bar__sub { font-size: 12px; color: var(--ab-green-pale); }
+.shell-client .pick-bar__btn {
+  min-height: 52px; padding: 0 20px; border: 0; border-radius: 16px; cursor: pointer;
+  background: var(--ab-yellow); color: var(--ab-ink); font-weight: 700; font-size: 16px;
+}
+.shell-client.has-pick-bar .client-main { padding-bottom: calc(var(--tabbar-h) + 96px); }
+
+/* шторка 08 «Записаться на тренировку?» */
+.shell-client .book-sheet { border-radius: 30px 30px 0 0; padding: 12px 20px 28px; gap: 18px; }
+.shell-client .book-sheet .sheet__title { font-family: var(--ab-display); font-weight: 700; font-size: 22px; line-height: 1.2; }
+.shell-client .book-sheet__when { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 22px; background: var(--ab-bg); }
+.shell-client .book-sheet__tile {
+  width: 64px; height: 64px; border-radius: 18px; background: var(--ab-green); color: var(--ab-surface);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.shell-client .book-sheet__weekday { font-size: 12px; font-weight: 600; }
+.shell-client .book-sheet__num { font-family: var(--ab-display); font-weight: 700; font-size: 22px; line-height: 1; }
+.shell-client .book-sheet__time { display: flex; flex-direction: column; gap: 3px; }
+.shell-client .book-sheet__start { font-family: var(--ab-display); font-weight: 700; font-size: 26px; letter-spacing: -0.01em; }
+.shell-client .book-sheet__end { font-size: 14px; color: var(--ab-text-2); }
+.shell-client .book-sheet__notes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.45; }
+.shell-client .book-sheet__notes li { display: flex; gap: 10px; }
+.shell-client .book-sheet__notes svg { flex-shrink: 0; margin-top: 1px; color: var(--ab-green); }
+.shell-client .book-sheet .sheet__actions { gap: 8px; }
+.shell-client .book-sheet .btn { border-radius: 18px; }
+.shell-client .book-sheet .btn--primary { border-color: var(--ab-green); background: var(--ab-green); font-size: 17px; }
+.shell-client .book-sheet .btn--primary:hover { border-color: var(--ab-green-dark); background: var(--ab-green-dark); }
+.shell-client .book-sheet .btn--ghost { color: var(--ab-ink); font-weight: 600; }
+
+/* билеты: «Вся неделя» и лента Главной */
+.shell-client .ticket {
+  padding: 0; overflow: hidden; border: 0; border-radius: 16px; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column; background: var(--ab-bg); color: var(--ab-ink); font: inherit;
+}
+.shell-client .ticket__top { padding: 7px 10px 6px; font-size: 12px; font-weight: 600; opacity: 0.85; }
+.shell-client .ticket__cut {
+  position: relative; display: block; height: 0; margin: 0 8px; border-top: 2px dashed var(--ab-line-2);
+}
+.shell-client .ticket__cut::before, .shell-client .ticket__cut::after {
+  content: ""; position: absolute; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--ab-surface);
+}
+.shell-client .ticket__cut::before { left: -16px; }
+.shell-client .ticket__cut::after { right: -16px; }
+.shell-client .ticket__time { padding: 7px 10px 9px; font-family: var(--ab-display); font-weight: 700; font-size: 19px; }
+.shell-client .ticket.is-picked { background: var(--ab-green); color: var(--ab-surface); box-shadow: 0 6px 14px var(--ab-green-glow); }
+.shell-client .ticket.is-picked .ticket__cut { border-top-color: var(--ab-on-dark-dash); }
+.shell-client .ticket--dark { background: var(--ab-ink); color: var(--ab-surface); }
+.shell-client .ticket--dark .ticket__cut { border-top-color: var(--ab-on-dark-dash); }
+.shell-client .week-board { display: flex; flex-direction: column; gap: 0; }
+.shell-client .wk-day { padding: 12px 0; border-bottom: 1px solid var(--ab-line); display: flex; flex-direction: column; gap: 10px; }
+.shell-client .wk-day__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.shell-client .wk-day__title { font-size: 15px; font-weight: 700; }
+.shell-client .wk-day__note { font-size: 13px; color: var(--ab-text-2); }
+.shell-client .wk-day__note--mine { color: var(--ab-green-dark); font-weight: 700; }
+.shell-client .wk-day__note--none { color: var(--ab-muted); }
+.shell-client .wk-tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+/* «Мои записи» */
+.shell-client .bookings-board { display: flex; flex-direction: column; gap: 10px; }
+.shell-client .bs-title { margin: 0 4px; font-size: 15px; font-weight: 600; }
+.shell-client .bs-title--gap { margin-top: 12px; }
+.shell-client .bs-empty { padding: 20px 16px; border-radius: 18px; background: var(--ab-bg); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.shell-client .bs-empty__text { font-weight: 600; }
+.shell-client .bs-empty__btn {
+  min-height: var(--tap); padding: 0 20px; border-radius: 14px; display: inline-flex; align-items: center;
+  background: var(--ab-green); color: var(--ab-surface); font-weight: 700; text-decoration: none;
+}
+.shell-client .bs-empty__btn:hover { background: var(--ab-green-dark); color: var(--ab-surface); }
+.shell-client .bs-past { margin: 0; padding: 0 4px; list-style: none; display: flex; flex-direction: column; }
+.shell-client .bs-past__row { display: flex; align-items: center; gap: 14px; min-height: 54px; border-bottom: 1px solid var(--ab-line); }
+.shell-client .bs-past__time { width: 58px; font-family: var(--ab-display); font-weight: 500; font-size: 16px; color: var(--ab-text-4); }
+.shell-client .bs-past__date { flex: 1; font-size: 15px; }
+.shell-client .bs-past__status {
+  padding: 4px 10px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  background: var(--training); color: var(--training-text);
+}
+.shell-client .bs-past__status--cancelled_by_coach { background: var(--pending); color: var(--pending-text); }
+.shell-client .bs-past__status--cancelled_by_client { background: var(--ab-bg); color: var(--ab-text-2); }
+.shell-client .bs-past__status--no_show { background: var(--cancel-bg); color: var(--cancel-text); }
+
+/* Главная: серия, лента свободных окон, заметка инструктора */
+.shell-client .streak-pill {
+  margin: 0 -8px; padding: 12px 16px; border-radius: 22px; background: var(--ab-bg);
+  display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ab-ink);
+}
+.shell-client .streak-pill:hover { color: var(--ab-ink); background: var(--ab-line); }
+.shell-client .streak-pill__chart { flex-shrink: 0; }
+.shell-client .streak-pill__wave { stroke: var(--ab-line-2); }
+.shell-client .streak-pill__bar { fill: var(--ab-line-2); }
+.shell-client .streak-pill__bar--hw_done { fill: var(--ab-green); }
+.shell-client .streak-pill__bar--training { fill: var(--ab-blue); }
+.shell-client .streak-pill__bar--today { fill: var(--ab-yellow); }
+.shell-client .streak-pill__bar--missed { fill: var(--missed); }
+.shell-client .streak-pill__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.shell-client .streak-pill__title { font-family: var(--ab-display); font-weight: 700; font-size: 16px; }
+.shell-client .streak-pill__caption { font-size: 13px; color: var(--ab-text-2); }
+.shell-client .home-windows { display: flex; flex-direction: column; gap: 10px; }
+.shell-client .home-windows__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.shell-client .home-windows__title { font-family: var(--ab-display); font-weight: 500; font-size: 17px; }
+.shell-client .home-windows__all { font-size: 14px; font-weight: 600; }
+.shell-client .home-windows__lane {
+  display: flex; gap: 10px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none;
+}
+.shell-client .home-windows__lane::-webkit-scrollbar { display: none; }
+.shell-client .home-windows__empty { font-size: 14px; color: var(--ab-text-2); }
+.shell-client .ticket--home { flex: 0 0 112px; border-radius: 18px; }
+.shell-client .ticket__top--home { padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 1px; opacity: 1; }
+.shell-client .ticket__weekday { font-size: 12px; font-weight: 600; opacity: 0.8; }
+.shell-client .ticket__date { font-size: 14px; font-weight: 700; }
+.shell-client .ticket--home .ticket__cut { margin: 0 10px; }
+.shell-client .ticket--home .ticket__cut::before, .shell-client .ticket--home .ticket__cut::after { top: -9px; width: 16px; height: 16px; }
+.shell-client .ticket--home .ticket__cut::before { left: -20px; }
+.shell-client .ticket--home .ticket__cut::after { right: -20px; }
+.shell-client .ticket__time--home { padding: 10px 12px 12px; font-size: 20px; letter-spacing: -0.01em; }
+.shell-client .note-card { margin: 0 -8px; padding: 14px 16px; border-radius: 22px; background: var(--peach-light); display: flex; gap: 12px; }
+.shell-client .note-card__avatar {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--peach); color: var(--peach-strong);
+  font-size: 13px; font-weight: 700; display: grid; place-items: center;
+}
+.shell-client .note-card__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.shell-client .note-card__title { font-size: 13px; font-weight: 600; color: var(--peach-strong); }
+.shell-client .note-card__text { font-size: 15px; line-height: 1.4; color: var(--ab-ink); }
+.shell-client .note-card__link {
+  min-height: var(--tap); display: inline-flex; align-items: center; font-size: 14px; font-weight: 700;
+  color: var(--peach-strong); text-decoration: none;
+}

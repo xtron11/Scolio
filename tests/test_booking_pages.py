@@ -7,7 +7,6 @@ from django.urls import reverse
 
 from accounts.models import LessonType
 from core import timeutil
-from homework.models import Homework
 from notifications.models import Notification
 from schedule import services
 from schedule.models import Booking, Slot, TimeTemplate
@@ -73,11 +72,13 @@ def test_day_shows_only_own_kind_and_statuses(logged, other):
     assert "12:00–13:00" in html and "60 мин" in html and "Записаться" in html
     assert "14:00–15:00" in html and "Занято" in html
     assert "16:00–17:00" not in html  # групповое окно индивидуальному клиенту не показывается
-    assert "свободно: 1" in html
     assert "мест" not in html  # число мест не показывается
-    # шторка подтверждения с правилом отмены
-    assert "Подтвердите запись" in html
-    assert "Отменить запись можно до 23:59, 11 ноября. В день тренировки домашку присылать не нужно." in html
+    # шторка подтверждения (макет 08) с правилом отмены
+    assert "Записаться на тренировку?" in html
+    assert "до 13:00 · индивидуальная" in html
+    assert "Отменить можно до 23:59 в среду, 11 ноября." in html
+    assert "В этот день домашку присылать не нужно." in html
+    assert "Выбрать другое время" in html
 
 
 def test_book_via_htmx_shows_toast_and_mine(logged, me):
@@ -87,7 +88,8 @@ def test_book_via_htmx_shows_toast_and_mine(logged, me):
     assert toast(r) == "Вы записаны: Чт, 12 ноября, 12:00. Напомним накануне."
     html = r.content.decode()
     assert "Вы записаны" in html and "60 мин · ваша тренировка" in html
-    assert "Чт, 12 ноября · 12:00–13:00" in html and "Отменить можно до 23:59, 11 ноября" in html
+    assert "Ваша ближайшая тренировка" in html and "Все записи (1)" in html
+    assert "Четверг, 12 ноября" in html and "отменить можно до 23:59 11 ноября" in html
     assert Booking.objects.get(client=me).slot == s
 
 
@@ -124,14 +126,13 @@ def test_cancel_with_sheet_and_toast(logged, me):
     assert "Отменить запись?" in html and "Да, отменить" in html and "Не отменять" in html
     r = logged.post(reverse("client_cancel", args=[b.pk]), **HX)
     assert toast(r) == "Запись на Чт, 12 ноября отменена"
-    assert "Пока нет записей — выберите время выше." in r.content.decode()
+    assert "Ваша ближайшая тренировка" not in r.content.decode()  # записей нет — блок скрыт
 
 
 def test_training_today_cannot_cancel(logged, me, clock):
     b = services.book(me, slot(d=MON, start=time(12), end=time(13)).pk)
     html = page(logged, day=MON)
-    assert "Сегодня тренировка в 12:00" in html and "Домашку за сегодня присылать не нужно" in html
-    assert "Тренировка сегодня — отменить уже нельзя" in html
+    assert "Сегодня, понедельник" in html and "отменить уже нельзя" in html
     assert f'data-sheet-open="cancel-{b.pk}"' not in html
     r = logged.post(reverse("client_cancel", args=[b.pk]), **HX)
     assert toast(r) == "Тренировка сегодня — отменить уже нельзя"
@@ -144,22 +145,19 @@ def test_today_rule_in_sheet(logged):
     assert "Тренировка сегодня — после записи отменить её уже будет нельзя." in page(logged, day=MON)
 
 
-def test_banner_homework_states(logged, me):
-    html = page(logged)
-    assert "ДЗ за сегодня ещё не загружено" in html and reverse("client_homework") in html
-    Homework.objects.create(client=me, date=MON, drive_file_id="f")
-    html = page(logged)
-    assert "ДЗ за сегодня отправлено" in html and "ещё не загружено" not in html
-
-
-def test_strip_dots_empty_day_and_weeks(logged):
-    slot(d=date(2026, 11, 10))
+def test_strip_marks_only_own_bookings_empty_day_and_weeks(logged, me):
+    free = slot(d=date(2026, 11, 10))
+    slot(d=date(2026, 11, 11))
     html = page(logged, day=MON)
-    assert html.count("day-strip__dot--on") == 1
+    assert "bk-day__dot" not in html  # свободные окна точки не дают — только свои записи
+    services.book(me, free.pk)
+    html = page(logged, day=MON)
+    assert html.count("bk-day__dot") == 1 and 'aria-label="Вт 10, есть запись"' in html
+    assert 'aria-label="Ср 11"' in html
     assert "На этот день запись пока не открыта. Мы пришлём уведомление, как только инструктор её создаст." in html
     # листание: дальше 4 недель не уходит, в прошлое — тоже
     far = page(logged, day=date(2027, 1, 1))
-    assert "Воскресенье, 6 декабря" in far  # последний день 4-й недели
+    assert "Воскресенье, 6 декабря" in far  # последний день 4-й недели (Пн–Вс)
     assert "Следующая неделя\" disabled" in far
     past = page(logged, day=date(2026, 11, 1))
     assert "Понедельник, 9 ноября" in past and "Предыдущая неделя\" disabled" in past

@@ -2,7 +2,7 @@ from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.http import Http404, QueryDict
+from django.http import Http404, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
@@ -14,15 +14,12 @@ from core.grammar import verb
 from core.htmx import hx_toast
 from bot import reminders
 from homework import services as homework_services
-from homework.models import Homework
 from notifications.services import log_action
 from stats import services as stats_services
 
 from . import dates, services
 from .models import Booking, Slot, TimeTemplate
 
-STRIP_DAYS = 7
-WEEKS_AHEAD = 4
 CREATE_DAYS = 14
 DEFAULT_RANGE = (time(12, 0), time(16, 0))
 
@@ -45,98 +42,224 @@ def _parse_time(raw):
         return None
 
 
-# ---------- клиент: «Запись» ----------
+# ---------- клиент: «Запись», «Вся неделя», «Мои записи» ----------
 
-def _banner(client, today):
-    booking = services.active_booking_on(client, today)
-    if booking is not None:
-        return {"kind": "training", "time": dates.hm(booking.slot.start_time)}
-    if Homework.objects.filter(client=client, date=today).exists():
-        return {"kind": "hw_done"}
-    if services.homework_required(client, today):
-        return {"kind": "hw_needed"}
-    return None
+WEEKS_AHEAD = 4  # неделя Пн–Вс: текущая и три следующие
+SOURCES = ("booking", "week", "mine", "home")
+HOME_WINDOWS = 8
+HOME_DAYS = 7
+HW_NOT_NEEDED = "В этот день домашку присылать не нужно."
 
 
-def _cancel_rule(d, today):
+def _monday(d):
+    return d - timedelta(days=d.weekday())
+
+
+def _minutes(slot):
+    return dates.minutes_between(slot.start_time, slot.end_time)
+
+
+def _pick_texts(slot, today):
+    """Тексты плашки выбора окна: «Ср 11 ноября, 14:00» и «60 мин · отмена до 23:59 10 ноября»."""
+    d = slot.date
+    title = f"{dates.WEEKDAYS_SHORT[d.weekday()]} {dates.day_month(d)}, {dates.hm(slot.start_time)}"
     if d == today:
-        return "Тренировка сегодня — после записи отменить её уже будет нельзя."
-    return (f"Отменить запись можно до 23:59, {dates.day_month(d - timedelta(days=1))}. "
-            "В день тренировки домашку присылать не нужно.")
+        return title, f"{_minutes(slot)} мин · отменить нельзя"
+    return title, f"{_minutes(slot)} мин · отмена до 23:59 {dates.day_month(d - timedelta(days=1))}"
+
+
+def _action(name, pk, source, day=None):
+    query = {"from": source}
+    if day is not None:
+        query["day"] = day.isoformat()
+    return f"{reverse(name, args=[pk])}?{urlencode(query)}"
+
+
+def book_sheet_context(client, slot, source="booking", day=None) -> dict:
+    """Контекст шторки «Записаться на тренировку?» (schedule/partials/book_sheet.html).
+    source — откуда открыта (booking | week | home): туда же вернётся ответ на запись."""
+    d, today = slot.date, timeutil.today()
+    if d == today:
+        cancel_text = "Тренировка сегодня — после записи отменить её уже будет нельзя."
+    else:
+        before = d - timedelta(days=1)
+        cancel_text = f"Отменить можно до 23:59 {dates.weekday_acc(before)}, {dates.day_month(before)}."
+    targets = {"booking": "#booking-board", "week": "#week-board", "home": "#home-windows"}
+    return {
+        "sheet_id": f"book-{slot.pk}", "action": _action("client_book", slot.pk, source, day),
+        "target": targets.get(source, "#booking-board"),
+        "weekday": dates.weekday_short_lower(d), "day_num": d.day,
+        "start": dates.hm(slot.start_time), "end": dates.hm(slot.end_time),
+        "kind_label": "групповая" if slot.kind == LessonType.GROUP else "индивидуальная",
+        "cancel_text": cancel_text, "hw_text": HW_NOT_NEEDED,
+    }
+
+
+def _upcoming_item(booking, source, day=None):
+    today = timeutil.today()
+    can = services.can_client_cancel(booking)
+    weekday = dates.WEEKDAYS_FULL[booking.date.weekday()]
+    return {
+        "booking": booking, "time": dates.hm(booking.slot.start_time),
+        "when": f"Сегодня, {weekday.lower()}" if booking.date == today else dates.day_full(booking.date),
+        "note": (f"отменить можно до 23:59 {dates.day_month(booking.date - timedelta(days=1))}" if can
+                 else "отменить уже нельзя"),
+        "can_cancel": can, "is_today": booking.date == today, "sheet_id": f"cancel-{booking.pk}",
+        "action": _action("client_cancel", booking.pk, source, day),
+        "day_full": dates.day_full(booking.date),
+        "range": dates.time_range(booking.slot.start_time, booking.slot.end_time),
+    }
 
 
 def _board_context(client, raw_day):
     today = timeutil.today()
-    last = today + timedelta(days=STRIP_DAYS * WEEKS_AHEAD - 1)
+    first_monday = _monday(today)
+    last = first_monday + timedelta(days=7 * WEEKS_AHEAD - 1)
     day = _parse_date(raw_day) or today
     day = min(max(day, today), last)
-    week = (day - today).days // STRIP_DAYS
-    strip_start = today + timedelta(days=STRIP_DAYS * week)
-    strip_end = strip_start + timedelta(days=STRIP_DAYS - 1)
-    by_day = services.client_slots(client, strip_start, strip_end)
+    week = (_monday(day) - first_monday).days // 7
+    start = first_monday + timedelta(days=7 * week)
+    end = start + timedelta(days=6)
+    by_day = services.client_slots(client, start, end)
 
     strip = []
-    for i in range(STRIP_DAYS):
-        d = strip_start + timedelta(days=i)
-        states = [state for _, state in by_day.get(d, [])]
+    for i in range(7):
+        d = start + timedelta(days=i)
+        booked = any(state == "mine" for _, state in by_day.get(d, []))
+        label = f"{dates.WEEKDAYS_SHORT[d.weekday()]} {d.day}"
         strip.append({
             "date": d, "iso": d.isoformat(), "label": dates.WEEKDAYS_SHORT[d.weekday()], "num": d.day,
-            "selected": d == day, "dot": any(s in ("free", "mine") for s in states),
-            "aria": dates.day_full(d),
+            "selected": d == day, "past": d < today, "booked": booked,
+            "aria": f"{label}, есть запись" if booked else label,
         })
 
-    query = urlencode({"day": day.isoformat()})
     slots, mine = [], None
     for slot, state in by_day.get(day, []):
-        minutes = dates.minutes_between(slot.start_time, slot.end_time)
+        minutes = _minutes(slot)
         if state == "mine":
             mine = slot
-        slots.append({
+        item = {
             "slot": slot, "state": state, "range": dates.time_range(slot.start_time, slot.end_time),
+            "minutes": minutes,
             "sub": f"{minutes} мин · ваша тренировка" if state == "mine" else f"{minutes} мин",
-            "sheet_id": f"book-{slot.pk}",
-            "action": f"{reverse('client_book', args=[slot.pk])}?{query}",
-            "day_full": dates.day_full(slot.date), "rule": _cancel_rule(slot.date, today),
-        })
-    free = sum(1 for s in slots if s["state"] == "free")
+        }
+        if state == "free":
+            item["pick_title"], item["pick_sub"] = _pick_texts(slot, today)
+            item["sheet"] = book_sheet_context(client, slot, "booking", day)
+        slots.append(item)
 
-    upcoming = []
-    for b in services.upcoming_bookings(client):
-        can = services.can_client_cancel(b)
-        upcoming.append({
-            "booking": b,
-            "title": f"{dates.day_short(b.date)} · {dates.time_range(b.slot.start_time, b.slot.end_time)}",
-            "note": (f"Отменить можно до 23:59, {dates.day_month(b.date - timedelta(days=1))}" if can
-                     else "Тренировка сегодня — отменить уже нельзя"),
-            "can_cancel": can, "sheet_id": f"cancel-{b.pk}",
-            "action": f"{reverse('client_cancel', args=[b.pk])}?{query}",
-            "day_full": dates.day_full(b.date), "range": dates.time_range(b.slot.start_time, b.slot.end_time),
-        })
-
-    month = dates.MONTHS_NOM[strip_start.month - 1]
-    if strip_end.month != strip_start.month:
-        month += " — " + dates.MONTHS_NOM[strip_end.month - 1]
+    upcoming = [_upcoming_item(b, "booking", day) for b in services.upcoming_bookings(client)]
+    month = dates.month_lower(start)
+    if end.month != start.month:
+        month += " — " + dates.month_lower(end)
     return {
-        "banner": _banner(client, today),
         "month": month, "strip": strip,
-        "prev_day": (strip_start - timedelta(days=STRIP_DAYS)).isoformat() if week > 0 else "",
-        "next_day": (strip_start + timedelta(days=STRIP_DAYS)).isoformat() if week < WEEKS_AHEAD - 1 else "",
+        "prev_day": (start - timedelta(days=7)).isoformat() if week > 0 else "",
+        "next_day": (start + timedelta(days=7)).isoformat() if week < WEEKS_AHEAD - 1 else "",
         "day": day, "day_title": dates.day_full(day), "slots": slots,
-        "free_label": f"свободно: {free}" if free else "",
         "day_note": (f"В этот день вы уже записаны на {dates.hm(mine.start_time)}. "
                      "На один день можно записаться только один раз.") if mine else "",
-        "upcoming": upcoming,
+        "next_booking": upcoming[0] if upcoming else None, "upcoming_count": len(upcoming),
     }
 
 
-def _board_response(request, toast=None):
-    ctx = _board_context(request.user, request.GET.get("day"))
-    if _is_htmx(request):
-        response = render(request, "schedule/partials/booking_board.html", ctx)
-    else:
+def _week_context(client):
+    today = timeutil.today()
+    by_day = services.client_slots(client, today, today + timedelta(days=HOME_DAYS - 1))
+    days = []
+    for i in range(HOME_DAYS):
+        d = today + timedelta(days=i)
+        pairs = by_day.get(d, [])
+        mine = next((s for s, state in pairs if state == "mine"), None)
+        free = [s for s, state in pairs if state == "free"]
+        title = f"{dates.WEEKDAYS_FULL[d.weekday()]}, {d.day}"
+        tickets = []
+        for s in free:
+            pick_title, pick_sub = _pick_texts(s, today)
+            tickets.append({"slot": s, "time": dates.hm(s.start_time), "minutes": _minutes(s),
+                            "aria": f"{title}, {dates.hm(s.start_time)}",
+                            "pick_title": pick_title, "pick_sub": pick_sub,
+                            "sheet": book_sheet_context(client, s, "week")})
+        days.append({
+            "date": d, "title": title, "tickets": tickets,
+            "count": dates.windows_count(len(free)) if free else "",
+            "mine": f"вы записаны на {dates.hm(mine.start_time)}" if mine else "",
+            "empty": not free and mine is None,
+        })
+    return {"days": days, "active_tab": "client_home"}
+
+
+def _bookings_context(client):
+    from accounts.services import get_coach
+    coach = get_coach()
+    upcoming = [_upcoming_item(b, "mine") for b in services.upcoming_bookings(client)]
+    past = []
+    for b in services.past_bookings(client):
+        outcome = services.booking_outcome(b)
+        if outcome == "attended":
+            label = verb(client, "Пришёл", "Пришла")
+        elif outcome == "no_show":
+            label = verb(client, "Не пришёл", "Не пришла")
+        elif outcome == "cancelled_by_client":
+            label = "Вы отменили"
+        elif coach is not None:
+            label = f"{verb(coach, 'Отменил', 'Отменила')} {coach.first_name}"
+        else:
+            label = "Отменено инструктором"
+        past.append({"booking": b, "time": dates.hm(b.slot.start_time), "when": dates.day_short(b.date),
+                     "outcome": outcome, "label": label})
+    return {"upcoming": upcoming, "past": past, "active_tab": "client_booking"}
+
+
+def home_windows(client) -> list:
+    """Свободные окна для ленты Главной: на 7 дней от сегодня, не больше 8, ближайшие первыми.
+    → [{slot, weekday, date_label, time, aria, sheet}]"""
+    today = timeutil.today()
+    by_day = services.client_slots(client, today, today + timedelta(days=HOME_DAYS - 1))
+    result = []
+    for d in sorted(by_day):
+        for slot, state in by_day[d]:
+            if state != "free":
+                continue
+            weekday = dates.WEEKDAYS_FULL[d.weekday()]
+            result.append({
+                "slot": slot, "weekday": weekday, "date_label": dates.day_month_short(d),
+                "time": dates.hm(slot.start_time),
+                "aria": f"{weekday}, {dates.day_month_short(d)}, {dates.hm(slot.start_time)} — записаться",
+                "sheet": book_sheet_context(client, slot, "home"),
+            })
+    return result[:HOME_WINDOWS]
+
+
+def _respond(request, toast=None):
+    """Ответ на запись/отмену: перерисовывает экран, с которого пришли (?from=), и несёт тост."""
+    source = request.GET.get("from")
+    if source not in SOURCES:
+        source = "booking"
+    client = request.user
+    if source == "home":
+        # Главная меняется целиком (карточка дня, окна): переходим на неё, тост — через messages.
         if toast:
             messages.info(request, toast)
-        return redirect(f"{reverse('client_booking')}?{urlencode({'day': ctx['day'].isoformat()})}")
+        if _is_htmx(request):
+            response = HttpResponse(status=204)
+            response["HX-Redirect"] = reverse("client_home")
+            return response
+        return redirect("client_home")
+    if source == "week":
+        template, ctx, fallback = "schedule/partials/week_board.html", _week_context(client), reverse("client_week")
+    elif source == "mine":
+        template, ctx, fallback = ("schedule/partials/bookings_board.html", _bookings_context(client),
+                                   reverse("client_bookings"))
+    else:
+        ctx = _board_context(client, request.GET.get("day"))
+        template = "schedule/partials/booking_board.html"
+        fallback = f"{reverse('client_booking')}?{urlencode({'day': ctx['day'].isoformat()})}"
+    if not _is_htmx(request):
+        if toast:
+            messages.info(request, toast)
+        return redirect(fallback)
+    response = render(request, template, ctx)
     return hx_toast(response, toast) if toast else response
 
 
@@ -149,15 +272,25 @@ def client_booking(request):
 
 
 @client_required
+def client_week(request):
+    return render(request, "client/week.html", _week_context(request.user))
+
+
+@client_required
+def client_bookings(request):
+    return render(request, "client/bookings.html", _bookings_context(request.user))
+
+
+@client_required
 @require_POST
 def client_book(request, slot_id):
     try:
         booking = services.book(request.user, slot_id)
     except services.BookingError as e:
-        return _board_response(request, e.message)
+        return _respond(request, e.message)
     slot = booking.slot
-    return _board_response(request, f"Вы записаны: {dates.day_short(slot.date)}, {dates.hm(slot.start_time)}. "
-                                    "Напомним накануне.")
+    return _respond(request, f"Вы записаны: {dates.day_short(slot.date)}, {dates.hm(slot.start_time)}. "
+                             "Напомним накануне.")
 
 
 @client_required
@@ -166,8 +299,8 @@ def client_cancel(request, booking_id):
     try:
         booking = services.cancel_by_client(request.user, booking_id)
     except services.BookingError as e:
-        return _board_response(request, e.message)
-    return _board_response(request, f"Запись на {dates.day_short(booking.date)} отменена")
+        return _respond(request, e.message)
+    return _respond(request, f"Запись на {dates.day_short(booking.date)} отменена")
 
 
 # ---------- инструктор: «Расписание» ----------

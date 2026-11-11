@@ -1,0 +1,33 @@
+{# «Мои записи»: предстоящие с отменой и прошедшие со статусами. HTMX меняет блок целиком. #}
+<div id="bookings-board" class="bookings-board" hx-target="#bookings-board" hx-swap="outerHTML">
+  <h2 class="bs-title">Предстоящие</h2>
+  {% for u in upcoming %}
+    <div class="bk-card{% if u.is_today %} bk-card--today{% endif %}">
+      <span class="bk-card__time">{{ u.time }}</span>
+      <span class="bk-card__body"><span class="bk-card__when">{{ u.when }}</span><span class="bk-card__note">{{ u.note }}</span></span>
+      {% if u.can_cancel %}<button type="button" class="bk-card__cancel" data-sheet-open="{{ u.sheet_id }}">Отменить запись</button>{% endif %}
+    </div>
+  {% empty %}
+    <div class="bs-empty">
+      <p class="bs-empty__text">Предстоящих записей нет</p>
+      <a class="bs-empty__btn" href="{% url 'client_booking' %}">Записаться</a>
+    </div>
+  {% endfor %}
+
+  {% if past %}
+    <h2 class="bs-title bs-title--gap">Прошедшие</h2>
+    <ul class="bs-past">
+      {% for p in past %}
+        <li class="bs-past__row">
+          <span class="bs-past__time">{{ p.time }}</span>
+          <span class="bs-past__date">{{ p.when }}</span>
+          <span class="bs-past__status bs-past__status--{{ p.outcome }}">{{ p.label }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% for u in upcoming %}{% if u.can_cancel %}
+    {% include "components/sheet.html" with id=u.sheet_id title="Отменить запись?" summary_label=u.day_full summary_value=u.range text="Время освободится для других клиентов. В этот день нужно будет прислать домашку." action=u.action confirm_label="Да, отменить" cancel_label="Не отменять" danger=True hx=True hx_target="#bookings-board" %}
+  {% endif %}{% endfor %}
+</div>

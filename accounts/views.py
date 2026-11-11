@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
@@ -10,10 +12,13 @@ from django.views.decorators.http import require_POST
 from core import timeutil
 from core.htmx import hx_toast, is_htmx
 from core.phone import format_phone, wa_digits
+from homework import services as homework_services
 from homework.models import Homework
 from notifications.services import log_action
 from schedule import dates
 from schedule import services as schedule_services
+from schedule import views as schedule_views
+from stats import services as stats_services
 
 from . import services
 from .avatar import delete_avatar, save_avatar
@@ -85,9 +90,41 @@ def day_card(client) -> dict:
     return {**card, "kind": "none", "title": ""}
 
 
+def streak_card(client, today) -> dict:
+    """Карточка серии на Главной: «6 дней подряд» + подпись + 7 последних дней для столбиков."""
+    current, best = stats_services.streak(client), stats_services.best_streak(client)
+    week = stats_services.statuses(client, today - timedelta(days=6), today)
+    return {
+        "title": f"{current} {dates.plural(current, 'день', 'дня', 'дней')} подряд",
+        "caption": stats_services.streak_caption(current, best),
+        "bars": [{"status": status, "is_today": d == today} for d, status in week.items()],
+    }
+
+
+def last_note_card(client):
+    """Последняя проверенная домашка с заметкой инструктора — или None."""
+    hw = (Homework.objects.filter(client=client, status=Homework.Status.CHECKED).exclude(coach_note="")
+          .order_by("-checked_at", "-date").first())
+    if hw is None:
+        return None
+    coach = services.get_coach()
+    return {
+        "initials": coach.initials if coach else "И",
+        "title": f"{coach.first_name if coach else 'Инструктор'} о видео за {dates.day_month(hw.date)}",
+        "excerpt": homework_services.note_excerpt(hw.coach_note),
+        "href": f"{reverse('client_homework')}#hw-{hw.pk}",
+    }
+
+
 @client_required
 def client_home(request):
-    return render(request, "accounts/home.html", {"day": day_card(request.user)})
+    client = request.user
+    return render(request, "accounts/home.html", {
+        "day": day_card(client),
+        "streak": streak_card(client, timeutil.today()),
+        "windows": schedule_views.home_windows(client),
+        "note": last_note_card(client),
+    })
 
 
 # ---------- настройки клиента ----------
