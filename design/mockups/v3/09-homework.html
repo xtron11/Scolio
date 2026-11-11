@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!-- AB · Домашки -->
+<html lang="ru"><head><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  </style>
+<meta charset="utf-8">
+<title>Клиент — домашки</title>
+
+<style>x-dc{display:none!important}</style><style data-dc-tpl="1">/* cyrillic-ext */
+
+/* cyrillic */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style><style data-dc-tpl="2">
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit}
+</style></head>
+<body>
+<div id="dc-root"><div class="sc-host" data-sc-name="07ccfae2-e46f-49fd-9d48-4de722c70297"><div data-dc-tpl="3" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: rgb(255, 255, 255); color: rgb(20, 36, 32); font-family: &quot;Golos Text&quot;, system-ui, sans-serif;">
+
+  <header data-dc-tpl="4" style="height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0px 16px 0px 20px;">
+    <a data-dc-tpl="5" href="AB-home.dc.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: rgb(20, 36, 32);">
+      <svg data-dc-tpl="6" width="20" height="28" viewBox="0 0 22 30" aria-hidden="true"><path data-dc-tpl="7" d="M11 2c-6 5 6 9 0 13s6 9 0 13" fill="none" stroke="#127160" stroke-width="2" stroke-linecap="round"></path><rect data-dc-tpl="8" x="6" y="6" width="9" height="4" rx="2" fill="#F2B441"></rect><rect data-dc-tpl="9" x="7" y="13" width="9" height="4" rx="2" fill="#F2B441"></rect><rect data-dc-tpl="10" x="6" y="20" width="9" height="4" rx="2" fill="#F2B441"></rect></svg>
+      <span data-dc-tpl="11" style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 18px;">Scolio</span>
+    </a>
+    <a data-dc-tpl="12" href="AB-settings.dc.html" aria-label="Настройки" style="width: 44px; height: 44px; border-radius: 22px; background: rgb(242, 245, 243); color: rgb(20, 36, 32); display: grid; place-items: center;">
+      <svg data-dc-tpl="13" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path data-dc-tpl="14" d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle data-dc-tpl="15" cx="12" cy="12" r="3"></circle></svg>
+    </a>
+  </header>
+
+  <h1 data-dc-tpl="16" style="margin: 4px 20px 14px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.01em;">Домашки</h1>
+
+  <section data-dc-tpl="17" style="margin: 0px 12px; background: rgb(18, 113, 96); color: rgb(255, 255, 255); border-radius: 26px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;">
+    <div data-dc-tpl="18" style="display: flex; justify-content: space-between; align-items: baseline;">
+      <span data-dc-tpl="19" style="font-family: Unbounded, sans-serif; font-weight: 500; font-size: 17px;">Видео за сегодня</span>
+      <span data-dc-tpl="20" style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 20px;">64%</span>
+    </div>
+    <div data-dc-tpl="21" role="progressbar" aria-label="Загрузка видео" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" style="height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.2); overflow: hidden;"><div data-dc-tpl="22" style="width: 64%; height: 100%; border-radius: 6px; background: rgb(242, 180, 65);"></div></div>
+    <div data-dc-tpl="23" style="display: flex; justify-content: space-between; font-size: 14px; color: rgb(211, 234, 227);"><span data-dc-tpl="24">2:41 · 38 из 60 МБ</span><button data-dc-tpl="25" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; color: rgb(255, 255, 255); font-weight: 600; font-size: 14px; padding: 0px; min-height: 32px;">Отменить</button></div>
+  </section>
+
+  <h2 data-dc-tpl="26" style="margin: 20px 20px 6px; font-size: 15px; font-weight: 700;">История</h2>
+  <div data-dc-tpl="27" style="padding: 0px 20px; display: flex; flex-direction: column;">
+    <button data-dc-tpl="28" style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-width: medium medium 1px; border-style: none none solid; border-color: currentcolor currentcolor rgb(226, 232, 229); border-image: none; background: none; padding: 0px; text-align: left; color: rgb(20, 36, 32);">
+      <span data-dc-tpl="29" style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px;"><span data-dc-tpl="30" style="font-weight: 600; font-size: 15px;">Воскресенье, 8 ноября</span><span data-dc-tpl="31" style="font-size: 13px; color: rgb(85, 102, 97);">3:05</span></span>
+      <span data-dc-tpl="32" style="background: rgb(252, 239, 217); color: rgb(132, 85, 8); font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 10px;">На проверке</span>
+    </button>
+
+    <div data-dc-tpl="33" style="border-bottom: 1px solid rgb(226, 232, 229); padding-bottom: 14px;">
+      <button data-dc-tpl="34" aria-expanded="true" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; padding: 0px; text-align: left; color: rgb(20, 36, 32);">
+        <span data-dc-tpl="35" style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px;"><span data-dc-tpl="36" style="font-weight: 600; font-size: 15px;">Суббота, 7 ноября</span><span data-dc-tpl="37" style="font-size: 13px; color: rgb(85, 102, 97);">2:48</span></span>
+        <span data-dc-tpl="38" style="background: rgb(227, 241, 236); color: rgb(15, 97, 82); font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 10px;">Проверено</span>
+      </button>
+      <div data-dc-tpl="39" style="height: 150px; border-radius: 18px; background: rgb(35, 68, 60); display: grid; place-items: center; position: relative;">
+        <svg data-dc-tpl="40" width="52" height="52" viewBox="0 0 24 24" role="img" aria-label="Смотреть видео"><circle data-dc-tpl="41" cx="12" cy="12" r="11" fill="#F2B441"></circle><path data-dc-tpl="42" d="M10 8l6 4-6 4z" fill="#142420"></path></svg>
+        <span data-dc-tpl="43" style="position: absolute; left: 12px; right: 12px; bottom: 12px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.25);"></span>
+      </div>
+      <div data-dc-tpl="44" style="margin-top: 12px; display: flex; gap: 10px;">
+        <span data-dc-tpl="45" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 16px; background: rgb(251, 233, 222); color: rgb(154, 74, 34); font-size: 12px; font-weight: 700; display: grid; place-items: center;">АИ</span>
+        <p data-dc-tpl="46" style="margin: 0px; font-size: 14px; line-height: 1.5;"><button data-dc-tpl="47" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: rgb(227, 241, 236); color: rgb(15, 97, 82); font-weight: 700; font-size: 13px; border-radius: 8px; padding: 2px 7px;">0:35</button> Следи за дыханием на подъёме. <button data-dc-tpl="48" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: rgb(227, 241, 236); color: rgb(15, 97, 82); font-weight: 700; font-size: 13px; border-radius: 8px; padding: 2px 7px;">1:50</button> Здесь всё правильно, молодец!</p>
+      </div>
+    </div>
+
+    <div data-dc-tpl="49" style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid rgb(226, 232, 229);">
+      <span data-dc-tpl="50" style="flex-grow: 1; font-weight: 600; font-size: 15px;">Пятница, 6 ноября</span>
+      <span data-dc-tpl="51" style="background: rgb(207, 227, 247); color: rgb(29, 79, 122); font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 10px;">Тренировка</span>
+    </div>
+  </div>
+
+  <nav data-dc-tpl="52" aria-label="Разделы" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 68px; border-radius: 34px; background: rgb(20, 36, 32); display: grid; grid-template-columns: repeat(5, minmax(0px, 1fr)); place-items: center;">
+    
+      <a data-dc-tpl="54" href="AB-home.dc.html" aria-label="Главная" aria-current="false" style="position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: rgb(169, 186, 180);">
+        <svg data-dc-tpl="55" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="56" d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+        
+      </a>
+    
+      <a data-dc-tpl="54" href="AB-book.dc.html" aria-label="Запись" aria-current="false" style="position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: rgb(169, 186, 180);">
+        <svg data-dc-tpl="55" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="56" d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4"></path></svg>
+        
+      </a>
+    
+      <a data-dc-tpl="54" href="AB-homework.dc.html" aria-label="Домашки — загрузить видео" aria-current="page" style="width: 64px; height: 64px; margin-top: -30px; border-radius: 32px; background: rgb(242, 180, 65); border: 5px solid rgb(18, 113, 96); display: grid; place-items: center; color: rgb(20, 36, 32); box-sizing: border-box;">
+        <svg data-dc-tpl="55" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="56" d="M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3"></path></svg>
+        
+      </a>
+    
+      <a data-dc-tpl="54" href="AB-progress.dc.html" aria-label="Прогресс" aria-current="false" style="position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: rgb(169, 186, 180);">
+        <svg data-dc-tpl="55" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="56" d="M5 20V12 M12 20V5 M19 20v-9"></path></svg>
+        
+      </a>
+    
+      <a data-dc-tpl="54" href="AB-notifications.dc.html" aria-label="Уведомления, 2 новых" aria-current="false" style="position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: rgb(169, 186, 180);">
+        <svg data-dc-tpl="55" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-dc-tpl="56" d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0"></path></svg>
+        <span data-dc-tpl="58" aria-hidden="true" style="position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 5px; background: rgb(242, 180, 65);"></span>
+      </a>
+    
+  </nav></div></div></div>
+
+
+
+</body></html>

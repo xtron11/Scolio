@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- AB · Своё время напоминания -->
+<html lang="ru"><head><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  </style>
+<meta charset="utf-8">
+<title>Клиент — своё время напоминания</title>
+
+<style>x-dc{display:none!important}</style><style data-dc-tpl="1">/* cyrillic-ext */
+
+/* cyrillic */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+/* cyrillic-ext */
+
+/* cyrillic */
+
+/* vietnamese */
+
+/* latin-ext */
+
+/* latin */
+
+</style><style data-dc-tpl="2">
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit;cursor:pointer}
+</style></head>
+<body>
+<div id="dc-root"><div class="sc-host" data-sc-name="3e55dba5-7424-4079-8b53-b8214e83479b"><div data-dc-tpl="3" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: rgb(255, 255, 255); color: rgb(20, 36, 32); font-family: &quot;Golos Text&quot;, system-ui, sans-serif;">
+
+  <div data-dc-tpl="4" aria-hidden="true" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 16px;">
+    <div data-dc-tpl="5" style="display: flex; justify-content: space-between; align-items: center;"><span data-dc-tpl="6" style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 18px;">Scolio</span><span data-dc-tpl="7" style="width: 44px; height: 44px; border-radius: 22px; background: rgb(20, 36, 32);"></span></div>
+    <span data-dc-tpl="8" style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 24px;">Настройки</span>
+    <span data-dc-tpl="9" style="height: 96px; border-radius: 24px; background: rgb(242, 245, 243);"></span>
+    <span data-dc-tpl="10" style="height: 56px; border-bottom: 1px solid rgb(226, 232, 229);"></span>
+    <span data-dc-tpl="11" style="height: 56px; border-bottom: 1px solid rgb(226, 232, 229);"></span>
+  </div>
+  <div data-dc-tpl="12" aria-hidden="true" style="position: absolute; inset: 0px; background: rgba(20, 36, 32, 0.55);"></div>
+
+  <section data-dc-tpl="13" role="dialog" aria-modal="true" aria-labelledby="time-title" style="position: absolute; left: 0px; right: 0px; bottom: 0px; background: rgb(255, 255, 255); border-radius: 30px 30px 0px 0px; overflow: hidden;">
+    <div data-dc-tpl="14" style="background: rgb(18, 113, 96); color: rgb(255, 255, 255); padding: 12px 20px 18px; display: flex; flex-direction: column; gap: 6px;">
+      <span data-dc-tpl="15" aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.4); margin-bottom: 6px;"></span>
+      <h2 data-dc-tpl="16" id="time-title" style="margin: 0px; font-size: 15px; font-weight: 600; color: rgb(211, 234, 227);">Напоминать о домашке в</h2>
+      <div data-dc-tpl="17" style="display: flex; align-items: baseline; gap: 4px;">
+        <button data-dc-tpl="18" aria-pressed="true" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: rgba(255, 255, 255, 0.16); color: rgb(255, 255, 255); border-radius: 16px; padding: 4px 10px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: -0.02em;"><span class="sc-interp">20</span></button>
+        <span data-dc-tpl="19" style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; opacity: 0.6;">:</span>
+        <button data-dc-tpl="20" aria-pressed="false" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: transparent; color: rgb(255, 255, 255); border-radius: 16px; padding: 4px 10px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: -0.02em; opacity: 0.65;"><span class="sc-interp">30</span></button>
+      </div>
+    </div>
+
+    <div data-dc-tpl="21" style="padding: 20px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px;">
+      <span data-dc-tpl="22" style="font-size: 14px; color: rgb(85, 102, 97);"><span class="sc-interp">Выберите час</span></span>
+      <div data-dc-tpl="23" style="position: relative; width: 264px; height: 264px; border-radius: 132px; background: rgb(242, 245, 243);">
+        <svg data-dc-tpl="24" width="264" height="264" viewBox="0 0 264 264" aria-hidden="true" style="position: absolute; inset: 0px;">
+          <line data-dc-tpl="25" x1="132" y1="132" x2="74.84232335022708" y2="165.00000000000003" stroke="#127160" stroke-width="2.5" stroke-linecap="round"></line>
+          <circle data-dc-tpl="26" cx="132" cy="132" r="5" fill="#127160"></circle>
+        </svg>
+        
+          <button data-dc-tpl="28" aria-label="12 часов" style="position: absolute; left: 114px; top: 10px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">12</span></button>
+        
+          <button data-dc-tpl="28" aria-label="1 часов" style="position: absolute; left: 166px; top: 23.9334px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">1</span></button>
+        
+          <button data-dc-tpl="28" aria-label="2 часов" style="position: absolute; left: 204.067px; top: 62px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">2</span></button>
+        
+          <button data-dc-tpl="28" aria-label="3 часов" style="position: absolute; left: 218px; top: 114px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">3</span></button>
+        
+          <button data-dc-tpl="28" aria-label="4 часов" style="position: absolute; left: 204.067px; top: 166px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">4</span></button>
+        
+          <button data-dc-tpl="28" aria-label="5 часов" style="position: absolute; left: 166px; top: 204.067px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">5</span></button>
+        
+          <button data-dc-tpl="28" aria-label="6 часов" style="position: absolute; left: 114px; top: 218px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">6</span></button>
+        
+          <button data-dc-tpl="28" aria-label="7 часов" style="position: absolute; left: 62px; top: 204.067px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">7</span></button>
+        
+          <button data-dc-tpl="28" aria-label="8 часов" style="position: absolute; left: 23.9334px; top: 166px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">8</span></button>
+        
+          <button data-dc-tpl="28" aria-label="9 часов" style="position: absolute; left: 10px; top: 114px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">9</span></button>
+        
+          <button data-dc-tpl="28" aria-label="10 часов" style="position: absolute; left: 23.9334px; top: 62px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">10</span></button>
+        
+          <button data-dc-tpl="28" aria-label="11 часов" style="position: absolute; left: 62px; top: 23.9334px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px;"><span class="sc-interp">11</span></button>
+        
+          <button data-dc-tpl="28" aria-label="0 часов" style="position: absolute; left: 114px; top: 48px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">00</span></button>
+        
+          <button data-dc-tpl="28" aria-label="13 часов" style="position: absolute; left: 147px; top: 56.8423px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">13</span></button>
+        
+          <button data-dc-tpl="28" aria-label="14 часов" style="position: absolute; left: 171.158px; top: 81px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">14</span></button>
+        
+          <button data-dc-tpl="28" aria-label="15 часов" style="position: absolute; left: 180px; top: 114px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">15</span></button>
+        
+          <button data-dc-tpl="28" aria-label="16 часов" style="position: absolute; left: 171.158px; top: 147px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">16</span></button>
+        
+          <button data-dc-tpl="28" aria-label="17 часов" style="position: absolute; left: 147px; top: 171.158px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">17</span></button>
+        
+          <button data-dc-tpl="28" aria-label="18 часов" style="position: absolute; left: 114px; top: 180px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">18</span></button>
+        
+          <button data-dc-tpl="28" aria-label="19 часов" style="position: absolute; left: 81px; top: 171.158px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">19</span></button>
+        
+          <button data-dc-tpl="28" aria-label="20 часов" style="position: absolute; left: 54.8423px; top: 145px; width: 40px; height: 40px; border-radius: 20px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: rgb(18, 113, 96); color: rgb(255, 255, 255); font-weight: 700; font-size: 16px; z-index: 1;"><span class="sc-interp">20</span></button>
+        
+          <button data-dc-tpl="28" aria-label="21 часов" style="position: absolute; left: 48px; top: 114px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">21</span></button>
+        
+          <button data-dc-tpl="28" aria-label="22 часов" style="position: absolute; left: 56.8423px; top: 81px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">22</span></button>
+        
+          <button data-dc-tpl="28" aria-label="23 часов" style="position: absolute; left: 81px; top: 56.8423px; width: 36px; height: 36px; border-radius: 18px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; display: grid; place-items: center; background: transparent; color: rgb(107, 122, 117); font-weight: 500; font-size: 13px;"><span class="sc-interp">23</span></button>
+        
+      </div>
+
+      <div data-dc-tpl="29" style="align-self: stretch; display: flex; align-items: center; gap: 8px;">
+        <button data-dc-tpl="30" aria-label="Ввести время с клавиатуры" style="width: 44px; height: 44px; border-radius: 14px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: rgb(242, 245, 243); color: rgb(20, 36, 32); display: grid; place-items: center;">
+          <svg data-dc-tpl="31" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect data-dc-tpl="32" x="2" y="6" width="20" height="12" rx="3"></rect><path data-dc-tpl="33" d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"></path></svg>
+        </button>
+        <span data-dc-tpl="34" style="flex-grow: 1;"></span>
+        <a data-dc-tpl="35" href="AB-settings.dc.html" style="height: 50px; padding: 0px 18px; border-radius: 16px; color: rgb(20, 36, 32); font-weight: 600; font-size: 16px; display: flex; align-items: center; text-decoration: none;">Отмена</a>
+        <a data-dc-tpl="36" href="AB-settings.dc.html" style="height: 50px; padding: 0px 22px; border-radius: 16px; background: rgb(18, 113, 96); color: rgb(255, 255, 255); font-weight: 700; font-size: 16px; display: flex; align-items: center; text-decoration: none;">Сохранить</a>
+      </div>
+    </div>
+  </section></div></div></div>
+
+
+
+</body></html>
