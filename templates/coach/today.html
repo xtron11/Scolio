@@ -1,17 +1,7 @@
 {% extends "coach/base.html" %}
-{% load static ui %}
-{% block title %}Расписание · Scolio{% endblock %}
+{% load ui %}
+{% block title %}Сегодня · Scolio{% endblock %}
 {% block content %}
-<div class="coach-head">
-  <div>
-    <p class="kicker">{{ date_label }}</p>
-    <h1 class="page-title page-title--lg">{{ greeting }}</h1>
-  </div>
-  <a href="{% url 'coach_create_slots' %}" class="btn btn--primary btn--add">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    Создать запись
-  </a>
-</div>
 {% include "schedule/partials/today_body.html" %}
 {% endblock %}
 {% block scripts %}<script src="{% vstatic 'js/today.js' %}" defer></script>{% endblock %}

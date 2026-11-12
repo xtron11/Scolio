@@ -1,84 +1,18 @@
 {% extends "base.html" %}
-{% load ui %}
 {% block body_class %}shell-coach{% endblock %}
 {% block body %}
 {% firstof active_tab request.resolver_match.url_name as tab %}
-<div class="coach-layout">
-  <aside class="sidenav">
-    <div class="sidenav__brand">
-      {% url 'coach_today' as today_url %}{% include "components/logo.html" with size=30 role="инструктор" href=today_url %}
-    </div>
-    <nav class="sidenav__nav" aria-label="Разделы">
-      <a href="{% url 'coach_today' %}" class="sidenav__item"{% if tab == "coach_today" %} aria-current="page"{% endif %}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
-        Расписание
-      </a>
-      <a href="{% url 'coach_create_slots' %}" class="sidenav__item"{% if tab == "coach_create_slots" %} aria-current="page"{% endif %}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-        Создать запись
-      </a>
-      <a href="{% url 'coach_review' %}" class="sidenav__item"{% if tab == "coach_review" %} aria-current="page"{% endif %}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>
-        <span class="sidenav__label">Проверка ДЗ</span>
-        {% include "homework/partials/review_badge.html" %}
-      </a>
-      <a href="{% url 'coach_clients' %}" class="sidenav__item"{% if tab == "coach_clients" %} aria-current="page"{% endif %}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>
-        Клиенты и статистика
-      </a>
-      <a href="{% url 'coach_notifications' %}" class="sidenav__item"{% if tab == "coach_notifications" %} aria-current="page"{% endif %}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
-        <span class="sidenav__label">Уведомления</span>
-        {% include "notifications/partials/coach_unread_badge.html" with place="nav" %}
-      </a>
-      <a href="{% url 'coach_settings_page' %}" class="sidenav__item"{% if tab == "coach_settings_page" %} aria-current="page"{% endif %}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-        Настройки
-      </a>
-    </nav>
-    <div class="sidenav__footer">
-      {% include "homework/partials/drive_status.html" %}
-    </div>
-  </aside>
-
-  {# Телефон (< 900px): верхняя строка и нижняя панель вместо бокового меню — макеты 12–17 #}
-  <header class="coach-topbar">
-    {% include "components/logo.html" with role="инструктор" href=today_url %}
-    <div class="coach-topbar__actions">
-      <a href="{% url 'coach_notifications' %}" class="icon-btn coach-topbar__btn" aria-label="Уведомления{% if unread_count %}, {{ unread_count }} новых{% endif %}"{% if tab == "coach_notifications" %} aria-current="page"{% endif %}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
-        {% include "notifications/partials/coach_unread_badge.html" with place="bell" %}
-      </a>
-      <a href="{% url 'coach_settings_page' %}" class="icon-btn coach-topbar__btn" aria-label="Настройки"{% if tab == "coach_settings_page" %} aria-current="page"{% endif %}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      </a>
-    </div>
+<main class="coach-main">
+  {% block topbar %}
+  <header class="ab-topbar">
+    {% url 'coach_today' as today_url %}{% include "components/client_logo.html" with href=today_url %}
+    <a href="{% url 'coach_settings_page' %}" class="ab-round" aria-label="Настройки"{% if tab == "coach_settings_page" %} aria-current="page"{% endif %}>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    </a>
   </header>
-
-  <main class="coach-main">
-    {% block content %}{% endblock %}
-  </main>
-</div>
-
-<nav class="tabbar coach-tabbar" aria-label="Основное меню">
-  <div class="tabbar__inner">
-    <a href="{% url 'coach_today' %}" class="tabbar__item"{% if tab == "coach_today" %} aria-current="page"{% endif %}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
-      Расписание
-    </a>
-    <a href="{% url 'coach_create_slots' %}" class="tabbar__item"{% if tab == "coach_create_slots" %} aria-current="page"{% endif %}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
-      Создать
-    </a>
-    <a href="{% url 'coach_review' %}" class="tabbar__item"{% if tab == "coach_review" %} aria-current="page"{% endif %}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>
-      {% include "homework/partials/review_badge.html" with place="tab" %}
-      Проверка
-    </a>
-    <a href="{% url 'coach_clients' %}" class="tabbar__item"{% if tab == "coach_clients" %} aria-current="page"{% endif %}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>
-      Клиенты
-    </a>
-  </div>
-</nav>
+  {% endblock %}
+  {% block content %}{% endblock %}
+</main>
+{% block bottom %}{% endblock %}
+{% include "components/coach_nav.html" %}
 {% endblock %}

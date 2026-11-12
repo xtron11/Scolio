@@ -105,14 +105,14 @@ def test_check_deleted_homework_logs_nothing(coach, coach_user):
     assert actions(coach_user) == []
 
 
-def test_review_check_updates_tabbar_badge(coach, make_client):
+def test_review_check_updates_menu_badge(coach, make_client):
     a = make_client()
     hw = Homework.objects.create(client=a, date="2026-11-08", drive_file_id="f1")
     Homework.objects.create(client=a, date="2026-11-07", drive_file_id="f2")
     html = coach.post(reverse("coach_review_check"), {"hw": hw.pk}, **HX).content.decode()
-    i = html.index('id="review-tab-badge"')
-    assert 'hx-swap-oob="true"' in html[i - 120:i + 120]
-    assert ">1<" in html[i:i + 200]
+    i = html.index('id="review-badge"')
+    assert 'hx-swap-oob="true"' in html[i:i + 300] and 'aria-label="Проверка ДЗ, 1 видео"' in html[i:i + 300]
+    assert ">1</span>" in html[i:i + 900]
 
 
 # ---------- Диск ----------

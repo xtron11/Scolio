@@ -88,18 +88,18 @@ def last_action(coach_user):
     return text
 
 
-# ---------- «Расписание»: полоса дней ----------
+# ---------- «Сегодня»: неделя Пн–Вс (T03, C1-today) ----------
 
-def test_strip_shows_today_and_future_days_with_slots(coach, timur):
+def test_strip_shows_current_week_with_people(coach, timur):
     slot(d=SUN)
     book(timur, slot(d=WED, start=time(13)))
     slot(d=FRI)
     html = today_html(coach)
-    assert "Дни, на которые созданы записи" in html
-    assert "Сегодня" in html and "Ср 11" in html and "Пт 13" in html and "Вс 8" not in html
-    assert "1 чел." in html and "0 чел." in html
-    assert "Сегодня, понедельник 9 ноября" in html
-    assert "После начала тренировки приход отмечается сам" in html
+    assert 'aria-label="Среда, 11 ноября, 1 чел"' in html and 'aria-label="Пятница, 13 ноября, 0 чел"' in html
+    assert 'aria-label="Вторник, 10 ноября, окон нет"' in html and "Воскресенье, 8 ноября" not in html
+    assert 'aria-label="Воскресенье, 15 ноября, окон нет"' in html
+    assert '<h1 class="ct-head__title">Сегодня</h1>' in html
+    assert "Дни, на которые созданы записи" not in html and "приход отмечается сам" not in html
     assert "{#" not in html and "#}" not in html  # комментарии шаблона не попадают в страницу
 
 
@@ -108,9 +108,8 @@ def test_day_param_shows_future_day_via_htmx(coach, timur):
     response = coach.get(reverse("coach_today"), {"day": WED.isoformat()}, **HX)
     html = response.content.decode()
     assert "<html" not in html and 'id="today-body"' in html
-    assert "Среда, 11 ноября" in html and "Тимур Нургалиев" in html and "13:00" in html
-    assert "После начала тренировки приход отмечается сам" not in html
-    assert "Отметить приход" not in html  # только сегодня
+    assert '<h1 class="ct-head__title">Ср, 11 ноября</h1>' in html and "Тимур Нургалиев" in html and "13:00" in html
+    assert "/attend/" not in html  # «Пришёл?» — только сегодня
     full = today_html(coach, day=WED.isoformat())
     assert "<html" in full and "Тимур Нургалиев" in full
 
@@ -118,26 +117,27 @@ def test_day_param_shows_future_day_via_htmx(coach, timur):
 def test_past_day_param_falls_back_to_today(coach, timur):
     book(timur, slot(d=SUN))
     html = today_html(coach, day=SUN.isoformat())
-    assert "Сегодня, понедельник 9 ноября" in html and "Тимур Нургалиев" not in html
+    assert '<h1 class="ct-head__title">Сегодня</h1>' in html and "Тимур Нургалиев" not in html
 
 
 def test_action_keeps_selected_day(coach, timur, make_client):
     b = book(timur, slot(d=WED, start=time(13)))
     response = coach.post(reverse("coach_booking_action", args=[b.pk, "cancel"]),
                           {"view_day": WED.isoformat()}, **HX)
-    assert "Среда, 11 ноября" in response.content.decode()
+    assert '<h1 class="ct-head__title">Ср, 11 ноября</h1>' in response.content.decode()
 
 
-# ---------- автоприход и «Не пришёл» ----------
+# ---------- «Пришёл?» (ручная отметка, T03) и «Не пришёл» ----------
 
-def test_attendance_auto_after_start(coach, timur, clock):
-    book(timur, slot(start=time(12)))
+def test_attendance_manual_before_and_after_start(coach, timur, clock):
+    b = book(timur, slot(start=time(12)))
+    attend = reverse("coach_booking_action", args=[b.pk, "attend"])
     clock(time(11, 59))
     html = today_html(coach)
-    assert "Отметить приход" in html and "Пришёл · авто" not in html
+    assert attend in html and ">Пришёл?<" in html
     clock(time(12, 1))
     html = today_html(coach)
-    assert "Пришёл · авто" in html and "Отметить приход" not in html
+    assert attend in html and ">Пришёл?<" in html and "Пришёл · авто" not in html
 
 
 def test_no_show_from_menu(coach, timur, clock):
@@ -166,21 +166,14 @@ def test_started_slot_cannot_be_booked_by_coach(coach, timur, clock):
     assert not Booking.objects.exists()
 
 
-# ---------- «Ещё не сдали ДЗ сегодня» ----------
+# ---------- плашка «N не сдали ДЗ · сдали X из Y» (T03) ----------
 
-def test_waiting_panel_show_all(coach, make_client):
+def test_waiting_bar_counts(coach, make_client):
     for i in range(13):
         old_client(make_client, phone=f"+770100003{i:02d}", first_name=f"Имя{i:02d}", last_name="Фамилия")
     html = today_html(coach)
-    assert "Показать всех (13)" in html and "Свернуть" in html
-    assert all(f"Имя{i:02d} Ф." in html for i in range(13))
-    assert "Автоматическое напоминание" not in html and "+9" not in html
-
-
-def test_waiting_panel_without_toggle_when_few(coach, make_client):
-    for i in range(3):
-        old_client(make_client, phone=f"+770100004{i:02d}", first_name=f"Имя{i}")
-    assert "Показать всех" not in today_html(coach)
+    assert "<b>13 не сдали ДЗ</b>" in html and "сдали 0 из 13" in html
+    assert "Показать всех" not in html and "Автоматическое напоминание" not in html
 
 
 # ---------- «Создать запись» ----------

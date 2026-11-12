@@ -1,3 +1,7 @@
-{# Счётчик «Проверка ДЗ»: число видео на проверке (context processor nav). place: "nav" (по умолчанию) — боковое меню, "tab" — нижняя панель телефона. oob — после «Проверено» обновляются оба. #}
-{% if place == "tab" and not oob %}<span id="review-tab-badge" class="review-badge">{% if pending_hw_count %}<span class="badge tabbar__badge">{{ pending_hw_count }}</span>{% endif %}</span>{% else %}<span id="review-badge" class="review-badge"{% if oob %} hx-swap-oob="true"{% endif %}>{% if pending_hw_count %}<span class="badge sidenav__badge">{{ pending_hw_count }}</span>{% endif %}</span>{% if oob %}
-<span id="review-tab-badge" class="review-badge" hx-swap-oob="true">{% if pending_hw_count %}<span class="badge tabbar__badge">{{ pending_hw_count }}</span>{% endif %}</span>{% endif %}{% endif %}
+{% comment %}Пункт «Проверка ДЗ» нижнего меню инструктора (components/coach_nav.html): бейдж — число видео на проверке
+(pending_hw_count из context processor nav). id — на самой ссылке: hx-swap-oob после «Проверено» обновляет и число,
+и aria-label «, N видео». OOB приходит только со страницы проверки — там пункт текущий.{% endcomment %}
+<a id="review-badge" class="ab-nav__item" href="{% url 'coach_review' %}" aria-label="Проверка ДЗ{% if pending_hw_count %}, {{ pending_hw_count }} видео{% endif %}"{% if oob or tab == "coach_review" %} aria-current="page"{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3"/></svg>
+  {% if pending_hw_count %}<span class="ab-nav__badge" aria-hidden="true">{{ pending_hw_count }}</span>{% endif %}
+</a>

@@ -83,7 +83,8 @@ def test_review_page_queue_and_player(coach, three):
     for text in ("+ Отметка", "Всё правильно, молодец!", "Следи за дыханием", "Заметки для клиента", "Проверено",
                  "Клиент получит уведомление вместе с заметками"):
         assert text in html
-    assert 'class="badge sidenav__badge">3<' in html
+    assert 'aria-label="Проверка ДЗ, 3 видео" aria-current="page"' in html
+    assert '<span class="ab-nav__badge" aria-hidden="true">3</span>' in html
 
     html = coach.get(reverse("coach_review") + f"?hw={three[2].pk}").content.decode()
     assert reverse("homework_video", args=[three[2].pk]) in html
@@ -105,7 +106,7 @@ def test_empty_queue(coach, three):
         services.check_homework(h.pk, "")
     html = coach.get(reverse("coach_review")).content.decode()
     assert "Все домашки проверены" in html
-    assert "sidenav__badge" not in html
+    assert 'aria-label="Проверка ДЗ" aria-current="page"' in html and "ab-nav__badge" not in html
 
 
 def test_check_without_htmx_redirects_to_next(coach, three):

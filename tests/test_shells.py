@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from django.http import HttpResponse
 from django.urls import reverse
 
@@ -31,19 +33,63 @@ def test_client_shell_without_unread_has_no_badge(client, client_user):
     assert "ab-nav__dot" not in html and 'aria-label="Уведомления"' in html
 
 
-def test_coach_shell(client, coach_user, client_user, settings):
-    settings.DEBUG = True  # без подключённого Диска в DEBUG — локальное хранилище
+def _coach_nav(html):
+    start = html.index('<nav class="ab-nav" aria-label="Разделы">')
+    return html[start:html.index("</nav>", start)]
+
+
+def test_coach_shell(client, coach_user, client_user):
+    """T03 (R04): оболочка по C1-today — логотип и шестерёнка сверху, тёмное меню из 5 пунктов, жёлтый центр."""
     for i in range(3):
         Homework.objects.create(client=client_user, date=f"2026-11-0{i + 1}", drive_file_id=str(i), duration_sec=60)
     Homework.objects.create(client=client_user, date="2026-11-05", drive_file_id="x", duration_sec=60, status="checked")
     client.force_login(coach_user)
     html = client.get(reverse("coach_today")).content.decode()
-    for label in ("Расписание", "Создать запись", "Проверка ДЗ", "Клиенты и статистика", "Уведомления", "Настройки"):
-        assert label in html
-    assert ">Сегодня<" not in html  # пункт переименован в «Расписание»
-    assert 'class="badge sidenav__badge">3<' in html
-    assert "drive-status" in html
-    assert "Локальное хранилище (разработка)" in html
+    assert '<body class="shell-coach"' in html
+    top = html[html.index('<header class="ab-topbar">'):]
+    top = top[:top.index("</header>")]
+    assert 'class="ab-logo"' in top and f'href="{reverse("coach_today")}"' in top
+    assert f'href="{reverse("coach_settings_page")}" class="ab-round" aria-label="Настройки"' in top
+    nav = _coach_nav(html)
+    assert nav.count('class="ab-nav__item') == 5
+    assert 'aria-label="Проверка ДЗ, 3 видео"' in nav  # проверенное ДЗ не считается
+    assert '<span class="ab-nav__badge" aria-hidden="true">3</span>' in nav
+    for gone in ("sidenav", "coach-topbar", "coach-tabbar", "coach-bell-badge", "drive-status", "Клиенты и статистика"):
+        assert gone not in html, gone
+
+
+def test_coach_menu_five_items_in_board_order(client, coach_user):
+    client.force_login(coach_user)
+    nav = _coach_nav(client.get(reverse("coach_today")).content.decode())
+    hrefs = [reverse(n) for n in ("coach_today", "coach_clients", "coach_create_slots", "coach_review",
+                                  "coach_notifications")]
+    positions = [nav.index(f'href="{h}"') for h in hrefs]
+    assert positions == sorted(positions)
+    for label in ("Сегодня", "Клиенты", "Создать запись", "Проверка ДЗ", "Уведомления"):
+        assert f'aria-label="{label}"' in nav, label
+    assert f'class="ab-nav__item ab-nav__item--main" href="{reverse("coach_create_slots")}"' in nav
+    assert f'href="{reverse("coach_today")}" aria-label="Сегодня" aria-current="page"' in nav
+    assert nav.count('aria-current="page"') == 1
+
+
+@pytest.mark.parametrize("name, label", [("coach_clients", "Клиенты"), ("coach_create_slots", "Создать запись"),
+                                         ("coach_review", "Проверка ДЗ"), ("coach_notifications", "Уведомления")])
+def test_coach_menu_marks_current_page(client, coach_user, name, label):
+    client.force_login(coach_user)
+    html = client.get(reverse(name)).content.decode()
+    assert '<body class="shell-coach' in html
+    nav = _coach_nav(html)
+    assert nav.count('aria-current="page"') == 1
+    i = nav.index(f'aria-label="{label}"')
+    assert nav[i:i + len(label) + 40].count('aria-current="page"') == 1
+
+
+def test_coach_unread_badge_in_menu(client, coach_user):
+    Notification.objects.create(user=coach_user, kind="hw_uploaded", text="загрузила ДЗ", actor="Айгерим Сапарова")
+    client.force_login(coach_user)
+    nav = _coach_nav(client.get(reverse("coach_today")).content.decode())
+    assert 'id="coach-unread-badge"' in nav and 'aria-label="Уведомления, 1 новых"' in nav
+    assert '<span class="ab-nav__badge" aria-hidden="true">1</span>' in nav
 
 
 def test_hx_toast_header_is_ascii_json():
@@ -51,41 +97,3 @@ def test_hx_toast_header_is_ascii_json():
     raw = resp.headers["HX-Trigger"]
     raw.encode("ascii")
     assert json.loads(raw) == {"toast": "Готово — клиент получит уведомление"}
-
-
-def test_coach_shell_drive_off_without_debug(client, coach_user, settings):
-    settings.DEBUG = False
-    client.force_login(coach_user)
-    html = client.get(reverse("coach_today")).content.decode()
-    assert "Google Диск не подключён" in html
-
-
-def test_coach_menu_six_items_and_links(client, coach_user):
-    client.force_login(coach_user)
-    html = client.get(reverse("coach_today")).content.decode()
-    nav = html[html.index('class="sidenav__nav"'):html.index("</nav>", html.index('class="sidenav__nav"'))]
-    assert nav.count('class="sidenav__item"') == 6
-    for name in ("coach_today", "coach_create_slots", "coach_review", "coach_clients",
-                 "coach_notifications", "coach_settings_page"):
-        assert f'href="{reverse(name)}"' in nav
-    assert f'href="{reverse("coach_today")}" class="sidenav__item" aria-current="page"' in nav
-
-
-def test_coach_phone_bars(client, coach_user, client_user):
-    from notifications.models import Notification
-    Notification.objects.create(user=coach_user, kind="hw_uploaded", text="загрузила ДЗ", actor="Айгерим Сапарова")
-    Homework.objects.create(client=client_user, date="2026-11-01", drive_file_id="1", duration_sec=60)
-    client.force_login(coach_user)
-    html = client.get(reverse("coach_today")).content.decode()
-    top = html[html.index('class="coach-topbar"'):]
-    top = top[:top.index("</header>")]
-    assert "инструктор" in top
-    assert f'href="{reverse("coach_notifications")}"' in top and 'aria-label="Уведомления, 1 новых"' in top
-    assert f'href="{reverse("coach_settings_page")}"' in top and 'aria-label="Настройки"' in top
-    bar = html[html.index('class="tabbar coach-tabbar"'):]
-    bar = bar[:bar.index("</nav>")]
-    for label in ("Расписание", "Создать", "Проверка", "Клиенты"):
-        assert label in bar
-    for name in ("coach_today", "coach_create_slots", "coach_review", "coach_clients"):
-        assert f'href="{reverse(name)}"' in bar
-    assert 'class="badge tabbar__badge">1<' in bar  # одно ДЗ на проверке

@@ -48,6 +48,7 @@ class Booking(models.Model):
     date = models.DateField()
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
     attended = models.BooleanField(default=False)
+    hw_waived = models.BooleanField(default=False)  # отменена инструктором без ДЗ за этот день (homework_required)
     created_at = models.DateTimeField(default=timeutil.default_now)
     reminder_sent_at = models.DateTimeField(null=True, blank=True)
 

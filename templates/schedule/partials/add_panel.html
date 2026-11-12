@@ -1,0 +1,13 @@
+{# Прежний выбор клиента на свободное окно (до C1-assign, таск 04): чипы подходящих клиентов. row — строка окна. #}
+<div class="ct-add" id="add-{{ row.slot.pk }}" hidden>
+  {% if row.candidates %}
+    <span class="ct-add__hint">{{ row.add_hint }}</span>
+    <div class="ct-chips">
+      {% for c in row.candidates %}
+        <button type="button" class="ct-chip" hx-post="{% url 'coach_slot_book' row.slot.pk %}" hx-vals='{"client": "{{ c.pk }}"}'>{{ c.display_name }}</button>
+      {% endfor %}
+    </div>
+  {% else %}
+    <span class="ct-add__hint">Нет свободных клиентов подходящего типа</span>
+  {% endif %}
+</div>

@@ -12,6 +12,7 @@ urlpatterns = [
     path("coach/booking/<int:pk>/targets/", views.coach_move_targets, name="coach_move_targets"),
     path("coach/booking/<int:pk>/<str:action>/", views.coach_booking_action, name="coach_booking_action"),
     path("coach/slots/<int:slot_id>/book/", views.coach_slot_book, name="coach_slot_book"),
+    path("coach/slots/<int:slot_id>/attend-all/", views.coach_slot_attend_all, name="coach_slot_attend_all"),
     path("coach/remind/", views.coach_remind_all, name="coach_remind_all"),
     path("coach/slots/", views.coach_create_slots, name="coach_create_slots"),
     path("coach/slots/preview/", views.coach_slots_preview, name="coach_slots_preview"),

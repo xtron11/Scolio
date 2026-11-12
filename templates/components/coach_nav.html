@@ -1,0 +1,15 @@
+{% comment %}Нижнее меню инструктора (C1-today): тёмная плашка из 5 пунктов без подписей, в центре — жёлтая «Создать запись».
+   tab — текущий пункт (active_tab или url_name); на Настройках активного нет. Бейджи — партиалы с id для hx-swap-oob.{% endcomment %}
+<nav class="ab-nav" aria-label="Разделы">
+  <a class="ab-nav__item" href="{% url 'coach_today' %}" aria-label="Сегодня"{% if tab == "coach_today" %} aria-current="page"{% endif %}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+  </a>
+  <a class="ab-nav__item" href="{% url 'coach_clients' %}" aria-label="Клиенты"{% if tab == "coach_clients" %} aria-current="page"{% endif %}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-4 3-6 7-6s7 2 7 6 M17 4a4 4 0 0 1 0 8 M22 21c0-3-2-5-4-6"/></svg>
+  </a>
+  <a class="ab-nav__item ab-nav__item--main" href="{% url 'coach_create_slots' %}" aria-label="Создать запись"{% if tab == "coach_create_slots" %} aria-current="page"{% endif %}>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg>
+  </a>
+  {% include "homework/partials/review_badge.html" %}
+  {% include "notifications/partials/coach_unread_badge.html" %}
+</nav>

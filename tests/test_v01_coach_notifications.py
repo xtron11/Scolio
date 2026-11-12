@@ -104,7 +104,7 @@ def test_read_all_zeroes_menu_counter(coach, coach_user, client_user):
     other.refresh_from_db()
     assert other.read_at is None
     html = coach.get(reverse("coach_today")).content.decode()
-    assert "coach-nav-badge" not in html
+    assert 'aria-label="Уведомления"' in html and "ab-nav__badge" not in html
 
 
 def test_read_all_without_htmx_redirects(coach, coach_user):

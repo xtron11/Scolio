@@ -1,0 +1,110 @@
+{% comment %}Шторка окна (доска C1-sheet): «13:00 · Группа · 2 из 2 · идёт сейчас», люди с «Пришла?», разворот клиента —
+«Перенести на», «Другой день…», галочка «<Имя> пришлёт домашку за этот день» + «Отменить запись», «Не пришёл»,
+«Убрать с тренировки»; отменённые — зачёркнуты, «Вернуть тренировку»; «Отметить всех — пришли»; «Удалить окно».
+Кнопки с data-keep-sheet после ответа оставляют шторку открытой (today.js). row — строка окна из _today_context.{% endcomment %}
+{% with pk=row.slot.pk %}
+<div class="sheet-backdrop ct-sheet" id="slot-{{ pk }}" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="slot-{{ pk }}-title">
+    <span class="sheet__handle" aria-hidden="true"></span>
+    <div class="ct-sheet__head">
+      <h2 class="ct-sheet__time" id="slot-{{ pk }}-title">{{ row.start }}</h2>
+      <span class="ct-sheet__sub">{{ row.sheet_sub }}{% if row.now %} · <b>идёт сейчас</b>{% endif %}</span>
+    </div>
+
+    {% if row.people %}
+    <div class="ct-sheet__people">
+      {% for p in row.people %}
+        <div class="ct-person{% if not p.active %} ct-person--off{% endif %}">
+          <div class="ct-person__row">
+            <span class="ct-person__av" aria-hidden="true">{{ p.client.initials }}</span>
+            {% if p.active and p.can_act %}
+              <button type="button" class="ct-person__name" data-toggle="menu-{{ p.booking.pk }}" aria-expanded="false" aria-controls="menu-{{ p.booking.pk }}" aria-label="{{ p.client.display_name }}: перенести или отменить">
+                {{ p.client.display_name }}<svg class="ct-person__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            {% else %}
+              <span class="ct-person__name">
+                <span class="ct-person__who">{{ p.client.display_name }}</span>
+                {% if not p.active %}<span class="ct-person__state">{{ p.state_label }}</span>{% endif %}
+              </span>
+            {% endif %}
+            {% if p.can_attend %}
+              <button type="button" class="ct-came" aria-pressed="{% if p.booking.attended %}true{% else %}false{% endif %}" data-keep-sheet hx-post="{% url 'coach_booking_action' p.booking.pk 'attend' %}">{{ p.came_label }}</button>
+            {% endif %}
+          </div>
+          {% if p.can_act %}
+            {% if p.active %}
+              <div class="ct-person__menu" id="menu-{{ p.booking.pk }}" hidden>
+                <span class="ct-person__title">Перенести на</span>
+                <div class="ct-chips">
+                  {% for t in p.targets %}
+                    <button type="button" class="ct-chip" hx-post="{% url 'coach_booking_action' p.booking.pk 'move' %}" hx-vals='{"slot": "{{ t.slot.pk }}"}' aria-label="Перенести на {{ t.label }}"><span class="ct-chip__time">{{ t.slot.start_time|time:"H:i" }}</span><span class="ct-chip__kind">{% if t.slot.kind == "group" %}группа{% else %}индивид.{% endif %}</span></button>
+                  {% endfor %}
+                  <button type="button" class="ct-chip" data-toggle="day-{{ p.booking.pk }}" aria-expanded="false" aria-controls="day-{{ p.booking.pk }}">Другой день…</button>
+                </div>
+                <div class="other-day ct-other-day" id="day-{{ p.booking.pk }}" hidden>
+                  <label class="other-day__label" for="day-input-{{ p.booking.pk }}">Дата</label>
+                  <input type="date" class="input other-day__input" id="day-input-{{ p.booking.pk }}" name="day" min="{{ today|date:'Y-m-d' }}"
+                         hx-get="{% url 'coach_move_targets' p.booking.pk %}" hx-trigger="change" hx-target="#day-targets-{{ p.booking.pk }}" hx-swap="innerHTML">
+                  <div class="ct-chips" id="day-targets-{{ p.booking.pk }}" aria-live="polite"></div>
+                </div>
+                <span class="ct-person__line" aria-hidden="true"></span>
+                <form class="ct-cancel" method="post" action="{% url 'coach_booking_action' p.booking.pk 'cancel' %}" hx-post="{% url 'coach_booking_action' p.booking.pk 'cancel' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="hw_form" value="1">
+                  <input type="hidden" name="view_day" value="{{ day_iso }}">
+                  <label class="ct-check"><input type="checkbox" name="hw_required" value="on" checked><span>{{ p.hw_text }}</span></label>
+                  <button type="submit" class="ct-btn ct-btn--cancel">Отменить запись</button>
+                </form>
+                <div class="ct-person__more">
+                  {% if p.can_no_show %}<button type="button" class="ct-btn" hx-post="{% url 'coach_booking_action' p.booking.pk 'no_show' %}">Не пришёл</button>{% endif %}
+                  <button type="button" class="ct-btn" hx-post="{% url 'coach_booking_action' p.booking.pk 'remove' %}">Убрать с тренировки</button>
+                </div>
+              </div>
+            {% else %}
+              <div class="ct-person__more" id="menu-{{ p.booking.pk }}">
+                <button type="button" class="ct-btn ct-btn--restore" hx-post="{% url 'coach_booking_action' p.booking.pk 'restore' %}">Вернуть тренировку</button>
+                <button type="button" class="ct-btn" hx-post="{% url 'coach_booking_action' p.booking.pk 'remove' %}">Убрать с тренировки</button>
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <p class="ct-sheet__empty">Никто не записан</p>
+    {% endif %}
+
+    {% if row.can_add and row.act != "add" and not readonly %}
+      <button type="button" class="ct-btn" data-toggle="add-{{ pk }}" aria-expanded="false" aria-controls="add-{{ pk }}">+ Записать</button>
+      {% include "schedule/partials/add_panel.html" %}
+    {% endif %}
+
+    {% if row.can_attend_all %}
+      <button type="button" class="ct-all{% if row.all_came %} ct-all--done{% endif %}" data-keep-sheet hx-post="{% url 'coach_slot_attend_all' pk %}">{% if row.all_came %}✓ Все отмечены{% else %}Отметить всех — пришли{% endif %}</button>
+    {% endif %}
+
+    {% if row.active_count and not readonly %}
+      <p class="ct-sheet__note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0"/></svg>При переносе и отмене клиент получит уведомление</p>
+    {% endif %}
+
+    {% if row.can_delete %}
+      {% if row.active_count %}
+        <button type="button" class="ct-btn ct-btn--danger" data-sheet-open="slot-del-{{ pk }}">Удалить окно</button>
+      {% else %}
+        <button type="button" class="ct-btn ct-btn--danger" hx-post="{% url 'coach_slot_delete' pk %}" hx-vals='{"from": "today"}'>Удалить окно</button>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% if row.can_delete and row.active_count %}
+<div class="sheet-backdrop ct-sheet" id="slot-del-{{ pk }}" hidden>
+  <section class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="slot-del-{{ pk }}-title">
+    <span class="sheet__handle" aria-hidden="true"></span>
+    <h2 class="ct-sheet__title" id="slot-del-{{ pk }}-title">Удалить окно?</h2>
+    <p class="ct-sheet__text">Вы уверены? На это время {{ row.del_word }}: <b>{{ row.del_names }}</b>. Запись будет отменена, {{ row.del_notice }} уведомление.</p>
+    <button type="button" class="ct-all ct-all--danger" hx-post="{% url 'coach_slot_delete' pk %}" hx-vals='{"from": "today"}'>Да, удалить</button>
+    <button type="button" class="ct-btn" data-sheet-close>Отмена</button>
+  </section>
+</div>
+{% endif %}
+{% endwith %}

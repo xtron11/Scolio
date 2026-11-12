@@ -259,7 +259,7 @@ def test_scroll_css():
     assert "overflow-y: auto" in body and "overscroll-behavior: contain" in body
     assert "scrollbar-width: none" in body and "min-height: 0" in body
     assert "display: none" in _body(".notif-scroll::-webkit-scrollbar")
-    assert "100dvh" in _body(".page-notif .client-main") and "100dvh" in _body(".page-notif .coach-layout")
+    assert "100dvh" in _body(".page-notif .client-main") and "100dvh" in _body(".page-notif .coach-main")
 
 
 def test_scroll_markup_client(logged, client_user):

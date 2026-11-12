@@ -259,7 +259,7 @@ def test_coach_remove(ind):
 
 
 def test_toggle_attended(ind):
-    b = services.coach_book(ind.pk, slot().pk)
+    b = services.coach_book(ind.pk, slot(d=MON, start=time(15), end=time(16)).pk)  # T03: только сегодня
     before = Notification.objects.count()
     assert services.toggle_attended(b.pk).attended is True
     assert services.toggle_attended(b.pk).attended is False

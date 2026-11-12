@@ -213,8 +213,10 @@ def test_back_header_component():
 def test_coach_shell_has_no_client_classes(client, coach_user):
     client.force_login(coach_user)
     html = client.get(reverse("coach_today")).content.decode()
-    assert "shell-client" not in html and "ab-nav" not in html and "ab-topbar" not in html
-    assert 'class="tabbar coach-tabbar"' in html and "Manrope" in html
+    assert "shell-client" not in html and '<body class="shell-coach"' in html
+    # T03: своя мобильная оболочка по C1-today — меню инструктора, не клиентки
+    assert 'href="/booking/"' not in html and 'aria-label="Домашки — загрузить видео"' not in html
+    assert 'aria-label="Создать запись"' in html and "coach-tabbar" not in html
 
 
 def test_login_page_by_board_login(client, db):

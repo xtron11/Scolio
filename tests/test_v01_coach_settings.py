@@ -32,8 +32,10 @@ def test_coach_settings_drive_connected(client, coach_user, monkeypatch):
 def test_coach_settings_menu_active(client, coach_user):
     client.force_login(coach_user)
     html = client.get(reverse("coach_settings_page")).content.decode()
-    i = html.index(f'href="{reverse("coach_settings_page")}" class="sidenav__item"')
-    assert 'aria-current="page"' in html[i:i + 120]
+    # T03: на «Настройках» текущая — шестерёнка в шапке; в нижнем меню активного пункта нет
+    assert f'href="{reverse("coach_settings_page")}" class="ab-round" aria-label="Настройки" aria-current="page"' in html
+    nav = html[html.index('<nav class="ab-nav"'):]
+    assert 'aria-current="page"' not in nav[:nav.index("</nav>")]
 
 
 def test_client_cannot_open_coach_settings(client, client_user):

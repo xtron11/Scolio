@@ -1,4 +1,4 @@
-"""Таск 06: экран «Сегодня» инструктора — плитки, действия с записями, очередь, напоминание всем."""
+"""Экран «Сегодня» инструктора (T03: доска C1-today) — окна дня, действия с записями, плашка «не сдали ДЗ»."""
 import json
 from datetime import date, time
 
@@ -57,7 +57,7 @@ def test_today_requires_coach(client, client_user):
     assert client.get(reverse("coach_today")).status_code == 302
 
 
-def test_today_shows_tiles_schedule_and_people(coach, make_client):
+def test_today_shows_week_rows_and_people(coach, make_client):
     a = old_client(make_client, phone="+77010000001")
     b = old_client(make_client, phone="+77010000002", first_name="Дана", last_name="Касымова",
                    lesson_type=LessonType.GROUP)
@@ -66,18 +66,20 @@ def test_today_shows_tiles_schedule_and_people(coach, make_client):
     book(b, group)
     slot(start=time(14))
     html = coach.get(reverse("coach_today")).content.decode()
-    for text in ["Тренировок сегодня", "2 клиента · свободных окон: 2", "ДЗ ждут проверки", "Сдали ДЗ сегодня",
-                 "Сдают ДЗ за 7 дней", "Расписание", "Дни, на которые созданы записи", "Группа · 1 из 2", "Индивидуальная",
-                 "Айгерим Сапарова", "Дана Касымова", "Никто не записан", "Отметить приход", "+ Записать клиента",
-                 "Понедельник, 9 ноября", "Доброе утро, Алия"]:
+    for text in ['<h1 class="ct-head__title">Сегодня</h1>', ">Пн<", ">Вс<", "2 чел", "—", "индивид.", "группа",
+                 "Айгерим Сапарова", "Дана Касымова", "1 из 2 · есть место", "Свободно", "никто не записан",
+                 "+ Записать", ">Отметить<", "Группа · 1 из 2", "Индивидуальная"]:
         assert text in html, text
+    for gone in ("Тренировок сегодня", "ДЗ ждут проверки", "Сдают ДЗ за 7 дней", "Доброе утро",
+                 "Дни, на которые созданы записи"):
+        assert gone not in html, gone
 
 
 def test_attend_toggles_without_notification(coach, client_user):
     booking = book(client_user, slot())
     response = act(coach, booking, "attend")
     booking.refresh_from_db()
-    assert booking.attended and "Пришёл ✓" in response.content.decode()
+    assert booking.attended and "✓ Пришла" in response.content.decode()
     assert not Notification.objects.filter(user=client_user).exists()
     act(coach, booking, "attend")
     booking.refresh_from_db()
@@ -120,7 +122,7 @@ def test_remove_hides_row_and_notifies(coach, client_user):
     response = act(coach, booking, "remove")
     booking.refresh_from_db()
     assert booking.status == Booking.Status.REMOVED_BY_COACH
-    assert "person__name" not in response.content.decode()
+    assert f'id="menu-{booking.pk}"' not in response.content.decode()
     assert Notification.objects.filter(user=client_user, kind="removed").exists()
 
 
@@ -184,7 +186,7 @@ def test_add_client_without_candidates_message(coach):
 
 def test_full_slot_has_no_add_button(coach, client_user):
     book(client_user, slot())
-    assert "+ Записать клиента" not in coach.get(reverse("coach_today")).content.decode()
+    assert "+ Записать" not in coach.get(reverse("coach_today")).content.decode()
 
 
 def test_unknown_action_is_404_and_get_not_allowed(coach, client_user):
@@ -201,25 +203,29 @@ def test_actions_forbidden_for_client(client, client_user):
     assert booking.status == Booking.Status.ACTIVE
 
 
-def test_queue_shows_first_three_and_total(coach, make_client):
+def test_review_count_moved_to_menu_badge(coach, make_client):
     for i in range(4):
         u = make_client(phone=f"+7701000010{i}", first_name=f"Клиент{i}")
         Homework.objects.create(client=u, date=MON, drive_file_id=f"f{i}", duration_sec=192,
                                 uploaded_at=timeutil.local_dt(MON, time(9, 48)))
     html = coach.get(reverse("coach_today")).content.decode()
-    assert "Все 4 →" in html and "3:12 · 12 мин" in html
-    assert html.count('class="queue-row"') == 3
+    assert 'aria-label="Проверка ДЗ, 4 видео"' in html and '<span class="ab-nav__badge" aria-hidden="true">4</span>' in html
+    assert "queue-row" not in html
 
 
-def test_not_submitted_panel_excludes_trainees_and_collapses(coach, make_client):
+def test_not_submitted_bar_excludes_trainees(coach, make_client):
     for i in range(6):
         old_client(make_client, phone=f"+7701000020{i}", first_name=f"Имя{i}", last_name="Фамилия")
     trainee = old_client(make_client, phone="+77010000299", first_name="Тренер", last_name="Тренируется")
     book(trainee, slot())
     html = coach.get(reverse("coach_today")).content.decode()
-    assert "6 человек" in html and "Показать всех (6)" in html
-    assert "Имя0 Ф." in html and "Имя5 Ф." in html and "Тренер Т." not in html
-    assert "Автоматическое напоминание" not in html
+    assert "<b>6 не сдали ДЗ</b>" in html and "сдали 0 из 6" in html and ">Напомнить<" in html
+
+
+def test_not_submitted_bar_only_today(coach, make_client):
+    old_client(make_client)
+    html = coach.get(reverse("coach_today"), {"day": TUE.isoformat()}).content.decode()
+    assert "не сдали ДЗ" not in html and ">Напомнить<" not in html
 
 
 def test_remind_all_sends_and_updates_panel(coach, make_client):
@@ -228,7 +234,7 @@ def test_remind_all_sends_and_updates_panel(coach, make_client):
     assert toast(response) == "Напоминание отправлено 3 клиентам"
     assert all(Notification.objects.filter(user=u, kind="hw_reminder").exists() for u in users)
     html = response.content.decode()
-    assert "Напоминание отправлено 3 клиентам" in html and "Напомнить всем сейчас" not in html
+    assert "Напоминание отправлено 3 клиентам" in html and ">Напомнить<" not in html
 
 
 def test_remind_all_singular(coach, make_client):
@@ -276,3 +282,81 @@ def test_remind_all_double_press_does_not_duplicate(coach, make_client):
     coach.post(reverse("coach_remind_all"), **HX)
     coach.post(reverse("coach_remind_all"), **HX)
     assert [Notification.objects.filter(user=u, kind="hw_reminder").count() for u in users] == [1, 1]
+
+
+# ---------- T03: шторка окна (C1-sheet) — «Отметить всех», отмена без ДЗ, «Удалить окно», прошедший день ----------
+
+def coach_actions(coach_user):
+    return list(Notification.objects.filter(user=coach_user, kind=Notification.Kind.COACH_ACTION)
+                .values_list("text", flat=True))
+
+
+def test_sheet_attend_all_marks_everyone_and_logs(coach, coach_user, make_client):
+    group = slot(start=time(13), kind=LessonType.GROUP)
+    a = book(make_client(phone="+77010000401", lesson_type=LessonType.GROUP), group)
+    b = book(make_client(phone="+77010000402", first_name="Дана", lesson_type=LessonType.GROUP), group)
+    html = coach.get(reverse("coach_today")).content.decode()
+    url = reverse("coach_slot_attend_all", args=[group.pk])
+    assert url in html and "Отметить всех — пришли" in html
+    response = coach.post(url, {"view_day": MON.isoformat()}, **HX)
+    a.refresh_from_db(), b.refresh_from_db()
+    assert a.attended and b.attended
+    assert toast(response) == "Все отмечены" and "✓ Все отмечены" in response.content.decode()
+    assert any("отметили приход всех в окне 13:00" in t for t in coach_actions(coach_user))
+
+
+def test_sheet_attend_all_refused_for_future_day(coach, client_user):
+    booking = book(client_user, slot(d=TUE))
+    response = coach.post(reverse("coach_slot_attend_all", args=[booking.slot_id]), **HX)
+    booking.refresh_from_db()
+    assert not booking.attended and toast(response) == "Отметить приход можно только в день тренировки"
+    response = act(coach, booking, "attend")
+    booking.refresh_from_db()
+    assert not booking.attended and toast(response) == "Отметить приход можно только в день тренировки"
+
+
+def test_sheet_cancel_without_homework(coach, coach_user, make_client):
+    user = old_client(make_client)
+    booking = book(user, slot())
+    html = coach.get(reverse("coach_today")).content.decode()
+    assert "Айгерим пришлёт домашку за этот день" in html and 'name="hw_required" value="on" checked' in html
+    response = act(coach, booking, "cancel", hw_form="1")  # галочка снята — поля hw_required нет
+    booking.refresh_from_db()
+    assert booking.status == Booking.Status.CANCELLED_BY_COACH and booking.hw_waived
+    text = Notification.objects.get(user=user, kind="cancelled_by_coach").text
+    assert text.startswith("Инструктор отменил тренировку ") and "Домашку за этот день присылать не нужно." in text
+    assert "пришлите" not in text
+    html = response.content.decode()
+    assert "Отменено · ДЗ не нужно" in html and "ct-remind" not in html  # ДЗ за день никому не нужно — плашки нет
+    assert any("ДЗ за этот день не нужно" in t for t in coach_actions(coach_user))
+
+
+def test_sheet_cancel_with_homework_checkbox(coach, make_client):
+    user = old_client(make_client)
+    booking = book(user, slot())
+    act(coach, booking, "cancel", hw_form="1", hw_required="on")
+    booking.refresh_from_db()
+    assert booking.status == Booking.Status.CANCELLED_BY_COACH and not booking.hw_waived
+    assert "пришлите ДЗ за этот день" in Notification.objects.get(user=user, kind="cancelled_by_coach").text
+
+
+def test_sheet_delete_window_returns_today(coach, coach_user, client_user):
+    free = slot(start=time(15))
+    booked = slot(start=time(16))
+    book(client_user, booked)
+    html = coach.get(reverse("coach_today")).content.decode()
+    assert html.count(">Удалить окно<") == 2 and f'id="slot-del-{booked.pk}"' in html
+    response = coach.post(reverse("coach_slot_delete", args=[free.pk]), {"from": "today", "view_day": MON.isoformat()}, **HX)
+    assert toast(response) == "Окно удалено" and 'id="today-body"' in response.content.decode()
+    assert not Slot.objects.filter(pk=free.pk).exists()
+    assert any("удалили окно 15:00" in t for t in coach_actions(coach_user))
+
+
+def test_past_day_of_week_opens_read_only(coach, client_user, monkeypatch):
+    booking = book(client_user, slot(d=MON))
+    monkeypatch.setattr(timeutil, "now_local", lambda: timeutil.local_dt(date(2026, 11, 11), time(10, 0)))
+    html = coach.get(reverse("coach_today"), {"day": MON.isoformat()}).content.decode()
+    assert '<h1 class="ct-head__title">Пн, 9 ноября</h1>' in html and "Айгерим Сапарова" in html
+    assert reverse("coach_booking_action", args=[booking.pk, "cancel"]) not in html
+    assert reverse("coach_booking_action", args=[booking.pk, "attend"]) not in html
+    assert ">Удалить окно<" not in html

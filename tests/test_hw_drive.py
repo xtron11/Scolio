@@ -150,10 +150,11 @@ def test_quota_cached_for_ten_minutes(fake):
     assert storage.QUOTA_TTL == 600
 
 
-def test_coach_sidebar_shows_drive_usage(fake, client, coach_user):
+def test_coach_settings_show_drive_usage(fake, client, coach_user):
+    """T03: бокового меню со статусом Диска больше нет — заполненность видна в «Настройках»."""
     client.force_login(coach_user)
-    html = client.get(reverse("coach_review")).content.decode()
-    assert "Google Диск подключён" in html
+    html = client.get(reverse("coach_settings_page")).content.decode()
+    assert "Подключён" in html
     assert "Занято 3,2 из 15 ГБ" in html
     assert 'style="width: 21%"' in html
 

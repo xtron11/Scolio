@@ -234,11 +234,15 @@ def booking_outcome(booking) -> str:
     return "attended"
 
 
+_NO_HW_NEEDED = Q(status=ACTIVE) | Q(status=Booking.Status.CANCELLED_BY_COACH, hw_waived=True)
+
+
 def homework_required(client, d: date) -> bool:
-    """ДЗ нужно, если в этот день нет активной записи и день не раньше создания аккаунта."""
+    """ДЗ нужно, если день не раньше создания аккаунта, в этот день нет активной записи и инструктор не отменил
+    тренировку этого дня со снятой галочкой «пришлёт домашку» (hw_waived)."""
     if d < timezone.localtime(client.date_joined).date():
         return False
-    return _day_conflict(client, d) is None
+    return not Booking.objects.filter(_NO_HW_NEEDED, client=client, date=d).exists()
 
 
 def homework_required_ids(clients, d: date) -> set:
@@ -246,9 +250,9 @@ def homework_required_ids(clients, d: date) -> set:
     clients = [c for c in clients if d >= timezone.localtime(c.date_joined).date()]
     if not clients:
         return set()
-    booked = set(Booking.objects.filter(date=d, status=ACTIVE, client_id__in=[c.pk for c in clients])
-                 .values_list("client_id", flat=True))
-    return {c.pk for c in clients if c.pk not in booked}
+    free = set(Booking.objects.filter(_NO_HW_NEEDED, date=d, client_id__in=[c.pk for c in clients])
+               .values_list("client_id", flat=True))
+    return {c.pk for c in clients if c.pk not in free}
 
 
 # ---------- действия инструктора ----------
@@ -355,16 +359,24 @@ def coach_move(booking_id, new_slot_id) -> Booking:
     return booking
 
 
-def coach_cancel(booking_id) -> Booking:
-    """«Клиент не пришёл»: запись остаётся в окне зачёркнутой, ДЗ за этот день снова нужно."""
+def coach_cancel(booking_id, hw_required: bool = True) -> Booking:
+    """Отмена инструктором: запись остаётся в окне зачёркнутой. hw_required — галочка «<Имя> пришлёт домашку за
+    этот день»: True — ДЗ за день снова нужно; False — hw_waived, ДЗ не нужно, уведомление без «пришлите ДЗ»."""
     with transaction.atomic():
         booking = _lock_booking(booking_id)
         if booking.status != ACTIVE:
             raise BookingError("Запись уже не активна")
         booking.status, booking.attended = Booking.Status.CANCELLED_BY_COACH, False
-        booking.save(update_fields=["status", "attended"])
-    notify(booking.client, Notification.Kind.CANCELLED_BY_COACH,
-           f"Тренировка {dates.slot_when(booking.slot)} отменена — пришлите ДЗ за этот день", _link("client_homework"))
+        booking.hw_waived = not hw_required
+        booking.save(update_fields=["status", "attended", "hw_waived"])
+    when = dates.slot_when(booking.slot)
+    if hw_required:
+        notify(booking.client, Notification.Kind.CANCELLED_BY_COACH,
+               f"Тренировка {when} отменена — пришлите ДЗ за этот день", _link("client_homework"))
+    else:
+        notify(booking.client, Notification.Kind.CANCELLED_BY_COACH,
+               f"Инструктор отменил тренировку {when}. Домашку за этот день присылать не нужно.",
+               _link("client_bookings"))
     return booking
 
 
@@ -403,15 +415,34 @@ def coach_remove(booking_id) -> Booking:
     return booking
 
 
+ATTEND_ONLY_TODAY = "Отметить приход можно только в день тренировки"
+
+
 def toggle_attended(booking_id) -> Booking:
-    """«Отметить приход» ⇄ «Пришёл ✓» (без уведомления)."""
+    """«Пришла?» ⇄ «✓ Пришла» (без уведомления); только у записи на сегодня — начавшееся окно или нет."""
     with transaction.atomic():
         booking = _lock_booking(booking_id)
         if booking.status != ACTIVE:
             raise BookingError("Запись не активна")
+        if booking.date != timeutil.today():
+            raise BookingError(ATTEND_ONLY_TODAY)
         booking.attended = not booking.attended
         booking.save(update_fields=["attended"])
     return booking
+
+
+def mark_all_attended(slot_id) -> int:
+    """«Отметить всех — пришли»: всем активным записям окна attended=True; только сегодня. → число активных записей."""
+    with transaction.atomic():
+        slot = Slot.objects.select_for_update().filter(pk=slot_id).first()
+        if slot is None:
+            raise BookingError("Окно не найдено")
+        if slot.date != timeutil.today():
+            raise BookingError(ATTEND_ONLY_TODAY)
+        active = slot.bookings.filter(status=ACTIVE)
+        count = active.count()
+        active.update(attended=True)
+    return count
 
 
 def mark_no_show(booking_id) -> Booking:
@@ -467,6 +498,19 @@ def schedule_days(today: date) -> list:
              "people": people[d]} for d in days]
 
 
+def week_days(monday: date) -> list:
+    """Неделя Пн–Вс с monday: [{"date", "label" («Пн»), "people" — активных записей, "has_slots"}]."""
+    days = [monday + timedelta(days=i) for i in range(7)]
+    people, with_slots = defaultdict(int), set()
+    for d, n in (Slot.objects.filter(date__range=(days[0], days[-1])).values("date")
+                 .annotate(people=Count("bookings", filter=Q(bookings__status=ACTIVE)))
+                 .values_list("date", "people")):
+        people[d] += n
+        with_slots.add(d)
+    return [{"date": d, "label": dates.WEEKDAYS_SHORT[d.weekday()], "people": people[d], "has_slots": d in with_slots}
+            for d in days]
+
+
 def day_rows(d: date, now: datetime) -> list:
     """Окна дня для расписания инструктора: люди (активные, отменённые инструктором, «Не пришёл») с attendance,
     заполненность, кандидаты «+ Записать клиента» (только у не начавшихся окон), цели переноса."""
@@ -490,16 +534,18 @@ def day_rows(d: date, now: datetime) -> list:
             people.append({
                 "booking": booking, "client": booking.client, "attendance": state,
                 "active": is_active, "cancelled": state == "cancelled", "no_show": state == "no_show",
-                "can_attend": is_today and state in ("waiting", "marked"),
+                "can_attend": is_today and is_active,  # «Пришла?» — ручная отметка, только сегодня
                 "can_no_show": state == "auto",
                 "targets": [{"slot": t, "label": dates.time_range(t.start_time, t.end_time)} for t in targets],
             })
         can_add = slot.capacity - active > 0 and not started
         kind_word = "групповыми" if group else "индивидуальными"
         day_word = "сегодня" if is_today else "в этот день"
+        ended = timeutil.local_dt(slot.date, slot.end_time) <= now
         rows.append({
             "slot": slot, "start": dates.hm(slot.start_time), "end": dates.hm(slot.end_time),
-            "started": started, "group": group,
+            "started": started, "ended": ended, "now": started and not ended, "group": group,
+            "kind_short": "группа" if group else "индивид.", "active_count": active,
             "tag": f"Группа · {active} из {slot.capacity}" if group else "Индивидуальная",
             "people": people, "empty": not people, "can_add": can_add,
             "candidates": bookable_clients(slot) if can_add else [],

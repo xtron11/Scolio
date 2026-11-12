@@ -1,174 +1,70 @@
-{% comment %}Плитки, расписание выбранного дня и правая колонка; весь блок заменяется ответом HTMX (outerHTML).
-   view_day уходит с каждым действием, чтобы ответ показал тот же день. Контекст — schedule.views._today_context.{% endcomment %}
-<div id="today-body" class="today" hx-target="this" hx-swap="outerHTML" hx-vals='{"view_day": "{{ day_iso }}"}'>
-  <div class="tiles">
-    <div class="tile">
-      <div class="tile__label">Тренировок сегодня</div>
-      <div class="tile__value">{{ kpi.trainings }}</div>
-      <div class="tile__hint">{{ people_label }}</div>
-    </div>
-    <a href="{% url 'coach_review' %}" class="tile tile--accent">
-      <div class="tile__label">ДЗ ждут проверки</div>
-      <div class="tile__value">{{ kpi.pending }}</div>
-      <div class="tile__hint">Открыть очередь →</div>
-    </a>
-    <div class="tile">
-      <div class="tile__label">Сдали ДЗ сегодня</div>
-      <div class="tile__value">{{ kpi.hw_done }} <small>из {{ kpi.hw_required }}</small></div>
-      <div class="tile__hint">у {{ kpi.clients }} человек сегодня тренировка</div>
-    </div>
-    <div class="tile">
-      <div class="tile__label">Сдают ДЗ за 7 дней</div>
-      <div class="tile__value">{{ kpi.week_rate }}%</div>
-      <div class="tile__hint">в среднем по клиентам</div>
-    </div>
+{% comment %}«Сегодня» инструктора (доска C1-today): заголовок, неделя Пн–Вс, окна дня (блок «Сейчас» — идущее окно),
+шторки окон (schedule/partials/slot_sheet.html), плашка «N не сдали ДЗ». Весь блок заменяется ответом HTMX (outerHTML);
+view_day уходит с каждым действием, чтобы ответ показал тот же день. Контекст — schedule.views._today_context.{% endcomment %}
+<div id="today-body" class="ct-today{% if hw_required %} ct-today--bar{% endif %}" hx-target="this" hx-swap="outerHTML" hx-vals='{"view_day": "{{ day_iso }}"}'>
+  <div class="ct-head">
+    <h1 class="ct-head__title">{{ day_title }}</h1>
+    {% if week_url %}
+      <a class="ct-head__all" href="{{ week_url }}">Все записи<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    {% endif %}
   </div>
 
-  <div class="coach-grid">
-    <section class="card card--lg today-schedule" aria-labelledby="schedule-title">
-      <div class="today-schedule__head">
-        <h2 class="section-title" id="schedule-title">Расписание</h2>
-        <span class="today-schedule__hint">Дни, на которые созданы записи</span>
-      </div>
-      <div class="day-scroller" data-day-scroller>
-      <button type="button" class="icon-btn day-scroller__arrow day-scroller__arrow--prev" data-day-scroll="-1" aria-label="Предыдущие дни" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <nav class="day-tabs" aria-label="День" data-day-track>
-        {% for d in days %}
-          <a class="day-tab" href="{% url 'coach_today' %}?day={{ d.iso }}" hx-get="{% url 'coach_today' %}?day={{ d.iso }}"
-             hx-push-url="{% url 'coach_today' %}?day={{ d.iso }}" aria-label="{{ d.aria }}"{% if d.selected %} aria-current="date"{% endif %}>
-            <span class="day-tab__label">
-              {{ d.label }}
-            </span>
-            <span class="day-tab__count">{{ d.count }}</span>
-          </a>
-        {% endfor %}
-      </nav>
-      <button type="button" class="icon-btn day-scroller__arrow day-scroller__arrow--next" data-day-scroll="1" aria-label="Следующие дни" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      </div>
-      <div class="day-head">
-        <span class="day-head__title">{{ day_title }}</span>
-        {% if is_today %}<span class="day-head__hint">После начала тренировки приход отмечается сам</span>{% endif %}
-      </div>
-      {% for row in rows %}
-        <div class="session">
-          <div class="session__head">
-            <div class="session__time">
-              <div class="session__start">{{ row.start }}</div>
-              <div class="session__end">до {{ row.end }}</div>
-            </div>
-            <span class="status {% if row.group %}status--group{% else %}status--individual{% endif %}">{{ row.tag }}</span>
-            <span class="session__spacer"></span>
-            {% if row.can_add %}
-              <button type="button" class="btn btn--dashed btn--sm" data-toggle="add-{{ row.slot.pk }}" aria-expanded="false" aria-controls="add-{{ row.slot.pk }}">+ Записать клиента</button>
-            {% endif %}
-          </div>
-          {% if row.empty %}<span class="session__indent session__empty">Никто не записан</span>{% endif %}
-          {% if row.can_add %}
-            <div class="session__indent add-panel" id="add-{{ row.slot.pk }}" hidden>
-              {% if row.candidates %}
-                <span class="add-panel__hint">{{ row.add_hint }}</span>
-                {% for c in row.candidates %}
-                  <button type="button" class="chip" hx-post="{% url 'coach_slot_book' row.slot.pk %}" hx-vals='{"client": "{{ c.pk }}"}'>{{ c.display_name }}</button>
-                {% endfor %}
-              {% else %}
-                <span class="add-panel__hint">Нет свободных клиентов подходящего типа</span>
-              {% endif %}
-            </div>
-          {% endif %}
-          {% for p in row.people %}
-            <div class="session__indent person">
-              <div class="person__row">
-                <span class="avatar avatar--sm{% if forloop.counter0|divisibleby:2 %}{% else %} avatar--peach{% endif %}">{% if p.client.avatar %}<img src="{{ p.client.avatar.url }}" alt="">{% else %}{{ p.client.initials }}{% endif %}</span>
-                <span class="person__name{% if not p.active %} person__name--cancelled{% endif %}">{{ p.client.display_name }}</span>
-                {% if p.cancelled %}<span class="status status--pending">Отменено · ждём ДЗ</span>{% endif %}
-                {% if p.no_show %}<span class="status status--pending">Не пришёл · ждём ДЗ</span>{% endif %}
-                <span class="session__spacer"></span>
-                {% if p.attendance == "auto" %}
-                  <span class="status status--ok status--came">Пришёл · авто</span>
-                {% elif p.can_attend %}
-                  <button type="button" class="btn btn--sm {% if p.booking.attended %}btn--soft{% else %}btn--secondary{% endif %}" aria-pressed="{% if p.booking.attended %}true{% else %}false{% endif %}" hx-post="{% url 'coach_booking_action' p.booking.pk 'attend' %}">{% if p.booking.attended %}Пришёл ✓{% else %}Отметить приход{% endif %}</button>
-                {% endif %}
-                <button type="button" class="btn btn--sm btn--secondary" data-toggle="menu-{{ p.booking.pk }}" aria-expanded="false" aria-controls="menu-{{ p.booking.pk }}">Изменить</button>
-              </div>
-              <div class="menu-panel" id="menu-{{ p.booking.pk }}" hidden>
-                {% if p.active %}
-                  <div class="menu-panel__block">
-                    <span class="menu-panel__title">Перенести на другое время</span>
-                    <div class="menu-panel__chips">
-                      {% for t in p.targets %}
-                        <button type="button" class="chip chip--primary" hx-post="{% url 'coach_booking_action' p.booking.pk 'move' %}" hx-vals='{"slot": "{{ t.slot.pk }}"}'>{{ t.label }}</button>
-                      {% endfor %}
-                      <button type="button" class="chip chip--dashed" data-toggle="day-{{ p.booking.pk }}" aria-expanded="false" aria-controls="day-{{ p.booking.pk }}">Другой день…</button>
-                    </div>
-                    <div class="other-day" id="day-{{ p.booking.pk }}" hidden>
-                      <label class="other-day__label" for="day-input-{{ p.booking.pk }}">Дата</label>
-                      <input type="date" class="input other-day__input" id="day-input-{{ p.booking.pk }}" name="day" min="{{ today|date:'Y-m-d' }}"
-                             hx-get="{% url 'coach_move_targets' p.booking.pk %}" hx-trigger="change" hx-target="#day-targets-{{ p.booking.pk }}" hx-swap="innerHTML">
-                      <div class="menu-panel__chips" id="day-targets-{{ p.booking.pk }}" aria-live="polite"></div>
-                    </div>
-                  </div>
-                {% endif %}
-                <div class="menu-panel__actions">
-                  {% if p.can_no_show %}
-                    <button type="button" class="btn btn--warn" hx-post="{% url 'coach_booking_action' p.booking.pk 'no_show' %}">Не пришёл</button>
-                  {% endif %}
-                  {% if p.active %}
-                    <button type="button" class="btn btn--warn" hx-post="{% url 'coach_booking_action' p.booking.pk 'cancel' %}">Отменить тренировку — клиент пришлёт ДЗ</button>
-                  {% else %}
-                    <button type="button" class="btn btn--soft" hx-post="{% url 'coach_booking_action' p.booking.pk 'restore' %}">Вернуть тренировку</button>
-                  {% endif %}
-                  <button type="button" class="btn btn--danger" hx-post="{% url 'coach_booking_action' p.booking.pk 'remove' %}">Убрать с тренировки</button>
-                </div>
-                <span class="menu-panel__note">О любом изменении клиент сразу получит уведомление</span>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% empty %}
-        <div class="empty">{% if is_today %}На сегодня окон нет.{% else %}На этот день окон нет.{% endif %} <a href="{% url 'coach_create_slots' %}">Создать запись</a></div>
-      {% endfor %}
-    </section>
-
-    <div class="today-side">
-      <section class="card card--lg today-panel" aria-labelledby="queue-title">
-        <div class="today-panel__head">
-          <h2 class="section-title" id="queue-title">Ждут проверки</h2>
-          <a href="{% url 'coach_review' %}" class="today-panel__link">Все {{ pending_total }} →</a>
-        </div>
-        {% for item in pending %}
-          <a href="{% url 'coach_review' %}?hw={{ item.hw.pk }}" class="queue-row">
-            <span class="avatar avatar--md{% if forloop.counter0|divisibleby:2 %}{% else %} avatar--peach{% endif %}">{% if item.client.avatar %}<img src="{{ item.client.avatar.url }}" alt="">{% else %}{{ item.client.initials }}{% endif %}</span>
-            <span class="queue-row__name">{{ item.client.display_name }}</span>
-            <span class="queue-row__meta">{{ item.duration }} · {{ item.ago }}</span>
-          </a>
-        {% empty %}
-          <span class="today-panel__muted">Все ДЗ проверены</span>
-        {% endfor %}
-      </section>
-
-      <section class="card card--lg today-panel" aria-labelledby="waiting-title">
-        <div class="today-panel__head">
-          <h2 class="section-title" id="waiting-title">Ещё не сдали ДЗ сегодня</h2>
-          <span class="today-panel__muted">{{ waiting_label }}</span>
-        </div>
-        <span class="today-panel__sub">Без учёта тех, у кого сегодня тренировка</span>
-        {% if waiting_count %}
-          <div class="waiting-chips">
-            {% for name in waiting_chips %}<span class="name-chip">{{ name }}</span>{% endfor %}
-            {% if waiting_rest %}
-              <span class="waiting-chips__rest" id="waiting-rest" hidden>{% for name in waiting_rest %}<span class="name-chip">{{ name }}</span>{% endfor %}</span>
-              <button type="button" class="btn btn--link waiting-chips__toggle" data-toggle="waiting-rest" data-label-open="Свернуть" aria-expanded="false" aria-controls="waiting-rest">Показать всех ({{ waiting_count }})</button>
-            {% endif %}
-          </div>
-          {% if all_reminded %}
-            <span class="status status--ok status--lg today-panel__done">{{ reminded_label }}</span>
-          {% else %}
-            <button type="button" class="btn btn--secondary today-panel__btn" hx-post="{% url 'coach_remind_all' %}">Напомнить всем сейчас</button>
-          {% endif %}
-        {% else %}
-          <span class="today-panel__muted">Все, кому нужно, уже сдали ДЗ</span>
-        {% endif %}
-      </section>
-    </div>
+  <div class="ct-week" role="tablist" aria-label="Дни недели">
+    {% for d in days %}
+      <a role="tab" class="ct-week__day{% if d.is_today %} ct-week__day--today{% endif %}{% if not d.has_slots %} ct-week__day--empty{% endif %}"
+         href="{% url 'coach_today' %}?day={{ d.iso }}" hx-get="{% url 'coach_today' %}?day={{ d.iso }}" hx-push-url="{% url 'coach_today' %}?day={{ d.iso }}"
+         aria-label="{{ d.aria }}{% if d.has_slots %}, {{ d.count }}{% else %}, окон нет{% endif %}" aria-selected="{% if d.selected %}true{% else %}false{% endif %}">
+        <span class="ct-week__wd">{{ d.label }}</span>
+        <span class="ct-week__n">{{ d.n }}</span>
+        <span class="ct-week__cnt">{{ d.count }}</span>
+      </a>
+    {% endfor %}
   </div>
+
+  <div class="ct-rows">
+    {% for row in rows_before %}{% include "schedule/partials/today_row.html" %}{% endfor %}
+    {% if now_row %}
+      {% with row=now_row %}
+      <section class="ct-now" aria-label="Сейчас">
+        <div class="ct-now__head">
+          <span class="ct-now__label">Сейчас · {{ row.now_label }}</span>
+          <button type="button" class="ct-now__link" data-sheet-open="slot-{{ row.slot.pk }}">Перенести / отменить</button>
+        </div>
+        <span class="ct-now__time">{{ row.start }}<span class="ct-now__end"> – {{ row.end }}</span></span>
+        {% for p in row.people %}{% if p.active %}
+          <div class="ct-now__person">
+            <span class="ct-now__name">{{ p.client.display_name }}</span>
+            {% if p.can_attend %}
+              <button type="button" class="ct-now__came" aria-pressed="{% if p.booking.attended %}true{% else %}false{% endif %}" hx-post="{% url 'coach_booking_action' p.booking.pk 'attend' %}">{{ p.came_label }}</button>
+            {% endif %}
+          </div>
+        {% endif %}{% endfor %}
+        {% if not row.active_count %}<div class="ct-now__person ct-now__name">Никто не записан</div>{% endif %}
+      </section>
+      {% endwith %}
+    {% endif %}
+    {% for row in rows_after %}{% include "schedule/partials/today_row.html" %}{% endfor %}
+    {% if not rows %}
+      <div class="ct-empty">
+        <span class="ct-empty__title">{% if is_today %}На сегодня окон нет{% else %}На этот день окон нет{% endif %}</span>
+        {% if not readonly %}<a class="ct-empty__btn" href="{% url 'coach_create_slots' %}">Создать запись</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  {% for row in rows %}{% include "schedule/partials/slot_sheet.html" %}{% endfor %}
+
+  {% if hw_required %}
+    <div class="ct-remind">
+      <span class="ct-remind__text">
+        {% if waiting_count %}<b>{{ waiting_count }} не сдали ДЗ</b>{% else %}<b>Все сдали ДЗ</b>{% endif %}
+        <span>сдали {{ hw_done }} из {{ hw_required }}</span>
+      </span>
+      {% if all_reminded %}
+        <span class="ct-remind__done">{{ reminded_label }}</span>
+      {% elif waiting_count %}
+        <button type="button" class="ct-remind__btn" hx-post="{% url 'coach_remind_all' %}">Напомнить</button>
+      {% endif %}
+    </div>
+  {% endif %}
 </div>

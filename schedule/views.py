@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.http import Http404, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.decorators import client_required, coach_required
@@ -13,7 +13,6 @@ from core import timeutil
 from core.grammar import verb
 from core.htmx import hx_toast
 from bot import reminders
-from homework import services as homework_services
 from notifications.services import log_action
 from stats import services as stats_services
 
@@ -335,40 +334,14 @@ def client_cancel(request, booking_id):
     return _respond(request, f"Запись на {dates.day_short(booking.date)} отменена")
 
 
-# ---------- инструктор: «Расписание» ----------
+# ---------- инструктор: «Сегодня» ----------
 
 DONE_TOAST = "Готово — клиент получит уведомление"
-NOT_SUBMITTED_CHIPS = 4
-PENDING_SHOWN = 3
 ACTIONS = ("attend", "move", "cancel", "restore", "remove", "no_show")
-
-
-def _greeting(now):
-    hour = now.hour
-    if hour < 5 or hour >= 22:
-        return "Доброй ночи"
-    if hour < 12:
-        return "Доброе утро"
-    if hour < 18:
-        return "Добрый день"
-    return "Добрый вечер"
-
-
-def _ago(dt, now):
-    minutes = max(int((now - dt).total_seconds() // 60), 0)
-    if minutes < 60:
-        return f"{minutes} мин"
-    if minutes < 24 * 60:
-        return f"{minutes // 60} ч"
-    return f"{minutes // (24 * 60)} дн"
 
 
 def _reminded_text(n):
     return f"Напоминание отправлено {n} {dates.plural(n, 'клиенту', 'клиентам', 'клиентам')}"
-
-
-def _short_name(user):
-    return f"{user.first_name} {user.last_name[:1]}." if user.last_name else user.first_name
 
 
 def _who(user):
@@ -381,55 +354,107 @@ def _day_link(d):
 
 
 def _schedule_day(raw, today):
-    """Выбранный день расписания: сегодня или будущий; прошлое и мусор — сегодня."""
+    """Выбранный день «Сегодня»: любой день начиная с понедельника текущей недели (прошедшие — только просмотр);
+    раньше и мусор — сегодня."""
     d = _parse_date(raw)
-    return d if d is not None and d >= today else today
+    return d if d is not None and d >= _monday(today) else today
 
 
 def _view_day(request, today):
     return _schedule_day(request.POST.get("view_day") or request.GET.get("view_day") or request.GET.get("day"), today)
 
 
-def _day_strip(today, day):
-    strip = services.schedule_days(today)
-    if all(item["date"] != day for item in strip):
-        strip.append({"date": day, "label": f"{dates.WEEKDAYS_SHORT[day.weekday()]} {day.day}", "people": 0})
-        strip.sort(key=lambda item: item["date"])
+def _week_strip(today, day):
+    """Полоса Пн–Вс недели выбранного дня: «N чел» у дня с окнами, «—» без окон."""
+    strip = services.week_days(_monday(day))
     for item in strip:
-        item.update(iso=item["date"].isoformat(), selected=item["date"] == day, count=f"{item['people']} чел.",
-                    aria=dates.day_full(item["date"]))
+        d = item["date"]
+        item.update(iso=d.isoformat(), n=d.day, selected=d == day, is_today=d == today,
+                    count=f"{item['people']} чел" if item["has_slots"] else "—", aria=dates.day_full(d))
     return strip
+
+
+def _optional_url(name):
+    """Ссылка на экран, которого может ещё не быть (например, «Все записи» — coach_week)."""
+    try:
+        return reverse(name)
+    except NoReverseMatch:
+        return ""
+
+
+def _decorate_rows(rows, readonly):
+    """Подписи строк окна по C1-today: «Свободно / никто не записан», «пришла», «серия 4 дня», «1 из 2 · есть место»;
+    действие строки: add («+ Записать»), came («✓ Пришла»), mark («Отметить»)."""
+    clients = [p["client"] for r in rows for p in r["people"] if p["active"]]
+    streaks = {pk: d.streak() for pk, d in stats_services._load(clients).items()} if clients else {}
+    for r in rows:
+        active = [p for p in r["people"] if p["active"]]
+        names = [p["client"].display_name for p in active]
+        r["who"] = ", ".join(names) if names else "Свободно"
+        r["all_came"] = bool(active) and all(p["booking"].attended for p in active)
+        if not active:
+            r["sub"] = "никто не записан"
+        elif r["group"]:
+            n, cap = r["active_count"], r["slot"].capacity
+            r["sub"] = f"{n} из {cap}" + (" · есть место" if n < cap else "")
+        elif r["all_came"]:
+            r["sub"] = verb(active[0]["client"], "пришёл", "пришла")
+        else:
+            n = streaks.get(active[0]["client"].pk, 0)
+            r["sub"] = f"серия {n} {dates.plural(n, 'день', 'дня', 'дней')}" if n else ""
+        r["sheet_sub"] = (f"Группа · {r['active_count']} из {r['slot'].capacity}" if r["group"] else "Индивидуальная")
+        r["now_label"] = f"группа {r['active_count']} из {r['slot'].capacity}" if r["group"] else "индивид."
+        r["came_label"] = "✓ Пришли" if len(active) > 1 else             ("✓ " + verb(active[0]["client"], "Пришёл", "Пришла") if active else "")
+        # «Удалить окно?» — как на «Создать запись»: «На это время записан: <b>Тимур Нургалиев</b>…»
+        r["del_word"] = (verb(active[0]["client"], "записан", "записана") if len(active) == 1 else "записаны")
+        r["del_names"] = ", ".join(names)
+        r["del_notice"] = "клиент получит" if len(active) == 1 else "клиенты получат"
+        r["can_delete"] = not readonly and not r["started"]
+        r["can_attend_all"] = bool(active) and any(p["can_attend"] for p in active)
+        if readonly:
+            r["act"] = ""
+        elif not active:
+            r["act"] = "add" if r["can_add"] else ""
+        else:
+            r["act"] = "came" if r["all_came"] else "mark"
+        for p in r["people"]:
+            client = p["client"]
+            p["came_label"] = ("✓ " + verb(client, "Пришёл", "Пришла")) if p["booking"].attended \
+                else verb(client, "Пришёл?", "Пришла?")
+            p["hw_text"] = f"{client.first_name} пришлёт домашку за этот день"
+            p["state_label"] = ("Не пришёл · ждём ДЗ" if p["no_show"] else
+                                "Отменено · ДЗ не нужно" if p["booking"].hw_waived else "Отменено · ждём ДЗ")
+            p["can_act"] = not readonly
+    return rows
 
 
 def _today_context(request, day=None):
     now = timeutil.now_local()
     today = now.date()
     day = day or today
-    kpis = stats_services.coach_today_kpis()
-    pending = []
-    for hw in homework_services.pending_queue()[:PENDING_SHOWN]:
-        sec = int(hw.duration_sec or 0)
-        pending.append({"hw": hw, "client": hw.client, "ago": _ago(hw.uploaded_at, now),
-                        "duration": f"{sec // 60}:{sec % 60:02d}"})
-    waiting = reminders.hw_pending_clients(today)
-    reminded = reminders.reminded_today_ids(today)
-    names = [_short_name(c) for c in waiting]
-    n = len(waiting)
-    return {
-        "today": today, "date_label": dates.day_full(today),
-        "greeting": f"{_greeting(now)}, {request.user.first_name}",
-        "kpi": kpis,
-        "people_label": f"{kpis['clients']} {dates.plural(kpis['clients'], 'клиент', 'клиента', 'клиентов')}"
-                        f" · свободных окон: {kpis['free_slots']}",
-        "day": day, "day_iso": day.isoformat(), "is_today": day == today,
-        "day_title": dates.schedule_title(day, today), "days": _day_strip(today, day),
-        "rows": services.day_rows(day, now),
-        "pending": pending, "pending_total": kpis["pending"],
-        "waiting_count": n, "waiting_label": f"{n} {dates.plural(n, 'человек', 'человека', 'человек')}",
-        "waiting_chips": names[:NOT_SUBMITTED_CHIPS], "waiting_rest": names[NOT_SUBMITTED_CHIPS:],
-        "all_reminded": bool(waiting) and all(c.pk in reminded for c in waiting),
-        "reminded_label": _reminded_text(n),
+    readonly = day < today
+    rows = _decorate_rows(services.day_rows(day, now), readonly)
+    current = next((i for i, r in enumerate(rows) if r["now"]), None)
+    ctx = {
+        "today": today, "day": day, "day_iso": day.isoformat(), "is_today": day == today, "readonly": readonly,
+        "day_title": "Сегодня" if day == today else dates.day_short(day), "days": _week_strip(today, day),
+        "week_url": _optional_url("coach_week"),
+        "rows": rows,
+        "rows_before": rows if current is None else rows[:current],
+        "now_row": None if current is None else rows[current],
+        "rows_after": [] if current is None else rows[current + 1:],
     }
+    if day == today:
+        kpis = stats_services.coach_today_kpis()
+        waiting = reminders.hw_pending_clients(today)
+        reminded = reminders.reminded_today_ids(today)
+        n = len(waiting)
+        ctx.update({
+            "hw_required": kpis["hw_required"], "hw_done": kpis["hw_done"], "waiting_count": n,
+            "all_reminded": bool(waiting) and all(c.pk in reminded for c in waiting),
+            "reminded_label": _reminded_text(n),
+        })
+    return ctx
 
 
 def render_today_body(request, toast=None):
@@ -452,7 +477,7 @@ def _today_response(request, toast=None, error=False):
 
 @coach_required
 def coach_today(request):
-    """«Расписание»: ?day=YYYY-MM-DD — будущий день; HTMX получает только #today-body."""
+    """«Сегодня» (C1-today): ?day=YYYY-MM-DD — день недели или будущий; HTMX получает только #today-body."""
     day = _schedule_day(request.GET.get("day"), timeutil.today())
     ctx = _today_context(request, day)
     if _is_htmx(request):
@@ -475,8 +500,10 @@ def _move_text(client, old_slot, new_slot):
     return f"перенесли {_who(client)} с {dates.slot_when(old_slot)} на {dates.slot_when(new_slot)}"
 
 
-def _action_text(action, client, slot):
+def _action_text(action, client, slot, hw_required=True):
     when = dates.slot_when(slot)
+    if action == "cancel" and not hw_required:
+        return f"отменили тренировку {_who(client)} {when} — ДЗ за этот день не нужно"
     if action == "cancel":
         return f"отменили тренировку {_who(client)} {when} — {verb(client, 'ему', 'ей')} отправлен запрос ДЗ"
     if action == "restore":
@@ -500,21 +527,43 @@ def coach_booking_action(request, pk, action):
             booking = services.toggle_attended(pk)
             log_action(("отметили приход " if booking.attended else "сняли отметку прихода ") + _who(before.client),
                        _day_link(before.date))
-            return _today_response(request)
+            return _today_response(request, "Приход отмечен" if booking.attended else "Отметка прихода снята")
         if action == "move":
             slot_id = _int(request.POST.get("slot"))
             if slot_id is None:
                 raise services.BookingError("Выберите время")
             booking = services.coach_move(pk, slot_id)
             text = _move_text(before.client, before.slot, booking.slot)
+        elif action == "cancel":
+            # галочка «<Имя> пришлёт домашку за этот день»: без JS и без поля — как раньше, ДЗ нужно
+            hw_required = request.POST.get("hw_required") == "on" or "hw_form" not in request.POST
+            services.coach_cancel(pk, hw_required=hw_required)
+            text = _action_text(action, before.client, before.slot, hw_required)
         else:
-            {"cancel": services.coach_cancel, "restore": services.coach_restore,
-             "remove": services.coach_remove, "no_show": services.mark_no_show}[action](pk)
+            {"restore": services.coach_restore, "remove": services.coach_remove,
+             "no_show": services.mark_no_show}[action](pk)
             text = _action_text(action, before.client, before.slot)
     except services.BookingError as e:
         return _today_response(request, e.message, error=True)
     log_action(text, _day_link(booking.date if action == "move" else before.date))
     return _today_response(request, DONE_TOAST)
+
+
+@coach_required
+@require_POST
+def coach_slot_attend_all(request, slot_id):
+    """«Отметить всех — пришли» в шторке окна (только сегодня)."""
+    slot = Slot.objects.filter(pk=slot_id).first()
+    try:
+        if slot is None:
+            raise services.BookingError("Окно не найдено")
+        count = services.mark_all_attended(slot_id)
+    except services.BookingError as e:
+        return _today_response(request, e.message, error=True)
+    if count:
+        log_action(f"отметили приход всех в окне {dates.hm(slot.start_time)} ({dates.day_when(slot.date)})",
+                   _day_link(slot.date))
+    return _today_response(request, "Все отмечены")
 
 
 @coach_required
@@ -755,6 +804,8 @@ def coach_slot_delete(request, slot_id):
     else:
         log_action(f"удалили окно {dates.hm(slot.start_time)} на {dates.day_when(slot.date)}", _day_link(slot.date))
         toast = "Окно удалено"
+    if request.POST.get("from") == "today":  # «Удалить окно» из шторки окна на «Сегодня»
+        return _today_response(request, toast, error=error)
     if _is_htmx(request):
         ctx, _, _ = _slot_form(request.POST, request.user)
         return hx_toast(render(request, "schedule/partials/slots_preview.html", ctx), toast)
