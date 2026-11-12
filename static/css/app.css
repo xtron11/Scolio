@@ -92,6 +92,13 @@
   --ab-on-dark-dash: rgba(255, 255, 255, 0.5); /* C02: пунктир на тёмном билете */
   --ab-video: #23443C; /* C03: фон плеера в истории домашек */
   --ab-on-dark-handle: rgba(255, 255, 255, 0.4); /* C04: ручка шторки на зелёной шапке циферблата */
+  --ab-red: #C93C37; /* T01: рамка поля с ошибкой (вход) */
+  --ab-red-dark: #A3302B; /* T01: текст ошибки входа, заголовок «Видео длиннее 5 минут» */
+  --ab-red-light: #FBE3E1; /* T01: карточка «Видео длиннее 5 минут» */
+  --ab-amber-pale: #FCEFD9; /* T01: карточка «Нет интернета» */
+  --ab-amber-dark: #845508; /* T01: заголовок «Нет интернета» */
+  --ab-amber-track: #F3DDB4; /* T01: дорожка прогресса на паузе */
+  --ab-amber: #C79A3E; /* T01: заливка прогресса на паузе */
 }
 
 /* ---------- база ---------- */
@@ -371,13 +378,6 @@ body.sheet-open { overflow: hidden; }
   animation: toastIn 0.25s ease-out both;
 }
 .shell-client .toast { bottom: calc(var(--tabbar-h) + 16px); width: calc(100% - 32px); }
-
-/* ---------- страница входа ---------- */
-.auth {
-  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 20px;
-}
-.auth__card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px; }
-.auth__note { font-size: 13px; color: var(--text-2); text-align: center; line-height: 1.5; }
 
 /* ---------- оболочка клиента (телефон) ---------- */
 .shell-client .client-main {
@@ -1039,14 +1039,14 @@ body.sheet-open { overflow: hidden; }
 .shell-client .ab-round:hover { background: var(--ab-line); color: var(--ab-ink); }
 .shell-client .ab-round--dark, .shell-client .ab-round--dark:hover { background: var(--ab-ink); color: var(--ab-surface); }
 
-.shell-client .ab-logo, .page-auth .ab-logo {
+.shell-client .ab-logo {
   display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap);
   text-decoration: none; color: var(--ab-ink);
 }
-.shell-client .ab-logo:hover, .page-auth .ab-logo:hover { color: var(--ab-ink); }
-.shell-client .ab-logo__spine, .page-auth .ab-logo__spine { stroke: var(--ab-green); }
-.shell-client .ab-logo__vertebra, .page-auth .ab-logo__vertebra { fill: var(--ab-yellow); }
-.shell-client .ab-logo__name, .page-auth .ab-logo__name { font-family: var(--ab-display); font-weight: 700; font-size: 18px; }
+.shell-client .ab-logo:hover { color: var(--ab-ink); }
+.shell-client .ab-logo__spine { stroke: var(--ab-green); }
+.shell-client .ab-logo__vertebra { fill: var(--ab-yellow); }
+.shell-client .ab-logo__name { font-family: var(--ab-display); font-weight: 700; font-size: 18px; }
 
 /* нижнее меню: тёмная плашка внизу колонки, по центру — жёлтая кнопка видео */
 .shell-client .ab-nav {
@@ -1088,7 +1088,6 @@ body.sheet-open { overflow: hidden; }
   font-family: var(--ab-display); font-weight: 700; font-size: 28px; line-height: 1.15;
 }
 .shell-client .day-card__text { font-size: 15px; line-height: 1.45; }
-.shell-client .day-card__text--lg { font-family: var(--ab-display); font-weight: 600; font-size: 22px; line-height: 1.25; }
 .shell-client .day-card__actions { display: flex; gap: 8px; margin-top: 4px; }
 .shell-client .day-card__btn {
   flex: 1 1 0; min-height: 46px; padding: 0 12px; border-radius: 15px;
@@ -1100,25 +1099,6 @@ body.sheet-open { overflow: hidden; }
 .shell-client .day-card__btn--accent,
 .shell-client .day-card__btn--accent:hover { background: var(--ab-yellow); color: var(--ab-ink); font-weight: 700; }
 
-/* вход в новом стиле: тексты и поля прежние */
-.page-auth { background: var(--ab-surface); color: var(--ab-ink); }
-.page-auth .auth__card .ab-logo__name { font-size: 22px; }
-.page-auth .page-title { font-family: var(--ab-display); font-weight: 700; font-size: 28px; letter-spacing: -0.01em; }
-.page-auth .page-subtitle { color: var(--ab-text-2); }
-.page-auth .card { background: var(--ab-bg); border: 0; border-radius: 28px; }
-.page-auth .field { color: var(--ab-text-4); font-weight: 600; }
-.page-auth .input {
-  min-height: 52px; padding: 0 16px; border-color: var(--ab-line-2); border-radius: 15px;
-  background: var(--ab-surface); color: var(--ab-ink);
-}
-.page-auth .input:focus { border-color: var(--ab-green); box-shadow: 0 0 0 3px var(--ab-green-light); }
-.page-auth .field--invalid .input { border-color: var(--ab-error); }
-.page-auth .field__error, .page-auth .form-error { color: var(--ab-error); }
-.page-auth .form-error { background: var(--ab-surface); border-radius: 15px; }
-.page-auth .btn--primary { border-color: var(--ab-green); border-radius: 15px; background: var(--ab-green); color: var(--ab-surface); }
-.page-auth .btn--primary:hover { border-color: var(--ab-green-dark); background: var(--ab-green-dark); color: var(--ab-surface); }
-.page-auth .auth__note { color: var(--ab-text-3); }
-.page-auth :focus-visible { outline-color: var(--ab-green); }
 
 /* === C02: запись, вся неделя, мои записи, Главная (серия, окна, заметка) === */
 
@@ -1350,7 +1330,7 @@ body.sheet-open { overflow: hidden; }
 .shell-client .hw-card__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .shell-client .hw-card__title { font-family: var(--ab-display); font-weight: 500; font-size: 17px; }
 .shell-client .hw-card__percent { font-family: var(--ab-display); font-weight: 700; font-size: 20px; }
-.shell-client .hw-card__eyebrow, .shell-client .hw-card__hint { font-size: 13px; color: var(--ab-green-soft); }
+.shell-client .hw-card__hint { font-size: 13px; color: var(--ab-green-soft); }
 .shell-client .hw-card__meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--ab-green-soft); }
 .shell-client .hw-card__cancel, .shell-client .hw-card__link {
   min-height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer;
@@ -1694,3 +1674,88 @@ body.sheet-open { overflow: hidden; }
   content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--ab-bg);
 }
 .shell-client .notif-head__actions .notif-clear svg { position: relative; }
+
+/* === T01: вход (LOGIN, LOGIN-error), Главная в обычный день, состояния карточки Домашек === */
+.page-auth { background: var(--ab-surface); color: var(--ab-ink); }
+.page-auth :focus-visible { outline-color: var(--ab-green); }
+.page-auth .login { max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+.page-auth .login__hero {
+  padding: 72px 28px 40px; border-radius: 0 0 36px 36px;
+  background: var(--ab-green); color: var(--ab-surface);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.page-auth .login__spine { stroke: var(--ab-surface); }
+.page-auth .login__vertebra { fill: var(--ab-yellow); }
+.page-auth .login__name { margin: 0; font-family: var(--ab-display); font-weight: 700; font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; }
+.page-auth .login__tagline { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ab-green-soft); }
+.page-auth .login__form { padding: 28px 20px 0; display: flex; flex-direction: column; gap: 16px; }
+.page-auth .login__field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.page-auth .login__pwd { position: relative; display: block; }
+.page-auth .login__input {
+  width: 100%; min-height: 56px; padding: 0 16px; border-radius: 16px;
+  border: 1.5px solid var(--ab-line); background: var(--ab-bg); color: var(--ab-ink);
+  font: inherit; font-weight: 400; font-size: 18px;
+}
+.page-auth .login__input:focus { outline: none; border: 2px solid var(--ab-green); background: var(--ab-surface); }
+.page-auth .login__input[aria-invalid="true"] { border: 2px solid var(--ab-red); background: var(--ab-surface); }
+.page-auth .login__input--pwd { padding-right: 56px; }
+.page-auth .login__input--pwd[type="password"] { letter-spacing: 0.1em; }
+.page-auth .login__eye {
+  position: absolute; right: 6px; top: 6px; width: var(--tap); height: var(--tap);
+  border: 0; border-radius: 12px; background: transparent; color: var(--ab-text-2);
+  display: grid; place-items: center; cursor: pointer;
+}
+.page-auth .login__eye[data-shown="false"] .pwd-eye--hide,
+.page-auth .login__eye[data-shown="true"] .pwd-eye--show { display: none; }
+.page-auth .login__error { font-size: 14px; font-weight: 600; color: var(--ab-red-dark); }
+.page-auth .login__form > .login__error { margin-top: -6px; }
+.page-auth .login__submit {
+  margin-top: 6px; min-height: 58px; border: 0; border-radius: 18px; cursor: pointer;
+  background: var(--ab-green); color: var(--ab-surface); font: inherit; font-weight: 700; font-size: 17px;
+}
+.page-auth .login__submit:hover { background: var(--ab-green-dark); }
+.page-auth .login__submit:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }
+.page-auth .login__note { margin: auto 24px 36px; padding-top: 24px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--ab-text-2); }
+
+/* Главная, обычный день (AB-home-day): заголовок и жёлтая кнопка с камерой */
+.shell-client .day-card__headline { font-family: var(--ab-display); font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
+.shell-client .day-card__btn--video { flex: none; margin-top: 4px; min-height: 52px; gap: 10px; border-radius: 16px; font-size: 16px; }
+
+/* Домашки: до загрузки (AB-hw-empty), видео длиннее 5 минут (AB-hw-err-long), нет интернета (AB-hw-err-net) */
+.shell-client .hw-card[data-hw-state="idle"] .hw-card__head,
+.shell-client .hw-card[data-hw-state="error"] .hw-card__head,
+.shell-client .hw-card[data-hw-state="rejected"] .hw-card__head { display: none; }
+.shell-client .hw-card[data-hw-state="idle"],
+.shell-client .hw-card[data-hw-state="error"],
+.shell-client .hw-card[data-hw-state="rejected"] { padding: 20px; }
+.shell-client .hw-card[data-hw-state="error"] { background: var(--ab-amber-pale); color: var(--ab-ink); }
+.shell-client .hw-card[data-hw-state="rejected"] { background: var(--ab-red-light); color: var(--ab-ink); }
+.shell-client .hw-card__lead { font-family: var(--ab-display); font-weight: 700; font-size: 20px; line-height: 1.2; }
+.shell-client .hw-card__sub { font-size: 14px; color: var(--ab-green-soft); }
+.shell-client .hw-upload__state[data-show="idle"] { gap: 12px; }
+.shell-client .hw-upload__btn--pick { min-height: 56px; border-radius: 18px; }
+.shell-client .hw-alert__title {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--ab-display); font-weight: 700; font-size: 18px; line-height: 1.25; color: var(--ab-red-dark);
+}
+.shell-client .hw-alert__title svg { flex-shrink: 0; }
+.shell-client .hw-alert__title--net { color: var(--ab-amber-dark); }
+.shell-client .hw-alert__text { font-size: 14px; line-height: 1.45; color: var(--ab-text-4); }
+.shell-client .hw-pause { height: 10px; border-radius: 5px; background: var(--ab-amber-track); overflow: hidden; }
+.shell-client .hw-pause__fill { width: 0; height: 100%; border-radius: 5px; background: var(--ab-amber); }
+.shell-client .hw-alert__actions { display: flex; gap: 8px; }
+.shell-client .hw-alert__retry,
+.shell-client .hw-alert__cancel {
+  min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; cursor: pointer;
+  font: inherit; font-size: 15px;
+}
+.shell-client .hw-alert__retry { flex-grow: 1; background: var(--ab-ink); color: var(--ab-surface); font-weight: 700; }
+.shell-client .hw-alert__cancel { background: var(--ab-surface); color: var(--ab-ink); font-weight: 600; }
+.shell-client .hw-alert__pick {
+  min-height: 52px; padding: 0 16px; border-radius: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ab-green); color: var(--ab-surface); font-size: 15px; font-weight: 700;
+}
+.shell-client .hw-alert__retry:focus-visible,
+.shell-client .hw-alert__cancel:focus-visible,
+.shell-client .hw-alert__pick:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }

@@ -128,11 +128,20 @@ class LocalStorage(Storage):
         return data
 
     def receive_chunk(self, token, client, content_range, stream):
-        """Кусок PUT. → (status, headers, json|None): 308 — ждём ещё, 201 {"id": token} — файл готов."""
+        """Кусок PUT или запрос «bytes */N». → (status, headers, json|None): 308 — ждём ещё (Range — что дошло),
+        201 {"id": token} — файл готов."""
         data = self._ticket(token, client)
         total = data["s"]
         path = self._path(data["p"])
         part = path.with_name(path.name + ".part")
+        query = re.fullmatch(r"\s*bytes \*/(\d+)\s*", content_range or "")
+        if query:  # «сколько дошло» (как у Диска): докачка после обрыва продолжает с этого места
+            if int(query.group(1)) != total:
+                return 400, {}, {"error": "Неверный заголовок Content-Range"}
+            if path.exists() and path.stat().st_size == total:
+                return 201, {}, {"id": token}
+            have = part.stat().st_size if part.exists() else 0
+            return 308, {"Range": f"bytes=0-{have - 1}"} if have else {}, None
         m = re.fullmatch(r"\s*bytes (\d+)-(\d+)/(\d+)\s*", content_range or "")
         if not m or int(m.group(3)) != total:
             return 400, {}, {"error": "Неверный заголовок Content-Range"}

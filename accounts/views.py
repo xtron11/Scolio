@@ -88,7 +88,8 @@ def day_card(client) -> dict:
         return {**card, "kind": "hw_done", "title": "Домашка на сегодня сдана",
                 "status": hw.get_status_display(), "checked": hw.status == Homework.Status.CHECKED}
     if schedule_services.homework_required(client, today):
-        return {**card, "kind": "hw_needed", "title": "Сегодня домашка", "text": "Пришлите видео до 23:59"}
+        return {**card, "kind": "hw_needed", "title": "Сегодня без тренировки",
+                "headline": "Загрузите видео за сегодня", "text": "До 23:59 · длина до 5 минут"}
     return {**card, "kind": "none", "title": ""}
 
 

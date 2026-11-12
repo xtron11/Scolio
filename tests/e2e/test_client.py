@@ -8,7 +8,7 @@ import pytest
 pytest.importorskip("playwright.sync_api")
 from playwright.sync_api import expect  # noqa: E402
 
-from tests.e2e.conftest import CLIENT_PASSWORD, CLIENT_PHONE  # noqa: E402
+from tests.e2e.conftest import CLIENT_PASSWORD, CLIENT_PHONE, COACH_PASSWORD, COACH_PHONE  # noqa: E402
 
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 
@@ -159,7 +159,7 @@ def test_change_password_then_logout_via_sheet_and_login_with_new(app, her, peop
     app.go("/home/")
     assert app.path() == "/login/"  # сессии больше нет
     app.login(CLIENT_PHONE, CLIENT_PASSWORD)
-    expect(page.locator(".form-error")).to_have_text("Неверный телефон или пароль")
+    expect(page.locator("#login-err")).to_have_text("Неверный телефон или пароль. Проверьте номер и попробуйте ещё раз.")
     app.login(CLIENT_PHONE, new_password)
     page.wait_for_url("**/home/")
 
@@ -226,3 +226,88 @@ def test_cancel_video_upload_then_upload_for_real(app, her, people):
     page.wait_for_url(re.compile(r".*/homework/"))
     page.reload()
     expect(page.locator(f"#hw-{hw.pk}")).to_have_count(1)
+
+
+def test_login_eye_and_error_keep_phone(app, people):
+    """T01 (R06, R07): глаз показывает пароль; ошибка под паролем, телефон остаётся; инструктор → /coach/."""
+    page = app.go("/login/")
+    pwd = page.locator('input[name="password"]')
+    page.fill('input[name="phone"]', "8 701 111 22 33")
+    pwd.fill("wrong-pass")
+    page.get_by_role("button", name="Показать пароль").click()
+    expect(pwd).to_have_attribute("type", "text")
+    page.get_by_role("button", name="Скрыть пароль").click()
+    expect(pwd).to_have_attribute("type", "password")
+    page.click('button[type="submit"]:has-text("Войти")')
+    page.wait_for_load_state()
+    expect(page.locator("#login-err")).to_have_text("Неверный телефон или пароль. Проверьте номер и попробуйте ещё раз.")
+    expect(page.locator('input[name="phone"]')).to_have_value("8 701 111 22 33")
+    expect(pwd).to_have_attribute("aria-invalid", "true")
+    app.login(COACH_PHONE, COACH_PASSWORD)
+    page.wait_for_url("**/coach/")
+
+
+def test_long_video_is_rejected_with_its_length_and_not_uploaded(app, her, people, monkeypatch):
+    """T01 (R10): видео длиннее предела — розовая карточка с настоящей длиной m:ss, загрузка не начинается."""
+    from homework import services
+    monkeypatch.setattr(services, "MAX_DURATION_SEC", 0)  # ~1-секундное видео «длиннее» предела
+    page = her
+    app.go("/homework/")
+    started = []
+    page.on("request", lambda r: started.append(r.url) if "/homework/upload/" in r.url else None)
+    video = base64.b64decode(page.evaluate(RECORD_VIDEO))
+    page.set_input_files("#hw-file", {"name": "long.webm", "mimeType": "video/webm", "buffer": video})
+    upload = page.locator("#hw-upload")
+    expect(upload).to_have_attribute("data-state", "rejected")
+    card = upload.locator('[data-show="rejected"]')
+    expect(card).to_contain_text("Видео длиннее 5 минут")
+    expect(card.locator("[data-hw-reject]")).to_have_text(re.compile(
+        r"^Это видео 0:0[1-2]\. Обрежьте его в галерее телефона или снимите заново — и загрузите ещё раз\.$"))
+    expect(card.get_by_text("Выбрать другое видео")).to_be_visible()
+    assert started == []
+
+
+def test_upload_pauses_offline_and_resumes_from_the_break(app, her, people, monkeypatch):
+    """T01 (R11): обрыв на втором куске → «Нет интернета» с тем, что ушло; по online — докачка с места обрыва."""
+    from homework import services
+    from homework.models import Homework
+    monkeypatch.setattr(services, "CHUNK_SIZE", 512)
+    page = her
+    app.go("/homework/")
+    video = base64.b64decode(page.evaluate(RECORD_VIDEO))
+    total = len(video)
+    assert total > 1024
+    ranges, state = [], {"offline": False}
+
+    def handle(route):
+        ranges.append(route.request.headers.get("content-range"))
+        if state["offline"]:
+            return route.abort("internetdisconnected")
+        if len(ranges) == 2:  # второй кусок обрывается — сеть пропала
+            state["offline"] = True
+            return route.abort("internetdisconnected")
+        return route.continue_()
+
+    page.route("**/homework/upload/local/**", handle)
+    page.set_input_files("#hw-file", {"name": "IMG_0002.webm", "mimeType": "video/webm", "buffer": video})
+    upload = page.locator("#hw-upload")
+    expect(upload).to_have_attribute("data-state", "error")
+    card = upload.locator('[data-show="error"]')
+    expect(card).to_contain_text("Нет интернета")
+    expect(card).to_contain_text("Не закрывайте приложение — продолжим, как только появится сеть.")
+    expect(card.locator('[role="progressbar"]')).to_have_attribute("aria-label", "Загрузка на паузе")
+    expect(card.get_by_role("button", name="Повторить сейчас")).to_be_visible()
+    expect(card.get_by_role("button", name="Отменить")).to_be_visible()
+    assert ranges[:2] == [f"bytes 0-511/{total}", f"bytes 512-1023/{total}"]
+
+    state["offline"] = False
+    page.evaluate("() => window.dispatchEvent(new Event('online'))")
+    expect(upload).to_have_attribute("data-state", "done")
+    assert ranges[2] == f"bytes */{total}"            # сначала — сколько дошло
+    assert ranges[3] == f"bytes 512-1023/{total}"    # затем — с места обрыва, а не с нуля
+    hw = Homework.objects.get(client=people["me"])
+    from pathlib import Path
+    from django.conf import settings
+    assert (Path(settings.MEDIA_ROOT) / hw.drive_file_id).read_bytes() == video
+    # обрыв — ожидаемая часть сценария: «Failed to load resource» в консоли от прерванных кусков не ошибка сайта
+    app.console.errors[:] = [e for e in app.console.errors if "ERR_INTERNET_DISCONNECTED" not in e]

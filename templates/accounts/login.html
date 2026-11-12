@@ -1,34 +1,46 @@
 {% extends "base.html" %}
+{% load ui %}
+{% comment %}Вход — доски LOGIN / LOGIN-error (v4), общий для клиентки и инструктора.
+Ошибка «неверный телефон или пароль» — под полем пароля (#login-err), телефон остаётся в поле.
+Глаз «Показать пароль» — static/js/accounts.js ([data-pwd-eye]).{% endcomment %}
 {% block title %}Вход · Scolio{% endblock %}
 {% block body_class %}page-auth{% endblock %}
 {% block body %}
-<main class="auth">
-  <div class="auth__card">
-    {% include "components/client_logo.html" %}
-    <div>
-      <h1 class="page-title">Вход</h1>
-      <p class="page-subtitle">Телефон и пароль от инструктора</p>
-    </div>
-    <form method="post" class="card card--lg form" novalidate>
-      {% csrf_token %}
-      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
-      {% if form.non_field_errors %}
-        <div class="form-error" role="alert">{{ form.non_field_errors.0 }}</div>
-      {% endif %}
-      <label class="field{% if form.phone.errors %} field--invalid{% endif %}">
-        Телефон
-        <input class="input" type="tel" name="phone" inputmode="tel" autocomplete="username"
-               placeholder="+7 701 234 56 78" value="{{ form.phone.value|default_if_none:'' }}" required autofocus>
-        {% for e in form.phone.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
-      </label>
-      <label class="field{% if form.password.errors %} field--invalid{% endif %}">
-        Пароль
-        <input class="input" type="password" name="password" autocomplete="current-password" required>
-        {% for e in form.password.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
-      </label>
-      <button type="submit" class="btn btn--primary btn--lg btn--block">Войти</button>
-    </form>
-    <p class="auth__note">Регистрации нет — аккаунт создаёт инструктор и присылает логин и пароль.</p>
+<main class="login">
+  <div class="login__hero">
+    <svg class="login__mark" width="44" height="62" viewBox="0 0 22 30" aria-hidden="true"><path class="login__spine" d="M11 2c-6 5 6 9 0 13s6 9 0 13" fill="none" stroke-width="1.6" stroke-linecap="round"/><rect class="login__vertebra" x="6" y="6" width="9" height="4" rx="2"/><rect class="login__vertebra" x="7" y="13" width="9" height="4" rx="2"/><rect class="login__vertebra" x="6" y="20" width="9" height="4" rx="2"/></svg>
+    <h1 class="login__name">Scolio</h1>
+    <p class="login__tagline">Запись на тренировки и домашки — в одном месте</p>
   </div>
+
+  <form method="post" class="login__form" novalidate>
+    {% csrf_token %}
+    {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+    <label class="login__field">Телефон
+      <input class="login__input" type="tel" name="phone" inputmode="tel" autocomplete="username"
+             placeholder="+7 701 234 56 78" value="{{ form.phone.value|default_if_none:'' }}" required
+             {% if form.phone.errors %}aria-invalid="true" aria-describedby="login-phone-err"{% elif not form.non_field_errors %}autofocus{% endif %}>
+      {% for e in form.phone.errors %}<span class="login__error" id="login-phone-err" role="alert">{{ e }}</span>{% endfor %}
+    </label>
+    <label class="login__field">Пароль
+      <span class="login__pwd">
+        <input class="login__input login__input--pwd" type="password" name="password" id="login-password"
+               autocomplete="current-password" required
+               {% if form.non_field_errors %}aria-invalid="true" aria-describedby="login-err" autofocus{% elif form.password.errors %}aria-invalid="true"{% endif %}>
+        <button type="button" class="login__eye" aria-label="Показать пароль" aria-controls="login-password" data-pwd-eye data-shown="false">
+          <svg class="pwd-eye pwd-eye--show" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="pwd-eye pwd-eye--hide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </span>
+      {% for e in form.password.errors %}<span class="login__error" role="alert">{{ e }}</span>{% endfor %}
+    </label>
+    {% if form.non_field_errors %}
+      <span class="login__error form-error" id="login-err" role="alert">{{ form.non_field_errors.0 }}</span>
+    {% endif %}
+    <button type="submit" class="login__submit">Войти</button>
+  </form>
+
+  <p class="login__note">Аккаунт создаёт инструктор. Забыли пароль? Напишите инструктору — вам пришлют новый.</p>
 </main>
 {% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>{% endblock %}

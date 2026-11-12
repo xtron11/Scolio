@@ -1,4 +1,4 @@
-/* Аккаунты: «Сгенерировать» пароль, «Скопировать» текст, автозагрузка аватара, страница «Сменить пароль» (глаз, чек-лист). Делегирование — работает и для HTMX-фрагментов. */
+/* Аккаунты: «Сгенерировать» пароль, «Скопировать» текст, автозагрузка аватара, страница «Сменить пароль» (чек-лист), глаз у пароля (вход, смена пароля). Делегирование — работает и для HTMX-фрагментов. */
 (function () {
   "use strict";
 
@@ -89,19 +89,24 @@
     });
     repeatInput.addEventListener("input", checkRepeat);
     checkRules();
-
-    pwdForm.addEventListener("click", function (e) {
-      var eye = e.target.closest("[data-pwd-eye]");
-      if (!eye) return;
-      var input = document.getElementById(eye.getAttribute("aria-controls"));
-      var show = input.type === "password";
-      input.type = show ? "text" : "password";
-      eye.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
-      eye.setAttribute("data-shown", String(show));
-    });
-
-    pwdForm.addEventListener("submit", function () {
-      newInput.type = "password"; // браузер не сохраняет открытый пароль как текст в автозаполнении
-    });
   }
+
+  // Глаз у пароля (вход и «Сменить пароль»): показывает/скрывает поле из aria-controls.
+  function setShown(eye, show) {
+    var input = document.getElementById(eye.getAttribute("aria-controls"));
+    if (!input) return;
+    input.type = show ? "text" : "password";
+    eye.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+    eye.setAttribute("data-shown", String(show));
+  }
+
+  document.addEventListener("click", function (e) {
+    var eye = e.target.closest && e.target.closest("[data-pwd-eye]");
+    if (eye) setShown(eye, eye.getAttribute("data-shown") !== "true");
+  });
+
+  // перед отправкой — снова скрыть: браузер не сохраняет открытый пароль как текст в автозаполнении
+  document.addEventListener("submit", function (e) {
+    Array.prototype.forEach.call(e.target.querySelectorAll("[data-pwd-eye]"), function (eye) { setShown(eye, false); });
+  });
 })();

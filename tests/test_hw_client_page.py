@@ -39,13 +39,45 @@ def book(client, d, start=time(12)):
     return Booking.objects.create(client=client, slot=slot, date=d)
 
 
+def _state(html, name):
+    start = html.index(f'data-show="{name}"')
+    return html[start:html.index('<div class="hw-upload__state"', start)]
+
+
 def test_idle_today_card(page):
+    """T01 (R09): доска AB-hw-empty."""
     html = page()
-    assert "Сегодня · понедельник, 9 ноября" in html
-    assert "Загрузить видео" in html and 'accept="video/*"' in html
-    assert "Можно снять сразу или выбрать из галереи · до 5 минут" in html
-    assert "Видео длиннее 5 минут — обрежьте его и загрузите снова" in html  # текст для JS-проверки длительности
-    assert "Не удалось загрузить — проверьте интернет и попробуйте ещё раз" in html and "Повторить" in html
+    assert 'data-hw-state="idle"' in html and 'data-state="idle"' in html and 'accept="video/*"' in html
+    idle = _state(html, "idle")
+    assert "Видео за сегодня ещё не загружено" in idle
+    assert "До 23:59 · длина до 5 минут" in idle
+    assert "</svg>Снять или выбрать видео</label>" in idle and "M16 10l6-3v10l-6-3" in idle  # камера
+    for gone in ("Сегодня · понедельник, 9 ноября", "Можно снять сразу", ">Загрузить видео<"):
+        assert gone not in html, gone
+    assert "Видео длиннее 5 минут — обрежьте его и загрузите снова" in html  # запасной текст отказа сервера
+
+
+def test_long_video_card_by_board(page):
+    """T01 (R10): доска AB-hw-err-long — заголовок, «Это видео m:ss…» (m:ss подставляет homework.js)."""
+    html = page()
+    rejected = _state(html, "rejected")
+    assert 'role="alert"' in rejected and "data-hw-reject-title" in rejected and "data-hw-reject" in rejected
+    assert ">Выбрать другое видео</label>" in rejected
+    assert '"long_title": "Видео длиннее 5 минут"' in html
+    assert ('"long": "Это видео {duration}. Обрежьте его в галерее телефона или снимите заново'
+            ' — и загрузите ещё раз."') in html
+
+
+def test_network_card_by_board(page):
+    """T01 (R11): доска AB-hw-err-net — «Нет интернета», прогресс на паузе, «Повторить сейчас» / «Отменить»."""
+    html = page()
+    error = _state(html, "error")
+    assert 'role="alert"' in error and ">Нет интернета<" in error and "data-hw-error" in error
+    assert 'role="progressbar"' in error and 'aria-label="Загрузка на паузе"' in error and "data-hw-pause-bar" in error
+    assert "data-hw-retry>Повторить сейчас</button>" in error and "data-hw-cancel>Отменить</button>" in error
+    assert ('"network": "Загружено {done} из {total} МБ. Не закрывайте приложение'
+            ' — продолжим, как только появится сеть."') in html
+    assert "Не удалось загрузить — проверьте интернет" not in html
 
 
 def test_training_day_shows_text_and_upload_anyway(page, me):

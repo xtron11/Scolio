@@ -156,3 +156,37 @@ def test_video_access_owner_or_coach_only(logged, me, make_client, coach_user):
     coach.force_login(coach_user)
     assert coach.get(url).status_code == 200
     assert Client().get(url).status_code in (302, 404)
+
+
+# ---------- T01 (R11): докачка после обрыва — запрос «сколько дошло» по протоколу resumable ----------
+
+def status_query(c, url, total):
+    return c.generic("PUT", url, b"", content_type="video/mp4", HTTP_CONTENT_RANGE=f"bytes */{total}")
+
+
+def test_status_query_reports_received_bytes_then_upload_resumes_from_there(logged, me, env):
+    s = start(logged).json()
+    url, total = s["upload_url"], len(VIDEO)
+    r = status_query(logged, url, total)
+    assert r.status_code == 308 and "Range" not in r  # ещё ничего не дошло
+    put_chunk(logged, url, VIDEO[:7], 0, total)
+    r = status_query(logged, url, total)
+    assert r.status_code == 308 and r["Range"] == "bytes=0-6"
+    r = put_chunk(logged, url, VIDEO[7:], 7, total)  # продолжаем с 8-го байта, не с нуля
+    assert r.status_code == 201
+    finish = logged.post(reverse("homework_upload_finish"), {"ticket": s["ticket"], "file_id": r.json()["id"]})
+    assert finish.status_code == 200
+    assert (Path(env) / Homework.objects.get(client=me).drive_file_id).read_bytes() == VIDEO
+
+
+def test_status_query_after_last_chunk_returns_file_id(logged):
+    s = start(logged).json()
+    done = put_chunk(logged, s["upload_url"], VIDEO, 0, len(VIDEO))
+    r = status_query(logged, s["upload_url"], len(VIDEO))
+    assert r.status_code == 201 and r.json()["id"] == done.json()["id"]
+
+
+def test_status_query_of_expired_session_is_404(logged):
+    s = start(logged).json()
+    assert status_query(logged, s["upload_url"] + "x", len(VIDEO)).status_code == 404
+    assert status_query(logged, s["upload_url"], len(VIDEO) + 1).status_code == 400

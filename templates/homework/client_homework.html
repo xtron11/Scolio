@@ -4,12 +4,13 @@
 {% block content %}
 <h1 class="page-title hw-title">Домашки</h1>
 
-<section class="hw-card" aria-label="Видео за сегодня">
+{% comment %}Карточка «Видео за сегодня»: доски AB-hw-empty (idle), AB-homework (uploading), AB-hw-err-long (rejected),
+AB-hw-err-net (error — загрузка на паузе, докачка с места обрыва). data-hw-state на карточке меняет homework.js.{% endcomment %}
+<section class="hw-card" aria-label="Видео за сегодня" data-hw-state="{% if today_hw and today_hw.status == "checked" %}checked{% elif not upload_available %}unavailable{% elif training_time %}training{% elif today_hw %}done{% else %}idle{% endif %}">
   <div class="hw-card__head">
     <span class="hw-card__title">Видео за сегодня</span>
     <span class="hw-card__percent" data-hw-percent hidden>0%</span>
   </div>
-  <span class="hw-card__eyebrow">Сегодня · {{ today_label }}</span>
 
   {% if today_hw and today_hw.status == "checked" %}
     <div class="hw-card__done">
@@ -39,11 +40,9 @@
         <input type="file" id="hw-file" class="visually-hidden" accept="video/*" tabindex="-1" aria-hidden="true">
 
         <div class="hw-upload__state" data-show="idle">
-          <label for="hw-file" class="hw-upload__btn" role="button" tabindex="0" data-hw-pick>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-            Загрузить видео
-          </label>
-          <span class="hw-card__hint">Можно снять сразу или выбрать из галереи · до 5 минут</span>
+          <span class="hw-card__lead">Видео за сегодня ещё не загружено</span>
+          <span class="hw-card__sub">До 23:59 · длина до 5 минут</span>
+          <label for="hw-file" class="hw-upload__btn hw-upload__btn--pick" role="button" tabindex="0" data-hw-pick><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3"/></svg>Снять или выбрать видео</label>
         </div>
 
         <div class="hw-upload__state" data-show="checking" hidden>
@@ -51,22 +50,27 @@
         </div>
 
         <div class="hw-upload__state" data-show="uploading" hidden>
-          <div class="hw-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Загрузка видео"><div class="hw-progress__fill" data-hw-bar></div></div>
+          <div class="hw-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Загрузка видео" data-hw-progress><div class="hw-progress__fill" data-hw-bar></div></div>
           <div class="hw-card__meta">
             <span data-hw-meta>0 МБ</span>
             <button type="button" class="hw-card__cancel" data-hw-cancel>Отменить</button>
           </div>
-          <span class="hw-card__hint">{% if storage_mode == "drive" %}Видео сохраняется на Google Диск инструктора{% else %}Видео сохраняется в локальную папку (режим разработки){% endif %}</span>
         </div>
 
-        <div class="hw-upload__state" data-show="error" hidden>
-          <div class="hw-alert" role="alert" data-hw-error>Не удалось загрузить — проверьте интернет и попробуйте ещё раз</div>
-          <button type="button" class="hw-upload__btn" data-hw-retry>Повторить</button>
+        <div class="hw-upload__state hw-upload__state--alert" data-show="error" role="alert" hidden>
+          <span class="hw-alert__title hw-alert__title--net"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0 M5 12a10 10 0 0 1 14 0 M8.5 15.5a5 5 0 0 1 7 0 M3 3l18 18"/></svg>Нет интернета</span>
+          <span class="hw-alert__text" data-hw-error></span>
+          <div class="hw-pause" role="progressbar" aria-label="Загрузка на паузе" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-hw-pause><div class="hw-pause__fill" data-hw-pause-bar></div></div>
+          <div class="hw-alert__actions">
+            <button type="button" class="hw-alert__retry" data-hw-retry>Повторить сейчас</button>
+            <button type="button" class="hw-alert__cancel" data-hw-cancel>Отменить</button>
+          </div>
         </div>
 
-        <div class="hw-upload__state" data-show="rejected" hidden>
-          <div class="hw-alert" role="alert" data-hw-reject>{{ long_video_text }}</div>
-          <label for="hw-file" class="hw-upload__btn" role="button" tabindex="0" data-hw-pick>Выбрать другое видео</label>
+        <div class="hw-upload__state hw-upload__state--alert" data-show="rejected" role="alert" hidden>
+          <span class="hw-alert__title" data-hw-reject-title><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6 M12 16.5v.5"/></svg><span data-hw-reject-heading>Видео длиннее 5 минут</span></span>
+          <span class="hw-alert__text" data-hw-reject>{{ long_video_text }}</span>
+          <label for="hw-file" class="hw-alert__pick" role="button" tabindex="0" data-hw-pick>Выбрать другое видео</label>
         </div>
 
         <div class="hw-upload__state" data-show="done" hidden>
@@ -81,7 +85,7 @@
             </div>
           {% endif %}
         </div>
-        <template data-hw-texts>{"network": "Не удалось загрузить — проверьте интернет и попробуйте ещё раз", "long": "{{ long_video_text|escapejs }}", "big": "{{ too_big_text|escapejs }}", "unreadable": "Не получилось прочитать видео — выберите другой файл"}</template>
+        <template data-hw-texts>{"network": "Загружено {done} из {total} МБ. Не закрывайте приложение — продолжим, как только появится сеть.", "long_title": "Видео длиннее 5 минут", "long": "Это видео {duration}. Обрежьте его в галерее телефона или снимите заново — и загрузите ещё раз.", "long_server": "{{ long_video_text|escapejs }}", "big": "{{ too_big_text|escapejs }}", "unreadable": "Не получилось прочитать видео — выберите другой файл"}</template>
       </div>
     {% endif %}
   {% endif %}

@@ -117,10 +117,13 @@ def test_day_card_training_started_has_no_countdown(logged, me, clock):
 def test_day_card_homework_needed(logged):
     html = day_card(logged.get(reverse("client_home")).content.decode())
     card = text(html)
-    assert "Привет, Айгерим. Сегодня домашка" in card
-    assert "Пришлите видео до 23:59" in card
-    assert f'href="{reverse("client_homework")}"' in html and ">Загрузить видео<" in html
-    assert "Мои записи" not in card
+    # T01 (R08): доска AB-home-day
+    assert "Привет, Айгерим. Сегодня без тренировки" in card
+    assert "Загрузите видео за сегодня" in card
+    assert "До 23:59 · длина до 5 минут" in card
+    assert f'href="{reverse("client_homework")}"' in html and "</svg>Снять или выбрать видео</a>" in html
+    assert "M16 10l6-3v10l-6-3" in html  # иконка камеры
+    assert "Мои записи" not in card and "Сегодня домашка" not in card
 
 
 @pytest.mark.parametrize("status, label", [(Homework.Status.PENDING, "На проверке"),
@@ -214,14 +217,32 @@ def test_coach_shell_has_no_client_classes(client, coach_user):
     assert 'class="tabbar coach-tabbar"' in html and "Manrope" in html
 
 
-def test_login_page_new_style_same_texts(client, db):
+def test_login_page_by_board_login(client, db):
+    """T01 (R06): доска LOGIN — зелёный блок «Scolio», поля, глаз у пароля, нижняя подпись."""
     html = client.get(reverse("login")).content.decode()
     assert 'class="page-auth"' in html and "Golos+Text" in html and "Unbounded" in html
-    assert "ab-logo" in html
-    for t in ("Вход", "Телефон и пароль от инструктора", "Телефон", "Пароль", "Войти",
-              "Регистрации нет — аккаунт создаёт инструктор и присылает логин и пароль."):
-        assert t in html
+    assert '<h1 class="login__name">Scolio</h1>' in html
+    for t in ("Запись на тренировки и домашки — в одном месте", ">Телефон", ">Пароль", ">Войти</button>",
+              "Аккаунт создаёт инструктор. Забыли пароль? Напишите инструктору — вам пришлют новый."):
+        assert t in html, t
+    for gone in ("Телефон и пароль от инструктора", "Регистрации нет", ">Вход<"):
+        assert gone not in html, gone
     assert 'name="phone"' in html and 'name="password"' in html and 'autocomplete="current-password"' in html
+    assert 'id="login-password"' in html
+    assert 'aria-label="Показать пароль" aria-controls="login-password" data-pwd-eye' in html
+    assert "js/accounts.js" in html  # глаз переключает type
+    assert 'id="login-err"' not in html
+
+
+def test_login_error_by_board_login_error(client, client_user):
+    """T01 (R07): ошибка под паролем, рамка поля — через aria-invalid, телефон остаётся."""
+    resp = client.post(reverse("login"), {"phone": "8 701 111 22 33", "password": "wrong"})
+    html = resp.content.decode()
+    err = 'id="login-err" role="alert">Неверный телефон или пароль. Проверьте номер и попробуйте ещё раз.</span>'
+    assert err in html
+    assert 'aria-invalid="true" aria-describedby="login-err"' in html
+    assert html.index('name="password"') < html.index('id="login-err"') < html.index(">Войти</button>")
+    assert 'value="8 701 111 22 33"' in html
 
 
 # ---------- стили ----------

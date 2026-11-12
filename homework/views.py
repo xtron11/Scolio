@@ -22,7 +22,7 @@ from core.htmx import hx_toast, is_htmx
 from notifications.display import relative_time
 from notifications.services import log_action
 from schedule import services as schedule_services
-from schedule.dates import WEEKDAYS_FULL, day_full, day_month, hm
+from schedule.dates import day_full, day_month, hm
 from schedule.models import Booking
 
 from . import oauth, services
@@ -83,12 +83,10 @@ def client_homework(request):
     backend = get_storage()
     coach = get_coach()
     context = {
-        "today_label": f"{WEEKDAYS_FULL[today.weekday()].lower()}, {day_month(today)}",
         "today_hw": today_hw,
         "training_time": hm(booking.slot.start_time) if booking and not today_hw else None,
         "upload_available": backend is not None,
         "unavailable_text": services.UNAVAILABLE,
-        "storage_mode": backend.name if backend else "",
         "coach_initials": coach.initials if coach else "И",
         "history": _history(client, today),
         "max_duration": services.MAX_DURATION_SEC,

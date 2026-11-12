@@ -139,7 +139,7 @@ def test_delete_view_redirects_with_toast(logged, env, me, django_capture_on_com
     assert resp.redirect_chain[-1][0] == reverse("client_homework")
     html = resp.content.decode()
     assert "Видео удалено" in html
-    assert "Загрузить видео" in html and 'data-state="idle"' in html
+    assert "Снять или выбрать видео" in html and 'data-state="idle"' in html
     assert not path.exists()
 
 

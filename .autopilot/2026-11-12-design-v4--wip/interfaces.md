@@ -79,3 +79,10 @@
 - «Мои действия» — `coach_notifications?f=mine`.
 
 ## Что построили таски
+
+### T01 — вход, Главная (обычный день), состояния Домашек
+- Токены в `:root` (T01): `--ab-red` #C93C37, `--ab-red-dark` #A3302B, `--ab-red-light` #FBE3E1, `--ab-amber-pale` #FCEFD9, `--ab-amber-dark` #845508, `--ab-amber-track` #F3DDB4, `--ab-amber` #C79A3E. #FDF1D6, #6B5A2E, #B7C1BD не заведены.
+- Глаз пароля — общий в `static/js/accounts.js`: любая `button[data-pwd-eye][aria-controls=<id поля>][data-shown]`; классы иконок `.pwd-eye--show/--hide`.
+- `accounts.forms.LOGIN_ERROR` = «Неверный телефон или пароль. Проверьте номер и попробуйте ещё раз.»; на входе — `#login-err.form-error` под паролем.
+- Карточка Домашек: `.hw-card[data-hw-state]` = `idle|checking|uploading|error|rejected|done|checked|training|unavailable` (JS дублирует `#hw-upload[data-state]`).
+- Докачка: `LocalStorage.receive_chunk` понимает запрос `Content-Range: bytes */N` (308 + `Range` / 201 `{id}`), как Диск.

@@ -9,7 +9,7 @@ from core.phone import PHONE_ERROR, normalize_phone
 
 from .models import LessonType, User
 
-LOGIN_ERROR = "Неверный телефон или пароль"
+LOGIN_ERROR = "Неверный телефон или пароль. Проверьте номер и попробуйте ещё раз."
 
 
 class LoginForm(forms.Form):
