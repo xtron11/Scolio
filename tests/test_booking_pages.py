@@ -188,16 +188,21 @@ def coach(client, coach_user):
     return client
 
 
+def wins(*items):
+    """Поля окон формы «Создать запись»: wins(("12:00", "13:00", "individual"), …)."""
+    return {"windows": "1", "win_start": [w[0] for w in items], "win_end": [w[1] for w in items],
+            "win_kind": [w[2] for w in items]}
+
+
 def test_create_page_renders(coach, coach_user):
     TimeTemplate.objects.create(coach=coach_user, start_time=time(12), end_time=time(16))
     html = coach.get(reverse("coach_create_slots")).content.decode()
-    assert "Создать запись" in html and "1. Дни" in html and "2. Шаблон времени" in html
-    assert "12:00–16:00" in html and "+ Свой интервал" in html
-    assert "45 мин" in html and "1,5 часа" in html and "Групповые (до 2)" in html
-    assert "Выберите хотя бы один день" in html
-    assert "Отправить клиентам уведомление о новой записи" in html
+    assert "Создать запись" in html and "Дни" in html and "Окна на каждый день" in html
+    assert "12:00–16:00" in html and "12:00–13:00" in html and "15:00–16:00" in html
+    assert "45 мин" not in html and "1,5 часа" not in html and "+ Свой интервал" not in html
+    assert "Выберите дни" in html
+    assert "Сообщить клиентам о новых окнах" in html
     assert html.count('name="days"') == 14
-
 
 
 def test_preview_does_not_send_csrf_token_in_url(coach):
@@ -212,53 +217,51 @@ def test_preview_does_not_send_csrf_token_in_url(coach):
 
 def test_preview_existing_conflict_and_counts(coach):
     slot(d=THU, start=time(13), end=time(14))
-    query = {"sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "14:00",
-             "duration": "60", "kind": "individual", "notify": "on"}
+    query = {"sent": "1", "days": ["2026-11-12"], "notify": "on",
+             **wins(("12:00", "13:00", "individual"), ("13:00", "14:00", "individual"))}
     html = coach.get(reverse("coach_slots_preview"), query).content.decode()
-    # F1: нарезка по шаблону не предлагает окно поверх созданного 13:00–14:00
-    assert "Уже создано · чт, 12 ноября" in html and "Пересекается" not in html
-    assert "Будет создано 1 окно: Чт 12" in html
+    assert "Пересекается с 13:00–14:00" in html and "2 окна" in html and "на 1 день" in html
     query["days"] = ["2026-11-13", "2026-11-14"]
     html = coach.get(reverse("coach_slots_preview"), query).content.decode()
-    assert "Будет создано 4 окна: Пт 13, Сб 14" in html
+    assert "Пересекается" not in html and "4 окна" in html and "на 2 дня" in html
 
 
 def test_preview_interval_error(coach):
     html = coach.get(reverse("coach_slots_preview"), {
-        "sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "16:00", "end": "12:00"}).content.decode()
-    assert "Конец интервала должен быть позже начала" in html and "disabled" in html
+        "sent": "1", "days": ["2026-11-12"], **wins(("16:00", "12:00", "individual"))}).content.decode()
+    assert "Конец должен быть позже начала" in html and "disabled" in html.split("data-create")[1].split(">")[0]
 
 
 def test_create_with_kinds_and_notify(coach, me, make_client):
     g = make_client(phone="+77050000001", first_name="Гр", last_name="Группа", lesson_type=LessonType.GROUP)
     r = coach.post(reverse("coach_create_slots"), {
-        "sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "15:00",
-        "duration": "60", "kind": "individual", "notify": "on", "windows": "1",
-        "win_start": ["12:00", "13:00"], "win_end": ["13:00", "14:00"], "win_kind": ["individual", "group"]},
-        follow=True)
+        "sent": "1", "days": ["2026-11-12"], "notify": "on",
+        **wins(("12:00", "13:00", "individual"), ("13:00", "14:00", "group"))}, follow=True)
     assert list(Slot.objects.values_list("start_time", "kind", "capacity")) == [
         (time(12), "individual", 1), (time(13), "group", 2)]
     html = r.content.decode()
-    assert "Создано 2 окна" in html
-    assert "Запись создана: 2 окна. Клиенты получили уведомление." in html
+    assert "Создано 2 окна" in html and "Четверг 12 ноября" in html and "12:00–14:00" in html
+    assert "Клиенты получили уведомление" in html
     assert Notification.objects.get(user=me).text == "Открыта запись на 12 ноября."
     assert Notification.objects.get(user=g).kind == "slots_opened"
 
 
 def test_create_without_notify(coach, me):
-    coach.post(reverse("coach_create_slots"), {
-        "sent": "1", "days": ["2026-11-12"], "tpl": "custom", "start": "12:00", "end": "13:00", "duration": "60",
-        "kind": "individual"})
+    r = coach.post(reverse("coach_create_slots"), {
+        "sent": "1", "days": ["2026-11-12"], **wins(("12:00", "13:00", "individual"))}, follow=True)
     assert Slot.objects.count() == 1 and not Notification.objects.filter(user=me).exists()
+    assert "Клиенты получили уведомление" not in r.content.decode()
 
 
 def test_templates_save_and_delete(coach, coach_user):
-    r = coach.post(reverse("coach_template_create"), {"start": "09:00", "end": "12:00", "tpl": "custom"}, **HX)
+    r = coach.post(reverse("coach_template_create"), {
+        "sent": "1", **wins(("09:00", "10:00", "individual"), ("10:00", "12:00", "group"))}, **HX)
     t = TimeTemplate.objects.get(coach=coach_user)
-    assert (t.start_time, t.end_time) == (time(9), time(12))
-    assert "09:00–12:00" in r.content.decode() and toast(r) == "Шаблон сохранён"
-    bad = coach.post(reverse("coach_template_create"), {"start": "12:00", "end": "09:00"}, **HX)
-    assert toast(bad) == "Конец интервала должен быть позже начала" and TimeTemplate.objects.count() == 1
+    assert (t.start_time, t.end_time) == (time(9), time(12)) and len(t.windows) == 2
+    assert "09:00–12:00 · своё" in r.content.decode() and toast(r) == "Шаблон сохранён"
+    bad = coach.post(reverse("coach_template_create"), {"sent": "1", **wins(("12:00", "09:00", "individual"))},
+                     **HX)
+    assert toast(bad) == "Конец должен быть позже начала" and TimeTemplate.objects.count() == 1
     coach.post(reverse("coach_template_delete", args=[t.pk]), **HX)
     assert not TimeTemplate.objects.exists()
 

@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 
@@ -20,7 +21,7 @@ from . import dates, services
 from .models import Booking, Slot, TimeTemplate
 
 CREATE_DAYS = 14
-DEFAULT_RANGE = (time(12, 0), time(16, 0))
+DEFAULT_RANGE = (12, 16)  # окна по умолчанию: с 12:00 до 16:00 по часу
 
 
 def _is_htmx(request) -> bool:
@@ -766,17 +767,14 @@ def coach_week(request):
     })
 
 
-# ---------- инструктор: «Создать запись» ----------
+# ---------- инструктор: «Создать запись» (S1-form, S1-custom, S1-edit, S-done) ----------
 
-DURATION_CHOICES = (("45", "45 мин"), ("60", "1 час"), ("90", "1,5 часа"), ("custom", "Своя"))
-DURATION_ERROR = (f"Длительность — от {services.DURATION_MIN} до {services.DURATION_MAX} минут")
-KIND_LABEL = {LessonType.INDIVIDUAL: "Индивидуальная", LessonType.GROUP: "Группа · до 2"}
-KIND_SHORT = {LessonType.INDIVIDUAL: "Индивид.", LessonType.GROUP: "Группа"}
-LAST_START = time(23, 55)
+KIND_SHORT = {LessonType.INDIVIDUAL: "Индивид.", LessonType.GROUP: "Группа до 2"}
+SPAN_RE = re.compile(r"^\d{2}:\d{2}–\d{2}:\d{2}$")
 
 
 def _windows_from(data):
-    """Набор новых окон из формы (списки win_start / win_end / win_kind). Пустое время — 00:00 (ошибка у строки)."""
+    """Набор окон из формы (списки win_start / win_end / win_kind). Пустое время — 00:00 (ошибка у строки)."""
     starts, ends, kinds = data.getlist("win_start"), data.getlist("win_end"), data.getlist("win_kind")
     windows = []
     for i, raw in enumerate(starts):
@@ -787,120 +785,75 @@ def _windows_from(data):
     return windows
 
 
-def _next_window(windows, start, duration, kind):
-    """«+ Добавить окно»: сразу после последнего окна, той же длительности."""
-    begin = windows[-1].end if windows else start
-    minutes = min(begin.hour * 60 + begin.minute + duration, LAST_START.hour * 60 + LAST_START.minute)
-    return services.Window(begin, time(minutes // 60, minutes % 60), kind)
+def _default_windows():
+    """Без шаблонов и без правок — с 12:00 до 16:00 по часу, индивидуальные."""
+    return [services.Window(time(h), time(h + 1), LessonType.INDIVIDUAL) for h in range(*DEFAULT_RANGE)]
 
 
-def _existing_groups(picked):
-    existing = services.existing_slots(picked) if picked else {}
-    groups = []
-    for d in picked:
-        items = existing.get(d, [])
-        if not items:
+def _conflicts(picked, windows):
+    """{индекс окна: текст} по всем выбранным дням; если ошибка не во всех днях одна и та же — с днём:
+    «Пересекается с 12:00–13:00 · чт, 12 ноября»."""
+    per_day = [(d, services.window_conflicts(d, windows)) for d in picked]
+    result = {}
+    for i in range(len(windows)):
+        hits = [(d, found[i]) for d, found in per_day if i in found]
+        if not hits:
             continue
-        rows = []
-        for item in items:
-            slot, people = item["slot"], item["people"]
-            names = ", ".join(p.display_name for p in people)
-            booked_word = (verb(people[0], "Записан", "Записана") if len(people) == 1 else "Записаны") if people else ""
-            rows.append({
-                "slot": slot, "label": dates.time_range(slot.start_time, slot.end_time),
-                "kind_label": KIND_SHORT.get(slot.kind, slot.get_kind_display()),
-                "group": slot.kind == LessonType.GROUP, "started": item["started"], "booked": bool(people),
-                "who": f"{booked_word}: {names}" if people else "Свободно",
-                "names": names, "booked_word": booked_word.lower(),
-                "notice": "клиент получит" if len(people) == 1 else "клиенты получат",
-                "when": f"{dates.day_short(d)}, {dates.time_range(slot.start_time, slot.end_time)}",
-            })
-        groups.append({"date": d, "title": dates.day_when(d), "count": dates.windows_count(len(rows)), "rows": rows})
-    return groups
+        d, message = hits[0]
+        everywhere = len(hits) == len(per_day) and all(m == message for _, m in hits)
+        result[i] = message if everywhere else f"{message} · {dates.day_when(d)}"
+    return result
 
 
-def _slot_form(data, coach):
-    """Разбор формы «Создать запись» (GET-предпросмотр, POST создания и удаления окна).
-    → (контекст, выбранные дни, набор новых окон)."""
+def _days_word(n):
+    return f"{n} {dates.plural(n, 'день', 'дня', 'дней')}"
+
+
+def _slot_form(data, coach, preselect=None):
+    """Разбор формы «Создать запись»: дни (14 вперёд), шаблон (tpl; loaded — шаблон, с которым совпадали окна),
+    окна (windows=1 + win_start/win_end/win_kind), notify. → (контекст, выбранные дни, окна по началу)."""
     today = timeutil.today()
     allowed = [today + timedelta(days=i) for i in range(CREATE_DAYS)]
-    picked = sorted({d for d in (_parse_date(raw) for raw in data.getlist("days")) if d in allowed})
-    with_slots = set(Slot.objects.filter(date__in=allowed).values_list("date", flat=True))
+    raw_days = [preselect] if preselect else data.getlist("days")
+    picked = sorted({d for d in (_parse_date(raw) for raw in raw_days) if d in allowed})
     templates = list(TimeTemplate.objects.filter(coach=coach))
-    by_id = {str(t.pk): t for t in templates}
+    sets = {str(t.pk): services.template_windows(t) for t in templates}
 
     tpl = data.get("tpl")
-    if tpl != "custom" and tpl not in by_id:
-        tpl = str(templates[0].pk) if templates else "custom"
-    custom_start = _parse_time(data.get("start")) or DEFAULT_RANGE[0]
-    custom_end = _parse_time(data.get("end")) or DEFAULT_RANGE[1]
-    if tpl == "custom":
-        start, end = custom_start, custom_end
+    if data.get("windows") == "1":
+        windows = sets[tpl] if tpl in sets and tpl != data.get("loaded") else _windows_from(data)
     else:
-        start, end = by_id[tpl].start_time, by_id[tpl].end_time
+        windows = sets[str(templates[0].pk)] if templates else _default_windows()
+    windows = sorted(windows, key=lambda w: (w.start, w.end))
+    shape = services.window_dicts(windows)
+    current = next((pk for pk, ws in sets.items() if windows and services.window_dicts(ws) == shape), "")
 
-    choice = data.get("duration") or "60"
-    minutes_raw = (data.get("minutes") or "").strip()
-    error = ""
-    if choice == "custom":
-        try:
-            duration = services.parse_duration(minutes_raw)
-        except ValueError:
-            duration, error = 60, DURATION_ERROR
-    else:
-        choice = choice if choice in dict(DURATION_CHOICES) else "60"
-        duration = int(choice)
-    kind = data.get("kind") if data.get("kind") in LessonType.values else LessonType.INDIVIDUAL
-    notify_on = ("notify" in data) if data.get("sent") else True
-
-    edited = data.get("windows") == "1"
-    if edited:
-        windows = _windows_from(data)
-    else:
-        if not error and end <= start:
-            error = services.INTERVAL_ERROR
-        # Нарезка по шаблону не предлагает окон поверх уже созданных (хотя бы в одном из выбранных дней).
-        windows = [] if error else services.free_windows(picked, services.build_windows(start, end, duration, kind))
-    if data.get("add") == "1":
-        windows.append(_next_window(windows, start, duration, kind))
-        edited = True
-
-    conflicts = {}
-    for d in picked:
-        for i, message in services.window_conflicts(d, windows).items():
-            conflicts.setdefault(i, message)
+    conflicts = _conflicts(picked, windows)
     rows = [{"index": i, "start": dates.hm(w.start), "end": dates.hm(w.end), "kind": w.kind,
-             "kind_label": KIND_LABEL.get(w.kind, ""), "group": w.kind == LessonType.GROUP,
-             "len": dates.length(dates.minutes_between(w.start, w.end)) if w.end > w.start else "—",
-             "error": conflicts.get(i, "")} for i, w in enumerate(windows)]
-
-    day_list = ", ".join(f"{dates.WEEKDAYS_SHORT[d.weekday()]} {d.day}" for d in picked)
+             "label": dates.time_range(w.start, w.end), "kind_label": KIND_SHORT.get(w.kind, ""),
+             "group": w.kind == LessonType.GROUP, "error": conflicts.get(i, "")} for i, w in enumerate(windows)]
+    total = len(windows) * len(picked)
     if not picked:
-        summary = "Выберите хотя бы один день"
-    elif error:
-        summary = error
+        refusal = "Выберите дни"
     elif not windows:
-        summary = "Добавьте хотя бы одно окно" if edited else "В этот интервал не помещается ни одно занятие."
-    elif conflicts and all(m == services.PAST_WINDOW for m in conflicts.values()):
-        summary = services.PAST_MESSAGE
+        refusal = services.NO_WINDOWS
+    elif conflicts and all(m.startswith(services.PAST_WINDOW) for m in conflicts.values()):
+        refusal = services.PAST_MESSAGE
     elif conflicts:
-        summary = "Окна пересекаются — поправьте время"
+        refusal = "Окна пересекаются — поправьте время"
     else:
-        summary = f"Будет создано {dates.windows_count(len(windows) * len(picked))}: {day_list}"
+        refusal = ""
 
     ctx = {
-        "day_options": [{"iso": d.isoformat(), "label": dates.WEEKDAYS_SHORT[d.weekday()], "num": d.day,
-                         "aria": dates.day_full(d), "checked": d in picked, "dot": d in with_slots}
-                        for d in allowed],
-        "templates": templates, "tpl": tpl,
-        "custom_start": dates.hm(custom_start), "custom_end": dates.hm(custom_end),
-        "durations": DURATION_CHOICES, "duration": choice, "minutes": minutes_raw if choice == "custom" else str(duration),
-        "duration_min": services.DURATION_MIN, "duration_max": services.DURATION_MAX,
-        "kinds": [(LessonType.INDIVIDUAL, "Индивидуальные"), (LessonType.GROUP, "Групповые (до 2)")],
-        "kind": kind, "notify": notify_on,
-        "existing": _existing_groups(picked), "windows": rows, "edited": edited,
-        "has_days": bool(picked), "error": error,
-        "summary": summary, "can_create": bool(picked and windows and not conflicts and not error),
+        "day_options": [{"iso": d.isoformat(), "wd": dates.WEEKDAYS_SHORT[d.weekday()], "n": d.day,
+                         "aria": dates.day_full(d), "checked": d in picked} for d in allowed],
+        "days_note": f"выбрано {len(picked)}" if picked else "выберите дни",
+        "templates": [{"pk": t.pk, "label": t.label, "checked": str(t.pk) == current} for t in templates],
+        "current": current, "current_label": next((t.label for t in templates if str(t.pk) == current), ""),
+        "windows": rows, "saved": bool(current), "notify": ("notify" in data) if data.get("sent") else True,
+        "sum_title": dates.windows_count(total) if picked else "Выберите дни",
+        "sum_note": f"на {_days_word(len(picked))}" if picked else "",
+        "refusal": refusal, "can_create": not refusal,
     }
     return ctx, picked, windows
 
@@ -917,26 +870,24 @@ def coach_create_slots(request):
     if request.method == "POST":
         ctx, days, windows = _slot_form(request.POST, request.user)
         if not ctx["can_create"]:
-            messages.error(request, ctx["summary"] if not ctx["summary"].startswith("Будет")
-                           else "Нечего создавать")
+            messages.error(request, ctx["refusal"])
             return redirect("coach_create_slots")
         try:
             created = services.create_windows(days, windows, notify_clients=ctx["notify"])
         except services.BookingError as e:
             messages.error(request, e.message)
             return redirect("coach_create_slots")
-        if created:
-            log_action(_created_text(created, days, windows, ctx["notify"]), _day_link(days[0]))
-        messages.success(request, f"Создано {dates.windows_count(created)}")
-        query = urlencode({"created": created, "notified": int(ctx["notify"])})
-        return redirect(f"{reverse('coach_create_slots')}?{query}")
+        if not created:
+            messages.error(request, "Нечего создавать")
+            return redirect("coach_create_slots")
+        log_action(_created_text(created, days, windows, ctx["notify"]), _day_link(days[0]))
+        sent = ctx["notify"] and services.new_slots_audience({w.kind for w in windows}).exists()
+        query = urlencode({"n": created, "days": ",".join(d.isoformat() for d in days),
+                           "span": dates.time_range(windows[0].start, max(w.end for w in windows)),
+                           "sent": int(sent)})
+        return redirect(f"{reverse('coach_slots_done')}?{query}")
 
-    ctx, _, _ = _slot_form(QueryDict(), request.user)
-    created = request.GET.get("created")
-    if created and created.isdigit():
-        ctx["created_text"] = (f"Запись создана: {dates.windows_count(int(created))}. "
-                               + ("Клиенты получили уведомление." if request.GET.get("notified") == "1"
-                                  else "Без уведомления."))
+    ctx, _, _ = _slot_form(QueryDict(), request.user, preselect=request.GET.get("day"))
     return render(request, "schedule/create_slots.html", ctx)
 
 
@@ -947,10 +898,43 @@ def coach_slots_preview(request):
     return render(request, "schedule/partials/slots_preview.html", ctx)
 
 
+def _done_days(days):
+    """[ср 11, чт 12 ноября] → «Среда 11 и четверг 12 ноября»; месяц — после последнего дня месяца."""
+    parts = []
+    for i, d in enumerate(days):
+        weekday = dates.WEEKDAYS_FULL[d.weekday()]
+        last_in_month = i == len(days) - 1 or (days[i + 1].year, days[i + 1].month) != (d.year, d.month)
+        parts.append(f"{weekday if i == 0 else weekday.lower()} {d.day}"
+                     + (f" {dates.MONTHS_GEN[d.month - 1]}" if last_in_month else ""))
+    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " и " + parts[-1]
+
+
+@coach_required
+@require_GET
+def coach_slots_done(request):
+    """«Готово» (S-done) после «Создать»: ?n=<окон>&days=<iso,iso>&span=<ЧЧ:ММ–ЧЧ:ММ>&sent=1."""
+    count = _int(request.GET.get("n"))
+    days = sorted({d for d in (_parse_date(raw) for raw in (request.GET.get("days") or "").split(",")) if d})
+    if not count or count < 1 or not days:
+        return redirect("coach_create_slots")
+    span = request.GET.get("span") or ""
+    return render(request, "schedule/slots_done.html", {
+        "title": f"Создано {dates.windows_count(count)}", "days_text": _done_days(days),
+        "span": span if SPAN_RE.match(span) else "", "sent": request.GET.get("sent") == "1",
+    })
+
+
+def _form_response(request, toast=None):
+    """Форма «Создать запись» целиком (содержимое #slots-form) по присланным полям, с тостом."""
+    ctx, _, _ = _slot_form(request.POST, request.user)
+    response = render(request, "schedule/partials/slots_preview.html", ctx)
+    return hx_toast(response, toast) if toast else response
+
+
 @coach_required
 @require_POST
 def coach_slot_delete(request, slot_id):
-    """«Убрать» уже созданное окно (с записью — после «Удалить окно?»). HTMX — правая колонка с тостом."""
+    """Удалить уже созданное окно (шторка окна на «Сегодня» шлёт from=today)."""
     slot = Slot.objects.filter(pk=slot_id).first()
     error = False
     try:
@@ -962,35 +946,25 @@ def coach_slot_delete(request, slot_id):
     else:
         log_action(f"удалили окно {dates.hm(slot.start_time)} на {dates.day_when(slot.date)}", _day_link(slot.date))
         toast = "Окно удалено"
-    if request.POST.get("from") == "today":  # «Удалить окно» из шторки окна на «Сегодня»
+    if request.POST.get("from") == "today":
         return _today_response(request, toast, error=error)
     if _is_htmx(request):
-        ctx, _, _ = _slot_form(request.POST, request.user)
-        return hx_toast(render(request, "schedule/partials/slots_preview.html", ctx), toast)
+        return _form_response(request, toast)
     (messages.error if error else messages.success)(request, toast)
     return redirect("coach_create_slots")
-
-
-def _template_chips(request, data, selected=None, toast=None):
-    ctx, _, _ = _slot_form(data, request.user)
-    if selected is not None:
-        ctx["tpl"] = selected
-    response = render(request, "schedule/partials/template_chips.html", ctx)
-    return hx_toast(response, toast) if toast else response
 
 
 @coach_required
 @require_POST
 def coach_template_create(request):
-    start, end = _parse_time(request.POST.get("start")), _parse_time(request.POST.get("end"))
+    """«Сохранить как шаблон»: окна формы становятся шаблоном «· своё»; ответ — форма с «✓ В «Время»»."""
+    _, _, windows = _slot_form(request.POST, request.user)
     try:
-        if start is None or end is None:
-            raise services.BookingError("Укажите начало и конец интервала")
-        template = services.save_template(request.user, start, end)
+        template = services.save_template(request.user, windows)
     except services.BookingError as e:
-        return _template_chips(request, request.POST, selected="custom", toast=e.message)
+        return _form_response(request, e.message)
     log_action(f"сохранили шаблон {template}")
-    return _template_chips(request, request.POST, selected=str(template.pk), toast="Шаблон сохранён")
+    return _form_response(request, "Шаблон сохранён")
 
 
 @coach_required
@@ -1000,4 +974,4 @@ def coach_template_delete(request, pk):
     services.delete_template(request.user, pk)
     if template is not None:
         log_action(f"удалили шаблон {template}")
-    return _template_chips(request, request.POST, toast="Шаблон удалён")
+    return _form_response(request, "Шаблон удалён")

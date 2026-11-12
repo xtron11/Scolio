@@ -1,0 +1,20 @@
+{% extends "coach/base.html" %}
+{% comment %}«Готово» после «Создать» (доска S-done): «Создано N окон», дни, интервал, «Клиенты получили уведомление» —
+только если уведомление ушло, «Посмотреть все записи» → coach_week, «Создать ещё». Контекст — schedule.views.coach_slots_done.{% endcomment %}
+{% block title %}Готово · Scolio{% endblock %}
+{% block body_class %}shell-coach sf-focus{% endblock %}
+{% block topbar %}{% endblock %}
+{% block content %}
+<section class="sf-done" aria-labelledby="sf-done-title">
+  <span class="sf-done__mark" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg></span>
+  <h1 class="sf-done__title" id="sf-done-title">{{ title }}</h1>
+  <p class="sf-done__text">{{ days_text }}{% if span %} <br>{{ span }}{% endif %}</p>
+  {% if sent %}
+    <span class="sf-done__sent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0"/></svg>Клиенты получили уведомление</span>
+  {% endif %}
+  <div class="sf-done__actions">
+    <a class="sf-done__all" href="{% url 'coach_week' %}">Посмотреть все записи</a>
+    <a class="sf-done__more" href="{% url 'coach_create_slots' %}">Создать ещё</a>
+  </div>
+</section>
+{% endblock %}

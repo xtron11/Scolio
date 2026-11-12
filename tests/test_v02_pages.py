@@ -179,53 +179,22 @@ def test_waiting_bar_counts(coach, make_client):
 # ---------- «Создать запись» ----------
 
 def preview(coach, **data):
-    base = {"sent": "1", "days": [THU.isoformat()], "tpl": "custom", "start": "12:00", "end": "16:00",
-            "duration": "60", "kind": "individual", "notify": "on"}
+    base = {"sent": "1", "days": [THU.isoformat()], "notify": "on"}
     base.update(data)
     return coach.get(reverse("coach_slots_preview"), base).content.decode()
 
 
-def test_create_page_steps_and_durations(coach, coach_user):
-    TimeTemplate.objects.create(coach=coach_user, start_time=time(12), end_time=time(16))
-    slot(d=THU)
-    html = coach.get(reverse("coach_create_slots")).content.decode()
-    for text in ["1. Дни", "2. Шаблон времени", "3. Длительность занятия", "4. Тип по умолчанию",
-                 "45 мин", "1 час", "1,5 часа", "Своя", "Например, 105 — это 1 час 45 минут",
-                 "точка — на этот день уже есть созданные окна", "12:00–16:00", "+ Свой интервал"]:
-        assert text in html, text
-    assert html.count("day-pick__dot--on") == 1
-
-
-def test_custom_duration_105_minutes(coach):
-    html = preview(coach, duration="custom", minutes="105")
-    assert 'value="12:00"' in html and 'value="13:45"' in html and 'value="15:30"' in html
-    assert "1 ч 45 мин" in html and "Будет создано 2 окна: Чт 12" in html
-    assert "Время можно поменять у любого окна — длительность пересчитается" in html
-    assert "+ Добавить окно" in html and "Сбросить по шаблону" in html
-
-
-def test_bad_custom_duration_is_an_error(coach):
-    html = preview(coach, duration="custom", minutes="300")
-    assert "Длительность — от 15 до 240 минут" in html
-
-
-def test_add_window_appends_after_last(coach):
-    html = preview(coach, windows="1", win_start=["12:00"], win_end=["13:00"], win_kind=["individual"],
-                   add="1")
-    assert 'value="13:00"' in html and 'value="14:00"' in html
-    assert "Будет создано 2 окна" in html
-
-
 def test_edited_windows_are_created(coach, timur):
     response = coach.post(reverse("coach_create_slots"), {
-        "sent": "1", "days": [THU.isoformat(), FRI.isoformat()], "tpl": "custom", "start": "12:00", "end": "16:00",
-        "duration": "60", "kind": "individual", "notify": "on", "windows": "1",
+        "sent": "1", "days": [THU.isoformat(), FRI.isoformat()], "notify": "on", "windows": "1",
         "win_start": ["12:00", "14:15"], "win_end": ["13:45", "15:00"], "win_kind": ["individual", "group"]},
         follow=True)
     assert list(Slot.objects.filter(date=THU).values_list("start_time", "end_time", "kind")) == [
         (time(12), time(13, 45), IND), (time(14, 15), time(15), GRP)]
     assert Slot.objects.filter(date=FRI).count() == 2
-    assert "Запись создана: 4 окна. Клиенты получили уведомление." in response.content.decode()
+    html = response.content.decode()
+    assert "Создано 4 окна" in html and "Четверг 12 и пятница 13 ноября" in html and "12:00–15:00" in html
+    assert "Клиенты получили уведомление" in html
 
 
 def test_overlap_highlighted_and_refused(coach):
@@ -238,34 +207,16 @@ def test_overlap_highlighted_and_refused(coach):
                     win_kind=["individual", "individual"])
     assert "Пересекается с 14:30–15:30" in clash and "Пересекается с 14:00–15:00" in clash
     coach.post(reverse("coach_create_slots"), {
-        "sent": "1", "days": [THU.isoformat()], "tpl": "custom", "windows": "1", "duration": "60",
+        "sent": "1", "days": [THU.isoformat()], "windows": "1",
         "win_start": ["12:30"], "win_end": ["13:30"], "win_kind": ["individual"]})
     assert Slot.objects.count() == 1
-
-
-def test_existing_windows_of_picked_days(coach, timur, maria, make_client):
-    slot(d=THU, start=time(12))
-    booked = slot(d=THU, start=time(13))
-    book(timur, booked)
-    group = slot(d=THU, start=time(14), end=time(15, 30), kind=GRP)
-    other = make_client(phone="+77010000013", first_name="Асель", last_name="Бекова", lesson_type=GRP)
-    book(maria, group)
-    book(other, group)
-    html = preview(coach, start="16:00", end="18:00")
-    assert "Уже создано · чт, 12 ноября" in html and "3 окна" in html
-    assert "Свободно" in html and "Записан: Тимур Нургалиев" in html
-    assert "Записаны: Мария Лим, Асель Бекова" in html
-    assert "Удалить окно?" in html
-    assert "Вы уверены? На это время записан: <b>Тимур Нургалиев</b>. Запись будет отменена, клиент получит уведомление." in html
-    assert "Вы уверены? На это время записаны: <b>Мария Лим, Асель Бекова</b>. Запись будет отменена, клиенты получат уведомление." in html
-    assert "Да, удалить" in html and "Отмена" in html
 
 
 def test_delete_free_and_booked_window(coach, timur):
     free = slot(d=THU, start=time(12))
     r = coach.post(reverse("coach_slot_delete", args=[free.pk]), {"sent": "1", "days": [THU.isoformat()]}, **HX)
     assert toast(r) == "Окно удалено" and not Slot.objects.filter(pk=free.pk).exists()
-    assert "Новые окна" in r.content.decode()
+    assert "Окна на каждый день" in r.content.decode()
     booked = slot(d=THU, start=time(13))
     book(timur, booked)
     coach.post(reverse("coach_slot_delete", args=[booked.pk]), {"days": [THU.isoformat()]}, **HX)
@@ -292,13 +243,13 @@ def test_client_cannot_delete_window(client, client_user):
 
 def test_log_create_windows(coach, coach_user):
     coach.post(reverse("coach_create_slots"), {
-        "sent": "1", "days": [THU.isoformat()], "tpl": "custom", "start": "12:00", "end": "16:30",
-        "duration": "90", "kind": "individual", "notify": "on"})
-    assert last_action(coach_user) == \
-        "создали 3 окна на чт, 12 ноября (12:00–16:30) и отправили уведомление клиентам"
+        "sent": "1", "days": [THU.isoformat()], "notify": "on", "windows": "1",
+        "win_start": ["12:00", "13:30", "15:00"], "win_end": ["13:30", "15:00", "16:30"],
+        "win_kind": ["individual"] * 3})
+    assert last_action(coach_user) ==         "создали 3 окна на чт, 12 ноября (12:00–16:30) и отправили уведомление клиентам"
     coach.post(reverse("coach_create_slots"), {
-        "sent": "1", "days": [FRI.isoformat()], "tpl": "custom", "start": "12:00", "end": "13:00",
-        "duration": "60", "kind": "individual"})
+        "sent": "1", "days": [FRI.isoformat()], "windows": "1",
+        "win_start": ["12:00"], "win_end": ["13:00"], "win_kind": ["individual"]})
     assert last_action(coach_user) == "создали 1 окно на пт, 13 ноября (12:00–13:00)"
 
 
@@ -353,7 +304,9 @@ def test_log_remind_all_and_templates(coach, coach_user, make_client):
         old_client(make_client, phone=f"+770100005{i:02d}")
     coach.post(reverse("coach_remind_all"), **HX)
     assert last_action(coach_user) == "отправили напоминание о ДЗ 2 клиентам"
-    coach.post(reverse("coach_template_create"), {"start": "12:00", "end": "16:00", "tpl": "custom"}, **HX)
+    coach.post(reverse("coach_template_create"), {"sent": "1", "windows": "1", "win_start": ["12:00", "15:00"],
+                                                  "win_end": ["13:00", "16:00"], "win_kind": ["individual"] * 2},
+               **HX)
     assert last_action(coach_user) == "сохранили шаблон 12:00–16:00"
     t = TimeTemplate.objects.get(coach=coach_user)
     coach.post(reverse("coach_template_delete", args=[t.pk]), **HX)

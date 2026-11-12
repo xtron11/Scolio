@@ -112,6 +112,8 @@
   --ab-training: #CFE3F7; /* T05: день «тренировка» в календаре карточки клиента */
   --ab-training-text: #1D4F7A; /* T05: текст на дне «тренировка», плитка «1 тренировка» */
   --ab-training-dash: #9FC8EC; /* T05: квадрат «тренировка» на плитке, рамка дня «записан» */
+  --ab-divider: #EEF2F0; /* T07: линия между окнами в «Создать запись» */
+  --ab-dark-off: #3A4E49; /* T07: неактивная «Создать» на тёмной плашке */
 }
 
 /* ---------- база ---------- */
@@ -441,62 +443,14 @@ body.sheet-open { overflow: hidden; }
 .icon-btn--sm { width: var(--tap); height: var(--tap); border-radius: var(--radius-btn); }
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
 
-/* инструктор: «Создать запись» */
-.created-banner {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px;
-  background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius-card);
-  color: var(--primary-dark);
-}
-.created-banner__text { flex: 1; font-size: 15px; font-weight: 700; }
-.slots-form { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
-.slots-panel { padding: 22px; display: flex; flex-direction: column; gap: 22px; }
-.slots-panel--preview { gap: 14px; }
-.slots-step { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.slots-step__title { padding: 0; margin-bottom: 10px; font-size: 15px; font-weight: 800; }
-.day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.day-pick {
-  min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--surface); color: var(--text);
-  cursor: pointer; position: relative;
-}
-.day-pick:has(input:checked) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.day-pick:has(input:focus-visible), .pick-chip:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
-.day-pick__label { font-size: 12px; font-weight: 600; }
-.day-pick__num { font-size: 17px; font-weight: 800; }
-.chips--gap { gap: 8px; }
+/* инструктор: «Создать запись» — разметка в разделе T07 (design-v4); .pick-chip нужен test_css.py */
+.pick-chip:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .pick-chip {
   display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px;
   border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
   background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; position: relative;
 }
 .pick-chip:has(input:checked) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.pick-chip--dashed { border-style: dashed; }
-.tpl-chip { display: inline-flex; align-items: center; }
-.tpl-chip .pick-chip--tpl { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.tpl-chip__remove {
-  min-height: var(--tap); min-width: 36px; padding: 0 8px;
-  border: 1px solid var(--border-strong); border-left: 0; border-radius: 0 var(--radius-btn) var(--radius-btn) 0;
-  background: var(--surface); color: var(--text-2); font-size: 18px; line-height: 1; cursor: pointer;
-}
-.tpl-chip__remove:hover { color: var(--danger); }
-.custom-range { display: none; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px; background: var(--bg); border-radius: var(--radius-btn-lg); }
-.slots-form:has(#tpl-custom:checked) .custom-range { display: flex; }
-.input--time { width: auto; min-width: 120px; padding: 0 10px; }
-.preview-day { display: flex; flex-direction: column; gap: 8px; }
-.preview-day__title { font-size: 13px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
-.preview-row {
-  display: flex; align-items: center; gap: 12px; padding: 8px 4px 8px 14px;
-  border: 1px solid var(--border); border-radius: var(--radius-btn-lg);
-}
-.preview-row--off { opacity: 0.45; }
-.preview-row__time { width: 110px; flex-shrink: 0; font-size: 16px; font-weight: 800; }
-.preview-row__off { color: var(--text-2); }
-.slots-summary { margin-top: 4px; padding: 14px; border-radius: var(--radius-btn-lg); display: flex; flex-direction: column; gap: 10px; }
-.slots-summary__text { font-size: 15px; font-weight: 800; }
-@media (max-width: 899px) {
-  .slots-form { grid-template-columns: 1fr; }
-  .slots-panel { padding: 18px; }
-}
 
 /* === T04: домашки, Google Диск, проверка ДЗ === */
 .ts-link {
@@ -586,47 +540,6 @@ body.sheet-open { overflow: hidden; }
 .coach-settings__text { font-size: 14px; color: var(--text-3); }
 .coach-settings__quota { gap: 6px; }
 .coach-settings__btn, .coach-settings__logout { align-self: flex-start; }
-
-/* === V02: расписание по дням, автоприход, «Создать запись» с правкой окон === */
-/* «Создать запись»: точки дней, «Своя» длительность, уже созданные и новые окна (макеты 07, 13) */
-.day-pick__dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
-.day-pick__dot--on { background: var(--badge); }
-.day-pick:has(input:checked) .day-pick__dot--on { background: var(--on-primary); }
-.slots-legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
-.slots-legend__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--badge); flex-shrink: 0; }
-.duration-picks { align-items: center; }
-.duration-custom { display: none; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-3); }
-.slots-form:has(#dur-custom:checked) .duration-custom { display: flex; }
-.input--minutes { width: 88px; padding: 0 10px; }
-.slots-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.slots-existing { display: flex; flex-direction: column; gap: 10px; border-color: var(--peach-accent); }
-.existing-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 6px 4px 6px 12px;
-  border: 1px solid var(--border); border-radius: var(--radius-btn);
-}
-.existing-row__time { width: 110px; font-size: 15px; font-weight: 800; }
-.existing-row__who { flex: 1 1 140px; min-width: 0; font-size: 13px; color: var(--text-2); }
-.existing-row__who--booked { color: var(--text); font-weight: 700; }
-.existing-row__remove { color: var(--danger); }
-.existing-row__note { font-size: 12px; color: var(--text-2); }
-.sheet__when { font-size: 15px; font-weight: 700; }
-.sheet__actions--row { flex-direction: row; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
-.window-row { display: flex; flex-direction: column; gap: 4px; }
-.window-row__main {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 4px 6px 10px;
-  border: 1px solid var(--border); border-radius: var(--radius-btn);
-}
-.window-row--error .window-row__main { border-color: var(--danger); }
-.window-row__time { width: auto; min-width: 96px; padding: 0 8px; font-weight: 700; }
-.window-row__dash { color: var(--text-2); }
-.window-row__len { min-width: 64px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
-.window-row__remove { color: var(--text-2); }
-.window-row__error { padding-left: 12px; font-size: 12px; font-weight: 700; }
-.window-add { align-self: flex-start; }
-@media (max-width: 899px) {
-  .existing-row__time { width: auto; }
-  .window-row__time { min-width: 0; flex: 1 1 90px; }
-}
 
 /* === V03: своё время напоминания (циферблат), карточка «Ваш инструктор», замена и удаление ДЗ === */
 .remind-times {
@@ -2243,3 +2156,158 @@ body.sheet-open { overflow: hidden; }
   background: var(--ab-yellow); color: var(--ab-ink); font-weight: 700; font-size: 16px; text-decoration: none;
 }
 .shell-coach .hv-finish__again { min-height: var(--tap); display: flex; align-items: center; color: var(--ab-green-dark); font-weight: 600; font-size: 14px; }
+
+/* === T07: «Создать запись» (S1-form), шторка окна с циферблатом (S1-custom, S1-edit), «Готово» (S-done) === */
+.shell-coach.sf-focus .ab-nav { display: none; }
+.shell-coach.sf-focus .coach-main { padding-bottom: 120px; }
+.shell-coach.sf-focus .toast { bottom: 112px; }
+.shell-coach .sf { display: flex; flex-direction: column; gap: 14px; }
+.shell-coach .sf-sec { display: flex; flex-direction: column; gap: 8px; }
+.shell-coach .sf-sec--windows { gap: 2px; }
+.shell-coach .sf-sec__title {
+  margin: 0 4px; display: flex; justify-content: space-between; align-items: baseline;
+  font-family: var(--ab-text); font-size: 15px; font-weight: 700;
+}
+.shell-coach .sf-sec--windows .sf-sec__title { margin-bottom: 2px; }
+.shell-coach .sf-sec__note { font-size: 13px; font-weight: 600; color: var(--ab-text-2); }
+
+/* дни: 14 кнопок сеткой 7×2 */
+.shell-coach .sf-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.shell-coach .sf-day {
+  height: 50px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; background: var(--ab-bg); color: var(--ab-ink); cursor: pointer; position: relative;
+}
+.shell-coach .sf-day:has(input:checked) { background: var(--ab-green); color: var(--ab-surface); }
+.shell-coach .sf-day:has(input:focus-visible), .shell-coach .sf-tpl:has(input:focus-visible) { outline: 2px solid var(--ab-green); outline-offset: 2px; }
+.shell-coach .sf-day__wd { font-size: 11px; font-weight: 600; opacity: 0.8; }
+.shell-coach .sf-day__n { font-family: var(--ab-display); font-weight: 700; font-size: 15px; }
+
+/* «Время»: шаблоны-наборы */
+.shell-coach .sf-tpls { display: flex; flex-wrap: wrap; gap: 6px; }
+.shell-coach .sf-tpl {
+  min-height: var(--tap); padding: 0 14px; border-radius: 14px; display: inline-flex; align-items: center;
+  background: var(--ab-bg); color: var(--ab-ink); font-weight: 700; font-size: 14px; cursor: pointer; position: relative;
+}
+.shell-coach .sf-tpl:has(input:checked) { background: var(--ab-ink); color: var(--ab-surface); }
+.shell-coach .sf-tpl-del {
+  align-self: flex-start; min-height: var(--tap); padding: 0 4px; border: 0; background: transparent;
+  color: var(--ab-cancel-text); font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+}
+
+/* окна на каждый день */
+.shell-coach .sf-row { border-bottom: 1px solid var(--ab-divider); }
+.shell-coach .sf-row__main { min-height: 50px; padding-left: 4px; display: flex; align-items: center; gap: 10px; }
+.shell-coach .sf-row__t { width: 118px; flex-shrink: 0; font-family: var(--ab-display); font-weight: 700; font-size: 15px; }
+.shell-coach .sf-row__grow { flex: 1; }
+.shell-coach .sf-kind {
+  height: 30px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center;
+  background: var(--ab-green-light); color: var(--ab-green-dark); font-weight: 700; font-size: 12px; white-space: nowrap;
+}
+.shell-coach .sf-kind--group { background: var(--ab-peach); color: var(--ab-group); }
+.shell-coach .sf-row__edit, .shell-coach .sf-row__remove {
+  width: var(--tap); height: var(--tap); flex-shrink: 0; padding: 0; border: 0; border-radius: 14px;
+  display: grid; place-items: center; background: transparent; cursor: pointer;
+}
+.shell-coach .sf-row__edit { color: var(--ab-text-2); }
+.shell-coach .sf-row__remove { color: var(--ab-cancel-text); }
+.shell-coach .sf-row__edit:hover, .shell-coach .sf-row__remove:hover { background: var(--ab-bg); }
+.shell-coach .sf-row--error { border-bottom-color: var(--ab-red); }
+.shell-coach .sf-row__error { display: block; padding: 0 4px 8px; font-size: 13px; font-weight: 600; color: var(--ab-red-dark); }
+.shell-coach .sf-actions { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.shell-coach .sf-add, .shell-coach .sf-save {
+  min-height: 46px; border-radius: 14px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+}
+.shell-coach .sf-add { border: 0; background: var(--ab-bg); color: var(--ab-green-dark); }
+.shell-coach .sf-save { border: 1.5px solid var(--ab-green); background: var(--ab-surface); color: var(--ab-green-dark); }
+.shell-coach .sf-save:disabled { cursor: default; }
+.shell-coach .sf-save--done { border: 0; background: var(--ab-green-light); }
+.shell-coach .sf-notify { min-height: var(--tap); padding: 0 4px; display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+.shell-coach .sf-notify input { width: 22px; height: 22px; margin: 0; accent-color: var(--ab-green); }
+
+/* плашка внизу: «8 окон / на 2 дня» + «Создать» */
+.shell-coach .sf-bar {
+  position: fixed; z-index: 20; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  max-width: 456px; margin: 0 auto; padding: 12px 12px 12px 18px; border-radius: 22px;
+  display: flex; align-items: center; gap: 12px; background: var(--ab-ink); color: var(--ab-surface);
+}
+.shell-coach .sf-bar__sum { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.shell-coach .sf-bar__title { font-family: var(--ab-display); font-weight: 700; font-size: 20px; white-space: nowrap; }
+.shell-coach .sf-bar__note { font-size: 14px; color: var(--ab-dash); white-space: nowrap; }
+.shell-coach .sf-bar__create {
+  min-height: 50px; padding: 0 20px; border: 0; border-radius: 16px; background: var(--ab-yellow); color: var(--ab-ink);
+  font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+}
+.shell-coach .sf-bar__create:disabled { background: var(--ab-dark-off); color: var(--ab-muted); cursor: default; }
+
+/* шторка «Добавить окно» / «Изменить окно» */
+.shell-coach .sf-win .sheet { gap: 16px; padding-bottom: 26px; }
+.shell-coach .sf-win__title { margin: 0; font-family: var(--ab-display); font-weight: 700; font-size: 20px; }
+.shell-coach .sf-win__edges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.shell-coach .sf-edge {
+  padding: 14px 12px; border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: var(--ab-bg); color: var(--ab-ink); font: inherit; cursor: pointer;
+}
+.shell-coach .sf-edge[aria-pressed="true"] { background: var(--ab-green); color: var(--ab-surface); }
+.shell-coach .sf-edge__label { font-size: 13px; font-weight: 600; opacity: 0.8; }
+.shell-coach .sf-edge__value { font-family: var(--ab-display); font-weight: 700; font-size: 30px; letter-spacing: -0.02em; line-height: 1.1; }
+.shell-coach .sf-dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.shell-coach .sf-dial-wrap[hidden] { display: none; }
+.shell-coach .sf-dial__hint { font-size: 14px; color: var(--ab-text-2); }
+.shell-coach .sf-dial { position: relative; width: 240px; height: 240px; border-radius: 50%; background: var(--ab-bg); }
+.shell-coach .sf-dial__hand { position: absolute; inset: 0; }
+.shell-coach .sf-dial__hand line { stroke: var(--ab-green); stroke-width: 2.5; stroke-linecap: round; }
+.shell-coach .sf-dial__hand circle { fill: var(--ab-green); }
+.shell-coach .sf-mark {
+  position: absolute; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; background: transparent; color: var(--ab-ink);
+  font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+}
+.shell-coach .sf-mark--inner { color: var(--ab-text-3); font-weight: 500; font-size: 12px; }
+.shell-coach .sf-mark[aria-pressed="true"] {
+  z-index: 1; width: 38px; height: 38px; background: var(--ab-green); color: var(--ab-surface); font-weight: 700; font-size: 15px;
+}
+.shell-coach .sf-win__kind { display: flex; flex-direction: column; gap: 8px; }
+.shell-coach .sf-win__h { font-size: 15px; font-weight: 700; }
+.shell-coach .sf-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: var(--ab-bg); }
+.shell-coach .sf-seg__item {
+  min-height: var(--tap); border: 0; border-radius: 12px; background: transparent; color: var(--ab-ink);
+  font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
+}
+.shell-coach .sf-seg__item[aria-checked="true"] { background: var(--ab-surface); color: var(--ab-green-dark); font-weight: 700; }
+.shell-coach .sf-win__error { font-size: 13px; font-weight: 600; color: var(--ab-red-dark); }
+.shell-coach .sf-win__error[hidden], .shell-coach .sf-win__delete[hidden],
+.shell-coach .sf-win__actions [hidden] { display: none; }
+.shell-coach .sf-win__delete {
+  align-self: flex-start; min-height: var(--tap); padding: 0; border: 0; background: transparent;
+  color: var(--ab-cancel-text); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+}
+.shell-coach .sf-win__actions { display: flex; gap: 8px; }
+.shell-coach .sf-win__done, .shell-coach .sf-win__cancel, .shell-coach .sf-win__save {
+  min-height: 56px; border: 0; border-radius: 18px; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+}
+.shell-coach .sf-win__done { flex: 1; background: var(--ab-ink); color: var(--ab-surface); }
+.shell-coach .sf-win__cancel { padding: 0 20px; background: var(--ab-bg); color: var(--ab-ink); }
+.shell-coach .sf-win__save { flex: 1; background: var(--ab-green); color: var(--ab-surface); }
+.shell-coach .sf-win__save:disabled { background: var(--ab-disabled); cursor: default; }
+
+/* «Готово» */
+.shell-coach .sf-done {
+  flex: 1; min-height: calc(100dvh - 140px); padding: 0 12px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 16px; text-align: center;
+}
+.shell-coach .sf-done__mark { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: var(--ab-green); color: var(--ab-surface); }
+.shell-coach .sf-done__title { margin: 0; font-family: var(--ab-display); font-weight: 700; font-size: 26px; line-height: 1.2; }
+.shell-coach .sf-done__text { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ab-text-4); }
+.shell-coach .sf-done__sent {
+  padding: 8px 12px; border-radius: 12px; display: flex; align-items: center; gap: 8px;
+  background: var(--ab-green-light); color: var(--ab-green-dark); font-size: 14px; font-weight: 600;
+}
+.shell-coach .sf-done__actions { align-self: stretch; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.shell-coach .sf-done__all, .shell-coach .sf-done__all:hover {
+  min-height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  background: var(--ab-yellow); color: var(--ab-ink); font-weight: 700; font-size: 16px; text-decoration: none;
+}
+.shell-coach .sf-done__more, .shell-coach .sf-done__more:hover {
+  min-height: 52px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  color: var(--ab-ink); font-weight: 600; font-size: 15px; text-decoration: none;
+}

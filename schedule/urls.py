@@ -18,6 +18,7 @@ urlpatterns = [
     path("coach/remind/", views.coach_remind_all, name="coach_remind_all"),
     path("coach/slots/", views.coach_create_slots, name="coach_create_slots"),
     path("coach/slots/preview/", views.coach_slots_preview, name="coach_slots_preview"),
+    path("coach/slots/done/", views.coach_slots_done, name="coach_slots_done"),
     path("coach/slots/<int:slot_id>/delete/", views.coach_slot_delete, name="coach_slot_delete"),
     path("coach/slots/templates/", views.coach_template_create, name="coach_template_create"),
     path("coach/slots/templates/<int:pk>/delete/", views.coach_template_delete, name="coach_template_delete"),

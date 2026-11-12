@@ -728,6 +728,12 @@ def free_windows(days, windows) -> list:
     return [w for w in windows if not any(_overlap(w.start, w.end, a, b) for a, b in existing)]
 
 
+def new_slots_audience(kinds):
+    """Кому уходит «Открыта запись на …»: активные клиенты этих типов с notify_new_slots (QuerySet)."""
+    return User.objects.filter(role=User.Role.CLIENT, is_active=True, profile__lesson_type__in=list(kinds),
+                               profile__notify_new_slots=True)
+
+
 def create_windows(days, windows, notify_clients: bool) -> int:
     """Создаёт набор окон на каждый день (прошедшие дни пропускаются). Любое пересечение — BookingError,
     ничего не создаётся. Клиентам нужного типа с notify_new_slots — уведомление. → число созданных."""
@@ -755,10 +761,7 @@ def create_windows(days, windows, notify_clients: bool) -> int:
                 count += 1
                 created_by_kind[kind].add(d)
     if notify_clients and count:
-        clients = (User.objects.filter(role=User.Role.CLIENT, is_active=True,
-                                       profile__lesson_type__in=list(created_by_kind),
-                                       profile__notify_new_slots=True).select_related("profile"))
-        for client in clients:
+        for client in new_slots_audience(created_by_kind).select_related("profile"):
             opened = created_by_kind[client.profile.lesson_type]
             notify(client, Notification.Kind.SLOTS_OPENED, f"Открыта запись на {dates.dates_span(opened)}.",
                    _link("client_booking"))
@@ -800,14 +803,36 @@ def delete_slot(slot_id) -> list:
 # ---------- шаблоны времени ----------
 
 INTERVAL_ERROR = "Конец интервала должен быть позже начала"
+NO_WINDOWS = "Добавьте хотя бы одно окно"
 
 
-def save_template(coach, start: time, end: time):
-    """«Сохранить как шаблон»: тот же интервал второй раз не дублируется."""
-    if end <= start:
-        raise BookingError(INTERVAL_ERROR)
-    template, _ = TimeTemplate.objects.get_or_create(coach=coach, start_time=start, end_time=end)
-    return template
+def window_dicts(windows) -> list:
+    """Набор окон → формат TimeTemplate.windows: [{"start": "ЧЧ:ММ", "end": "ЧЧ:ММ", "kind"}] по началу."""
+    return [{"start": dates.hm(w.start), "end": dates.hm(w.end),
+             "kind": w.kind if w.kind in LessonType.values else LessonType.INDIVIDUAL}
+            for w in sorted(windows, key=lambda w: (w.start, w.end))]
+
+
+def template_windows(template) -> list:
+    """Окна шаблона как list[Window] (по началу)."""
+    return [Window(time.fromisoformat(w["start"]), time.fromisoformat(w["end"]),
+                   w.get("kind") if w.get("kind") in LessonType.values else LessonType.INDIVIDUAL)
+            for w in sorted(template.windows, key=lambda w: w["start"])]
+
+
+def save_template(coach, windows) -> TimeTemplate:
+    """«Сохранить как шаблон»: набор окон с типами становится шаблоном «· своё».
+    Тот же набор второй раз не дублируется. Пустой набор или окно с концом не позже начала — BookingError."""
+    windows = list(windows)
+    if not windows:
+        raise BookingError(NO_WINDOWS)
+    if any(w.end <= w.start for w in windows):
+        raise BookingError(END_BEFORE_START)
+    data = window_dicts(windows)
+    for template in TimeTemplate.objects.filter(coach=coach):
+        if window_dicts(template_windows(template)) == data:
+            return template
+    return TimeTemplate.objects.create(coach=coach, windows=data, own=True)
 
 
 def delete_template(coach, template_id) -> None:

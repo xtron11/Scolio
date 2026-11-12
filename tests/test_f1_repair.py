@@ -41,8 +41,7 @@ def coach(client, coach_user):
 
 
 def form(**data):
-    base = {"sent": "1", "days": [THU.isoformat()], "tpl": "custom", "start": "12:00", "end": "16:00",
-            "duration": "60", "kind": "individual", "notify": "on"}
+    base = {"sent": "1", "days": [THU.isoformat()], "notify": "on"}
     base.update(data)
     return base
 
@@ -82,27 +81,23 @@ def test_past_window_today_highlighted_and_refused(coach):
     assert not Slot.objects.exists()
 
 
-# ---------- шаблон не предлагает окон поверх созданных ----------
+# ---------- окна шаблона поверх созданных: ошибка у окна, «Создать» ничего не создаёт (T07, S1-form) ----------
 
-def test_template_skips_windows_overlapping_existing(coach, coach_user):
+def test_template_window_over_existing_is_shown_and_refused(coach, coach_user):
     slot(THU, time(13), time(14))
     tpl = TimeTemplate.objects.create(coach=coach_user, start_time=time(12), end_time=time(16))
-    html = preview(coach, tpl=str(tpl.pk))
-    assert "Пересекается" not in html and not create_disabled(html)
-    assert "Будет создано 3 окна: Чт 12" in html
-    coach.post(reverse("coach_create_slots"), form(tpl=str(tpl.pk)))
-    assert list(Slot.objects.filter(date=THU).order_by("start_time").values_list("start_time", flat=True)) == [
-        time(12), time(13), time(14), time(15)]
+    html = preview(coach, windows="1", tpl=str(tpl.pk))
+    assert "Пересекается с 13:00–14:00" in html and create_disabled(html)
+    coach.post(reverse("coach_create_slots"), form(windows="1", tpl=str(tpl.pk)))
+    assert list(Slot.objects.values_list("start_time", flat=True)) == [time(13)]
 
 
-def test_template_several_days_skips_overlap_in_any_day(coach):
+def test_template_several_days_overlap_in_one_day_names_it(coach):
     slot(FRI, time(14, 30), time(15, 30))
-    html = preview(coach, days=[THU.isoformat(), FRI.isoformat()])
-    assert "Пересекается" not in html and "Будет создано 4 окна" in html
+    html = preview(coach, days=[THU.isoformat(), FRI.isoformat()])  # без шаблонов — 12:00–16:00 по часу
+    assert "Пересекается с 14:30–15:30 · пт, 13 ноября" in html and create_disabled(html)
     coach.post(reverse("coach_create_slots"), form(days=[THU.isoformat(), FRI.isoformat()]))
-    for d in (THU, FRI):
-        starts = set(Slot.objects.filter(date=d).values_list("start_time", flat=True))
-        assert {time(12), time(13)} <= starts and time(14) not in starts and time(15) not in starts
+    assert Slot.objects.count() == 1
 
 
 def test_edited_window_made_overlapping_still_highlighted(coach):

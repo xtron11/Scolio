@@ -1,77 +1,81 @@
-{% comment %}Правая колонка «Создать запись»: уже созданные окна выбранных дней («Убрать», «Удалить окно?»), новые окна
-   с правкой времени и ошибками пересечения, итог и кнопка. Перерисовывается при каждом изменении формы.
-   Контекст — schedule.views._slot_form.{% endcomment %}
-{% for g in existing %}
-  <section class="card card--lg slots-existing" aria-label="Уже создано · {{ g.title }}">
-    <div class="row row--between">
-      <h2 class="section-title">Уже создано · {{ g.title }}</h2>
-      <span class="small muted">{{ g.count }}</span>
-    </div>
-    {% for r in g.rows %}
-      <div class="existing-row">
-        <span class="existing-row__time">{{ r.label }}</span>
-        <span class="status {% if r.group %}status--group{% else %}status--individual{% endif %}">{{ r.kind_label }}</span>
-        <span class="existing-row__who{% if r.booked %} existing-row__who--booked{% endif %}">{{ r.who }}</span>
-        {% if r.started %}
-          <span class="existing-row__note">Уже началось</span>
-        {% elif r.booked %}
-          <button type="button" class="btn btn--ghost btn--sm existing-row__remove" data-sheet-open="slot-del-{{ r.slot.pk }}">Убрать</button>
-          <div class="sheet-backdrop" id="slot-del-{{ r.slot.pk }}" hidden>
-            <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="slot-del-{{ r.slot.pk }}-title">
-              <span class="sheet__handle" aria-hidden="true"></span>
-              <h2 class="sheet__title" id="slot-del-{{ r.slot.pk }}-title">Удалить окно?</h2>
-              <span class="sheet__when">{{ r.when }}</span>
-              <p class="sheet__text">Вы уверены? На это время {{ r.booked_word }}: <b>{{ r.names }}</b>. Запись будет отменена, {{ r.notice }} уведомление.</p>
-              <div class="sheet__actions sheet__actions--row">
-                <button type="button" class="btn btn--lg btn--outline" data-sheet-close>Отмена</button>
-                <button type="button" class="btn btn--lg btn--danger-solid" hx-post="{% url 'coach_slot_delete' r.slot.pk %}">Да, удалить</button>
-              </div>
-            </div>
-          </div>
-          <noscript><span class="existing-row__note">Вы уверены? Запись будет отменена, {{ r.notice }} уведомление.</span>
-            <button class="btn btn--danger btn--sm" formaction="{% url 'coach_slot_delete' r.slot.pk %}" formmethod="post">Да, удалить</button></noscript>
-        {% else %}
-          <button type="button" class="btn btn--ghost btn--sm existing-row__remove" hx-post="{% url 'coach_slot_delete' r.slot.pk %}">Убрать</button>
-          <noscript><button class="btn btn--ghost btn--sm existing-row__remove" formaction="{% url 'coach_slot_delete' r.slot.pk %}" formmethod="post">Убрать</button></noscript>
-        {% endif %}
+{% comment %}Содержимое формы «Создать запись» (#slots-form, доска S1-form). Перерисовывается целиком на каждое изменение
+(coach_slots_preview), после «Сохранить как шаблон», удаления шаблона и окна. Окна — скрытые win_start/win_end/win_kind
+в строках [data-window]; шторка #win-sheet (slots.js) меняет их и просит обновить форму. loaded — шаблон, с которым
+совпадают окна: выбор другого шаблона подставляет его окна. Контекст — schedule.views._slot_form.{% endcomment %}
+{% csrf_token %}
+<input type="hidden" name="sent" value="1">
+<input type="hidden" name="windows" value="1">
+<input type="hidden" name="loaded" value="{{ current }}">
+{# Кнопка по умолчанию выключена: Enter не отправляет форму мимо «Создать». #}
+<button type="submit" hidden disabled aria-hidden="true" tabindex="-1"></button>
+
+<section class="sf-sec" aria-labelledby="sf-days-title">
+  <h2 class="sf-sec__title" id="sf-days-title">Дни <span class="sf-sec__note">{{ days_note }}</span></h2>
+  <div class="sf-days" role="group" aria-labelledby="sf-days-title">
+    {% for d in day_options %}
+      <label class="sf-day">
+        <input type="checkbox" class="visually-hidden" name="days" value="{{ d.iso }}"{% if d.checked %} checked{% endif %} aria-label="{{ d.aria }}">
+        <span class="sf-day__wd" aria-hidden="true">{{ d.wd }}</span><span class="sf-day__n" aria-hidden="true">{{ d.n }}</span>
+      </label>
+    {% endfor %}
+  </div>
+</section>
+
+{% if templates %}
+<section class="sf-sec" aria-labelledby="sf-tpl-title">
+  <h2 class="sf-sec__title" id="sf-tpl-title">Время</h2>
+  <div class="sf-tpls" role="radiogroup" aria-label="Шаблоны времени">
+    {% for t in templates %}
+      <label class="sf-tpl">
+        <input type="radio" class="visually-hidden" name="tpl" value="{{ t.pk }}"{% if t.checked %} checked{% endif %}>{{ t.label }}
+      </label>
+    {% endfor %}
+  </div>
+  {% if current %}
+    <button type="button" class="sf-tpl-del" hx-post="{% url 'coach_template_delete' current %}" aria-label="Удалить шаблон {{ current_label }}">Удалить шаблон</button>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="sf-sec sf-sec--windows" aria-labelledby="sf-win-title">
+  <h2 class="sf-sec__title" id="sf-win-title">Окна на каждый день</h2>
+  <div class="sf-rows" data-windows>
+    {% for w in windows %}
+      <div class="sf-row{% if w.error %} sf-row--error{% endif %}" data-window>
+        <input type="hidden" name="win_start" value="{{ w.start }}">
+        <input type="hidden" name="win_end" value="{{ w.end }}">
+        <input type="hidden" name="win_kind" value="{{ w.kind }}">
+        <div class="sf-row__main">
+          <span class="sf-row__t">{{ w.label }}</span>
+          <span class="sf-kind{% if w.group %} sf-kind--group{% endif %}">{{ w.kind_label }}</span>
+          <span class="sf-row__grow"></span>
+          <button type="button" class="sf-row__edit" data-window-edit aria-label="Изменить окно {{ w.start }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+          </button>
+          <button type="button" class="sf-row__remove" data-window-remove aria-label="Удалить окно {{ w.start }}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        {% if w.error %}<span class="sf-row__error" role="alert">{{ w.error }}</span>{% endif %}
       </div>
     {% endfor %}
-  </section>
-{% endfor %}
-
-<section class="card card--lg slots-panel slots-panel--preview" aria-labelledby="new-windows-title">
-  <div class="row row--between">
-    <h2 class="section-title section-title--lg" id="new-windows-title">Новые окна</h2>
-    <button type="button" class="btn btn--ghost btn--sm" data-windows-reset>Сбросить по шаблону</button>
   </div>
-  <span class="small muted">Время можно поменять у любого окна — длительность пересчитается</span>
-
-  {% if error %}<p class="field__error" role="alert">{{ error }}</p>{% endif %}
-  {% if windows or edited %}<input type="hidden" name="windows" value="1">{% endif %}
-
-  {% for w in windows %}
-    <div class="window-row{% if w.error %} window-row--error{% endif %}" data-window>
-      <div class="window-row__main">
-        <input class="input window-row__time" type="time" name="win_start" value="{{ w.start }}" step="300" aria-label="Начало окна">
-        <span class="window-row__dash" aria-hidden="true">–</span>
-        <input class="input window-row__time" type="time" name="win_end" value="{{ w.end }}" step="300" aria-label="Конец окна">
-        <span class="window-row__len">{{ w.len }}</span>
-        <button type="button" class="chip chip--kind{% if w.group %} chip--group{% endif %}" data-kind-toggle>{{ w.kind_label }}</button>
-        <input type="hidden" name="win_kind" value="{{ w.kind }}">
-        <span class="grow"></span>
-        <button type="button" class="btn btn--ghost btn--sm window-row__remove" data-window-remove>Убрать</button>
-      </div>
-      {% if w.error %}<span class="field__error window-row__error" role="alert">{{ w.error }}</span>{% endif %}
-    </div>
-  {% endfor %}
-  <button type="button" class="btn btn--dashed btn--sm window-add" data-window-add>+ Добавить окно</button>
-
-  <div class="panel slots-summary">
-    <span class="slots-summary__text">{{ summary }}</span>
-    <label class="checkbox">
-      <input type="checkbox" name="notify"{% if notify %} checked{% endif %}>
-      Отправить клиентам уведомление о новой записи
-    </label>
+  <div class="sf-actions">
+    <button type="button" class="sf-add" data-window-add aria-haspopup="dialog">+ Добавить окно</button>
+    {% if saved %}
+      <button type="button" class="sf-save sf-save--done" disabled>✓ В «Время»</button>
+    {% else %}
+      <button type="button" class="sf-save" hx-post="{% url 'coach_template_create' %}"{% if not windows %} disabled{% endif %}>Сохранить как шаблон</button>
+    {% endif %}
   </div>
-  <button type="submit" class="btn btn--primary btn--lg btn--block" data-create{% if not can_create %} disabled{% endif %}>Создать запись</button>
 </section>
+
+<label class="sf-notify">
+  <input type="checkbox" name="notify"{% if notify %} checked{% endif %}>
+  Сообщить клиентам о новых окнах
+</label>
+
+<div class="sf-bar" aria-live="polite">
+  <span class="sf-bar__sum"><span class="sf-bar__title">{{ sum_title }}</span>{% if sum_note %}<span class="sf-bar__note">{{ sum_note }}</span>{% endif %}</span>
+  <button type="submit" class="sf-bar__create" data-create{% if not can_create %} disabled title="{{ refusal }}"{% endif %}>Создать</button>
+</div>
