@@ -1,5 +1,5 @@
 {% comment %}Строка окна на «Сегодня» (C1-today): время и тип, имена и подпись, действие. row — из _today_context.
-Нажатие на строку открывает шторку окна #slot-<pk>; «+ Записать» раскрывает прежний выбор клиента #add-<pk>.{% endcomment %}
+Нажатие на строку открывает шторку окна #slot-<pk>; «+ Записать» открывает шторку выбора клиента #assign-sheet (C1-assign).{% endcomment %}
 <div class="ct-row{% if row.ended %} ct-row--past{% endif %}">
   <button type="button" class="ct-row__open" data-sheet-open="slot-{{ row.slot.pk }}" aria-label="{{ row.start }}, {{ row.kind_short }}: {{ row.who }}">
     <span class="ct-row__time">
@@ -12,11 +12,10 @@
     </span>
   </button>
   {% if row.act == "add" %}
-    <button type="button" class="ct-act ct-act--add" data-toggle="add-{{ row.slot.pk }}" aria-expanded="false" aria-controls="add-{{ row.slot.pk }}">+ Записать</button>
+    <button type="button" class="ct-act ct-act--add" hx-get="{% url 'coach_slot_assign' row.slot.pk %}" hx-target="#assign-body" hx-swap="innerHTML">+ Записать</button>
   {% elif row.act == "came" %}
     <button type="button" class="ct-act ct-act--ok" data-sheet-open="slot-{{ row.slot.pk }}">{{ row.came_label }}</button>
   {% elif row.act == "mark" %}
     <button type="button" class="ct-act" data-sheet-open="slot-{{ row.slot.pk }}">Отметить</button>
   {% endif %}
 </div>
-{% if row.act == "add" %}{% include "schedule/partials/add_panel.html" %}{% endif %}

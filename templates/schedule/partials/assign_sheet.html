@@ -1,0 +1,11 @@
+{% comment %}«+ Записать» на свободное окно (доска C1-assign): заголовок, поиск, список клиентов (assign_results.html).
+Содержимое #assign-body в шторке #assign-sheet (today_body.html). Контекст — schedule.views._assign_context.{% endcomment %}
+<h2 class="ct-assign__title" id="assign-title">Записать на {{ time }}</h2>
+<span class="ct-assign__sub">{{ sub }}</span>
+<label class="ct-search">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+  <span class="ct-search__label">Найти клиента</span>
+  <input type="search" name="q" class="ct-search__input" placeholder="Найти клиента" autocomplete="off" value="{{ q }}"
+         hx-get="{% url 'coach_slot_assign' slot.pk %}" hx-trigger="input changed delay:250ms, search" hx-target="#assign-results" hx-swap="innerHTML">
+</label>
+<div id="assign-results">{% include "schedule/partials/assign_results.html" %}</div>

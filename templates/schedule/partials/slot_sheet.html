@@ -1,5 +1,5 @@
 {% comment %}Шторка окна (доска C1-sheet): «13:00 · Группа · 2 из 2 · идёт сейчас», люди с «Пришла?», разворот клиента —
-«Перенести на», «Другой день…», галочка «<Имя> пришлёт домашку за этот день» + «Отменить запись», «Не пришёл»,
+«Перенести на», «Другой день…» (шторка #move-sheet), галочка «<Имя> пришлёт домашку за этот день» + «Отменить запись», «Не пришёл»,
 «Убрать с тренировки»; отменённые — зачёркнуты, «Вернуть тренировку»; «Отметить всех — пришли»; «Удалить окно».
 Кнопки с data-keep-sheet после ответа оставляют шторку открытой (today.js). row — строка окна из _today_context.{% endcomment %}
 {% with pk=row.slot.pk %}
@@ -39,13 +39,7 @@
                   {% for t in p.targets %}
                     <button type="button" class="ct-chip" hx-post="{% url 'coach_booking_action' p.booking.pk 'move' %}" hx-vals='{"slot": "{{ t.slot.pk }}"}' aria-label="Перенести на {{ t.label }}"><span class="ct-chip__time">{{ t.slot.start_time|time:"H:i" }}</span><span class="ct-chip__kind">{% if t.slot.kind == "group" %}группа{% else %}индивид.{% endif %}</span></button>
                   {% endfor %}
-                  <button type="button" class="ct-chip" data-toggle="day-{{ p.booking.pk }}" aria-expanded="false" aria-controls="day-{{ p.booking.pk }}">Другой день…</button>
-                </div>
-                <div class="other-day ct-other-day" id="day-{{ p.booking.pk }}" hidden>
-                  <label class="other-day__label" for="day-input-{{ p.booking.pk }}">Дата</label>
-                  <input type="date" class="input other-day__input" id="day-input-{{ p.booking.pk }}" name="day" min="{{ today|date:'Y-m-d' }}"
-                         hx-get="{% url 'coach_move_targets' p.booking.pk %}" hx-trigger="change" hx-target="#day-targets-{{ p.booking.pk }}" hx-swap="innerHTML">
-                  <div class="ct-chips" id="day-targets-{{ p.booking.pk }}" aria-live="polite"></div>
+                  <button type="button" class="ct-chip" hx-get="{% url 'coach_move_targets' p.booking.pk %}" hx-target="#move-body" hx-swap="innerHTML">Другой день…</button>
                 </div>
                 <span class="ct-person__line" aria-hidden="true"></span>
                 <form class="ct-cancel" method="post" action="{% url 'coach_booking_action' p.booking.pk 'cancel' %}" hx-post="{% url 'coach_booking_action' p.booking.pk 'cancel' %}">
@@ -75,8 +69,7 @@
     {% endif %}
 
     {% if row.can_add and row.act != "add" and not readonly %}
-      <button type="button" class="ct-btn" data-toggle="add-{{ pk }}" aria-expanded="false" aria-controls="add-{{ pk }}">+ Записать</button>
-      {% include "schedule/partials/add_panel.html" %}
+      <button type="button" class="ct-btn" hx-get="{% url 'coach_slot_assign' pk %}" hx-target="#assign-body" hx-swap="innerHTML">+ Записать</button>
     {% endif %}
 
     {% if row.can_attend_all %}

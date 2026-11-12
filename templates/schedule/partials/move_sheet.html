@@ -1,0 +1,36 @@
+{% comment %}«Другой день…» (доска C1-move): день и время сеткой, кнопка «Перенести на …». Содержимое #move-body в шторке #move-sheet
+(today_body.html). Выбор дня/времени — запрос этого же адреса с ?day=&slot=; «Назад» закрывает шторку (шторка окна под ней).
+Контекст — schedule.views._move_context.{% endcomment %}
+<div class="ct-move__head">
+  <button type="button" class="ct-back" data-sheet-close aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="ct-move__titles">
+    <h2 class="ct-move__title" id="move-title">Перенести {{ name_acc }}</h2>
+    <span class="ct-move__sub">{{ current }}</span>
+  </div>
+</div>
+{% if days %}
+  <div class="ct-move__label"><span class="ct-move__h">День</span><span class="ct-move__hint">{{ days_hint }}</span></div>
+  <div class="ct-move__days" role="radiogroup" aria-label="День">
+    {% for d in days %}
+      <button type="button" role="radio" class="ct-day" aria-checked="{% if d.selected %}true{% else %}false{% endif %}" aria-label="{{ d.aria }}"
+              {% if d.off %}disabled{% else %}hx-get="{% url 'coach_move_targets' booking.pk %}?day={{ d.iso }}" hx-target="#move-body" hx-swap="innerHTML"{% endif %}>
+        <span class="ct-day__wd">{{ d.wd }}</span><span class="ct-day__n">{{ d.n }}</span><span class="ct-day__cnt">{{ d.count }}</span>
+      </button>
+    {% endfor %}
+  </div>
+  <span class="ct-move__h">Время</span>
+  <div class="ct-move__times" role="radiogroup" aria-label="Время">
+    {% for s in slots %}
+      <button type="button" role="radio" class="ct-time" aria-checked="{% if s.selected %}true{% else %}false{% endif %}"
+              hx-get="{% url 'coach_move_targets' booking.pk %}?day={{ s.slot.date|date:'Y-m-d' }}&slot={{ s.pk }}" hx-target="#move-body" hx-swap="innerHTML">
+        <span class="ct-time__t">{{ s.time }}</span><span class="ct-time__free">{{ s.free }}</span>
+      </button>
+    {% endfor %}
+  </div>
+  {% if cta %}
+    <button type="button" class="ct-cta" hx-post="{% url 'coach_booking_action' booking.pk 'move' %}" hx-vals='{"slot": "{{ slot.pk }}"}' hx-target="#today-body" hx-swap="outerHTML">{{ cta }}</button>
+    <span class="ct-move__note">{{ first_name }} получит уведомление о переносе</span>
+  {% endif %}
+{% else %}
+  <p class="ct-sheet__empty">Ближайших дней с окнами пока нет. Создайте время — и здесь появятся дни для переноса.</p>
+{% endif %}

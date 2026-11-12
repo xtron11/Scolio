@@ -68,3 +68,29 @@ def dative_name(first_name, female: bool | None = None) -> str:
     if low[-1].isalpha() and low[-1] not in VOWELS and low[-1] not in "ьъ":
         return name + "у"
     return name
+
+
+def accusative_name(first_name, female: bool | None = None) -> str:
+    """Имя в винительном падеже: «Тимур» → «Тимура», «Алия» → «Алию», «Мария» → «Марию», «Ольга» → «Ольгу»,
+    «Сергей» → «Сергея». Женские имена на согласную и на «ь» не склоняются («Асель», «Любовь»). Род — аргумент
+    female, а если вместо строки передан пользователь — is_female(user) (как у dative_name). Без рода имя на
+    согласную — мужское. Непонятное окончание — без изменений."""
+    if hasattr(first_name, "first_name"):
+        if female is None:
+            female = is_female(first_name)
+        first_name = first_name.first_name
+    name = (first_name or "").strip()
+    low = name.lower()
+    if not low:
+        return name
+    if low[-1] == "а":
+        return name[:-1] + "у"
+    if low[-1] == "я":
+        return name[:-1] + "ю"
+    if female:
+        return name
+    if low[-1] in "йь":
+        return name[:-1] + "я"
+    if low[-1].isalpha() and low[-1] not in VOWELS:
+        return name + "а"
+    return name

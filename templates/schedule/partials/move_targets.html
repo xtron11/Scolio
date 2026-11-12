@@ -1,6 +1,0 @@
-{# «Другой день…»: окна выбранного дня. Контекст: booking, targets, day_label. #}
-{% for t in targets %}
-  <button type="button" class="chip chip--primary" hx-post="{% url 'coach_booking_action' booking.pk 'move' %}" hx-vals='{"slot": "{{ t.slot.pk }}"}' hx-target="#today-body" hx-swap="outerHTML">{{ t.label }}</button>
-{% empty %}
-  <span class="menu-panel__note">{% if day_label %}На {{ day_label }} нет подходящих окон{% else %}Выберите дату{% endif %}</span>
-{% endfor %}

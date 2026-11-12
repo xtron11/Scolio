@@ -1,0 +1,26 @@
+{% comment %}Список клиентов «+ Записать» (C1-assign) и кнопка «Записать <Тимура> на 14:00». Подпись кнопки при смене выбора
+обновляет today.js по data-acc / data-first у радио. Контекст — schedule.views._assign_context.{% endcomment %}
+{% if items %}
+  <form id="assign-form" class="ct-assign" method="post" action="{% url 'coach_slot_book' slot.pk %}"
+        hx-post="{% url 'coach_slot_book' slot.pk %}" hx-target="#today-body" hx-swap="outerHTML">
+    {% csrf_token %}
+    <input type="hidden" name="view_day" value="{{ day_iso }}">
+    <span class="ct-assign__hint">{{ hint }}</span>
+    <div class="ct-assign__list" role="radiogroup" aria-label="Клиент">
+      {% for c in items %}
+        <label class="ct-cand">
+          <input type="radio" name="client" value="{{ c.client.pk }}" data-assign-radio data-acc="{{ c.acc }}" data-first="{{ c.first }}"{% if forloop.first %} checked{% endif %}>
+          <span class="ct-cand__av" aria-hidden="true">{{ c.client.initials }}</span>
+          <span class="ct-cand__body"><span class="ct-cand__name">{{ c.client.display_name }}</span><span class="ct-cand__sub">{{ c.label }}</span></span>
+          <span class="ct-cand__dot" aria-hidden="true"></span>
+        </label>
+      {% endfor %}
+    </div>
+    <button type="submit" class="ct-cta" data-assign-cta data-time="{{ time }}">Записать {{ items.0.acc }} на {{ time }}</button>
+    <span class="ct-move__note" data-assign-note>{{ items.0.first }} получит уведомление о записи</span>
+  </form>
+{% elif q %}
+  <p class="ct-sheet__empty">Никого не нашли</p>
+{% else %}
+  <p class="ct-sheet__empty">Нет свободных клиентов подходящего типа</p>
+{% endif %}

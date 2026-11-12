@@ -46,13 +46,30 @@ view_day уходит с каждым действием, чтобы ответ 
     {% for row in rows_after %}{% include "schedule/partials/today_row.html" %}{% endfor %}
     {% if not rows %}
       <div class="ct-empty">
-        <span class="ct-empty__title">{% if is_today %}На сегодня окон нет{% else %}На этот день окон нет{% endif %}</span>
-        {% if not readonly %}<a class="ct-empty__btn" href="{% url 'coach_create_slots' %}">Создать запись</a>{% endif %}
+        <span class="ct-empty__icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4"/></svg></span>
+        <span class="ct-empty__title">На {{ empty_word }} окон нет</span>
+        <span class="ct-empty__text">Клиенты не смогут записаться на этот день, пока вы не создадите время.</span>
+        {% if not readonly %}<a class="ct-empty__btn" href="{{ create_url }}">Создать окна на {{ empty_word }}</a>{% endif %}
+        {% if not is_today %}<a class="ct-empty__back" href="{% url 'coach_today' %}">Вернуться к сегодня</a>{% endif %}
       </div>
     {% endif %}
   </div>
 
   {% for row in rows %}{% include "schedule/partials/slot_sheet.html" %}{% endfor %}
+
+  {# шторки поверх шторки окна: «Другой день…» (C1-move) и «+ Записать» (C1-assign); содержимое подгружает HTMX #}
+  <div class="sheet-backdrop ct-sheet" id="move-sheet" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="move-title">
+      <span class="sheet__handle" aria-hidden="true"></span>
+      <div id="move-body" class="ct-move"></div>
+    </section>
+  </div>
+  <div class="sheet-backdrop ct-sheet" id="assign-sheet" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="assign-title">
+      <span class="sheet__handle" aria-hidden="true"></span>
+      <div id="assign-body" class="ct-assign-wrap"></div>
+    </section>
+  </div>
 
   {% if hw_required %}
     <div class="ct-remind">
@@ -63,8 +80,38 @@ view_day уходит с каждым действием, чтобы ответ 
       {% if all_reminded %}
         <span class="ct-remind__done">{{ reminded_label }}</span>
       {% elif waiting_count %}
-        <button type="button" class="ct-remind__btn" hx-post="{% url 'coach_remind_all' %}">Напомнить</button>
+        <button type="button" class="ct-remind__btn" data-sheet-open="remind-sheet">Напомнить</button>
       {% endif %}
     </div>
+
+    {# «Напомнить» (C1-remind): подтверждение с именами, затем итог; после отправки ответ открывает шторку с итогом (data-autoopen) #}
+    {% if remind or remind_done %}
+    <div class="sheet-backdrop ct-sheet" id="remind-sheet" hidden{% if remind_done %} data-autoopen{% endif %}>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="remind-title">
+        <span class="sheet__handle" aria-hidden="true"></span>
+        {% if remind_done %}
+          <div class="ct-done" role="status">
+            <span class="ct-done__mark" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <h2 class="ct-done__title" id="remind-title">Напоминание отправлено</h2>
+            <p class="ct-done__text">{{ remind_done.text }}</p>
+            <button type="button" class="ct-cta ct-cta--yellow" data-sheet-close>Готово</button>
+          </div>
+        {% else %}
+          <h2 class="ct-sheet__title ct-sheet__title--lg" id="remind-title">Напомнить о домашке</h2>
+          <p class="ct-remind__intro">{{ remind.intro }}</p>
+          <div class="ct-remind__names">{% for n in remind.names %}<span class="ct-remind__name">{{ n }}</span>{% endfor %}</div>
+          <div class="ct-remind__sample">
+            <span class="ct-remind__cap">Каждый получит</span>
+            <div class="ct-remind__bubble">{{ remind.sample }}</div>
+            <span class="ct-remind__small">На сайте и в Telegram — у кого он подключён</span>
+          </div>
+          <div class="ct-remind__actions">
+            <button type="button" class="ct-remind__cancel" data-sheet-close>Отмена</button>
+            <button type="button" class="ct-cta" hx-post="{% url 'coach_remind_all' %}">{{ remind.button }}</button>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+    {% endif %}
   {% endif %}
 </div>

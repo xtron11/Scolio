@@ -108,6 +108,7 @@
   --ab-cancel-text: #A8431B; /* T03: «Отменить запись» в шторке окна */
   --ab-on-dark-rule: rgba(255, 255, 255, 0.18); /* T03: линии между людьми в блоке «Сейчас» */
   --ab-on-dark-edge: rgba(255, 255, 255, 0.55); /* T03: рамка «Пришла?» в блоке «Сейчас» */
+  --ab-group-dot: #E8B496; /* T04: точка группы в Все записи */
 }
 
 /* ---------- база ---------- */
@@ -625,9 +626,6 @@ body.sheet-open { overflow: hidden; }
 .clients-empty { margin: 0; padding: 24px; font-size: 14px; color: var(--text-2); text-align: center; }
 
 /* === T06: «Сегодня» инструктора, Telegram === */
-.other-day { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.other-day__label { font-size: 13px; font-weight: 700; color: var(--text-2); }
-.other-day__input { width: auto; min-width: 180px; }
 
 /* === V01: меню инструктора (6 пунктов, телефон), лента уведомлений инструктора, каркас настроек === */
 /* лента «Уведомления» инструктора (макеты 10, 16) */
@@ -1777,9 +1775,7 @@ body.sheet-open { overflow: hidden; }
 .shell-coach .ct-act--ok { border-color: var(--ab-green-light); background: var(--ab-green-light); color: var(--ab-green-dark); }
 .shell-coach .ct-act--add { border-color: var(--ab-green); background: var(--ab-green); color: var(--ab-surface); }
 
-/* прежний выбор клиента на окно (до C1-assign) */
-.shell-coach .ct-add { margin: 6px 0 8px; padding: 12px; border-radius: 16px; background: var(--ab-bg); display: flex; flex-direction: column; gap: 8px; }
-.shell-coach .ct-add__hint { font-size: 13px; font-weight: 700; color: var(--ab-text-2); }
+/* чипы «Перенести на» в шторке окна */
 .shell-coach .ct-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .shell-coach .ct-chip {
   min-height: var(--tap); padding: 0 14px; border: 0; border-radius: 14px; cursor: pointer;
@@ -1789,7 +1785,6 @@ body.sheet-open { overflow: hidden; }
 .shell-coach .ct-chip:hover { box-shadow: inset 0 0 0 1.5px var(--ab-green); }
 .shell-coach .ct-chip__time { font-family: var(--ab-display); font-weight: 700; font-size: 15px; }
 .shell-coach .ct-chip__kind { font-size: 12px; color: var(--ab-text-2); }
-.shell-coach .ct-note { font-size: 13px; color: var(--ab-text-2); }
 
 /* «Сейчас» — окно, которое идёт */
 .shell-coach .ct-now {
@@ -1883,7 +1878,6 @@ body.sheet-open { overflow: hidden; }
 .shell-coach .ct-cancel { display: flex; flex-direction: column; gap: 10px; }
 .shell-coach .ct-check { min-height: var(--tap); display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
 .shell-coach .ct-check input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--ab-green); }
-.shell-coach .ct-other-day { padding: 4px 0; }
 .shell-coach .ct-btn {
   width: 100%; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer;
   border: 1.5px solid var(--ab-line-2); background: var(--ab-surface); color: var(--ab-ink);
@@ -1897,3 +1891,157 @@ body.sheet-open { overflow: hidden; }
 }
 .shell-coach .ct-all--done { background: var(--ab-green-light); color: var(--ab-green-dark); }
 .shell-coach .ct-all--danger { background: var(--ab-red); color: var(--ab-surface); }
+
+/* === T04: перенос на другой день, «+ Записать», «Напомнить», день без окон, «Все записи» === */
+.shell-coach .ct-cta {
+  width: 100%; min-height: 56px; padding: 0 16px; border: 0; border-radius: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none;
+  background: var(--ab-green); color: var(--ab-surface); font-size: 16px; font-weight: 700;
+}
+.shell-coach .ct-cta:hover { color: var(--ab-surface); }
+.shell-coach .ct-cta--yellow, .shell-coach .ct-cta--yellow:hover { background: var(--ab-yellow); color: var(--ab-ink); }
+.shell-coach .ct-sheet__title--lg { font-size: 20px; }
+
+/* «Другой день…» (C1-move) */
+.shell-coach .ct-move { display: flex; flex-direction: column; gap: 14px; }
+.shell-coach .ct-move__head { display: flex; align-items: center; gap: 10px; }
+.shell-coach .ct-back {
+  width: var(--tap); height: var(--tap); flex-shrink: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: var(--ab-bg); color: var(--ab-ink);
+}
+.shell-coach .ct-move__titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.shell-coach .ct-move__title { font-family: var(--ab-display); font-weight: 700; font-size: 19px; line-height: 1.2; }
+.shell-coach .ct-move__sub { font-size: 13px; color: var(--ab-text-2); }
+.shell-coach .ct-move__label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.shell-coach .ct-move__h { font-size: 15px; font-weight: 700; }
+.shell-coach .ct-move__hint { font-size: 13px; color: var(--ab-text-2); }
+.shell-coach .ct-move__days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.shell-coach .ct-day {
+  height: 64px; padding: 0; border: 0; border-radius: 14px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--ab-bg); color: var(--ab-ink);
+}
+.shell-coach .ct-day__wd { font-size: 11px; font-weight: 600; opacity: 0.85; }
+.shell-coach .ct-day__n { font-family: var(--ab-display); font-weight: 700; font-size: 15px; }
+.shell-coach .ct-day__cnt { font-size: 10px; font-weight: 600; opacity: 0.85; }
+.shell-coach .ct-day[aria-checked="true"] { background: var(--ab-green); color: var(--ab-surface); }
+.shell-coach .ct-day:disabled {
+  border: 1.5px dashed var(--ab-track); background: var(--ab-surface); color: var(--ab-muted); cursor: default;
+}
+.shell-coach .ct-move__times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.shell-coach .ct-time {
+  height: 64px; padding: 0; border: 0; border-radius: 16px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--ab-bg); color: var(--ab-ink);
+}
+.shell-coach .ct-time__t { font-family: var(--ab-display); font-weight: 700; font-size: 17px; }
+.shell-coach .ct-time__free { font-size: 12px; opacity: 0.85; }
+.shell-coach .ct-time[aria-checked="true"] { background: var(--ab-ink); color: var(--ab-surface); }
+.shell-coach .ct-move__note { text-align: center; font-size: 13px; color: var(--ab-text-2); }
+
+/* «+ Записать» (C1-assign) */
+.shell-coach .ct-assign-wrap { display: flex; flex-direction: column; gap: 14px; }
+.shell-coach .ct-assign__title { font-family: var(--ab-display); font-weight: 700; font-size: 22px; line-height: 1.2; }
+.shell-coach .ct-assign__sub { margin-top: -8px; font-size: 14px; color: var(--ab-text-2); }
+.shell-coach .ct-search {
+  position: relative; min-height: 48px; padding: 0 14px; border-radius: 16px;
+  display: flex; align-items: center; gap: 10px; background: var(--ab-bg); color: var(--ab-text-2);
+}
+.shell-coach .ct-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.shell-coach .ct-search__input {
+  flex: 1; min-width: 0; min-height: var(--tap); border: 0; outline: 0; background: transparent;
+  color: var(--ab-ink); font: inherit; font-size: 16px;
+}
+.shell-coach .ct-assign { display: flex; flex-direction: column; gap: 14px; }
+.shell-coach .ct-assign__hint { padding: 0 4px; font-size: 13px; color: var(--ab-text-2); }
+.shell-coach .ct-assign__list { display: flex; flex-direction: column; gap: 2px; max-height: 40vh; overflow-y: auto; }
+.shell-coach .ct-cand {
+  position: relative; min-height: 60px; padding: 0 12px; border-radius: 16px; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+}
+.shell-coach .ct-cand input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.shell-coach .ct-cand:has(input:checked) { background: var(--ab-green-light); }
+.shell-coach .ct-cand:has(input:focus-visible) { outline: 2px solid var(--ab-green); }
+.shell-coach .ct-cand__av {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ab-bg); color: var(--ab-green-dark); font-size: 13px; font-weight: 700;
+}
+.shell-coach .ct-cand:has(input:checked) .ct-cand__av { background: var(--ab-green); color: var(--ab-surface); }
+.shell-coach .ct-cand__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.shell-coach .ct-cand__name { font-size: 15px; font-weight: 600; }
+.shell-coach .ct-cand__sub { font-size: 13px; color: var(--ab-text-2); }
+.shell-coach .ct-cand__dot {
+  width: 22px; height: 22px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ab-line-2);
+}
+.shell-coach .ct-cand:has(input:checked) .ct-cand__dot { border: 7px solid var(--ab-green); }
+
+/* «Напомнить» (C1-remind): подтверждение и итог */
+.shell-coach .ct-remind__intro { margin-top: -4px; font-size: 15px; line-height: 1.45; color: var(--ab-text-4); }
+.shell-coach .ct-remind__names { display: flex; flex-wrap: wrap; gap: 6px; }
+.shell-coach .ct-remind__name {
+  height: 32px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center;
+  background: var(--ab-peach); color: var(--ab-peach-dark); font-size: 13px; font-weight: 600;
+}
+.shell-coach .ct-remind__sample { display: flex; flex-direction: column; gap: 6px; }
+.shell-coach .ct-remind__cap { font-size: 13px; font-weight: 600; color: var(--ab-text-2); }
+.shell-coach .ct-remind__bubble {
+  padding: 12px 14px; border-radius: 18px 18px 18px 6px; background: var(--ab-bg); font-size: 15px; line-height: 1.45;
+}
+.shell-coach .ct-remind__small { font-size: 12px; color: var(--ab-text-2); }
+.shell-coach .ct-remind__actions { margin-top: 4px; display: flex; gap: 8px; }
+.shell-coach .ct-remind__actions .ct-cta { flex: 1; width: auto; }
+.shell-coach .ct-remind__cancel {
+  min-height: 56px; padding: 0 20px; border: 0; border-radius: 18px; cursor: pointer;
+  background: var(--ab-bg); color: var(--ab-ink); font-size: 16px; font-weight: 700;
+}
+.shell-coach .ct-done { padding: 16px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.shell-coach .ct-done__mark {
+  width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ab-green); color: var(--ab-surface);
+}
+.shell-coach .ct-done__title { font-family: var(--ab-display); font-weight: 700; font-size: 20px; }
+.shell-coach .ct-done__text { font-size: 15px; line-height: 1.45; color: var(--ab-text-4); }
+.shell-coach .ct-done .ct-cta { margin-top: 8px; }
+
+/* день без окон (C1-empty-day) */
+.shell-coach .ct-empty__icon {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ab-bg); color: var(--ab-text-2);
+}
+.shell-coach .ct-empty__text { font-size: 14px; line-height: 1.45; color: var(--ab-text-2); }
+.shell-coach .ct-empty__btn { margin-top: 6px; }
+.shell-coach .ct-empty__back {
+  min-height: var(--tap); display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--ab-green-dark);
+}
+
+/* «Все записи» (W-all) */
+.shell-coach .cw { display: flex; flex-direction: column; gap: 6px; }
+.shell-coach .cw-nav {
+  margin: 0 -4px; padding: 4px; border-radius: 16px; background: var(--ab-bg);
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.shell-coach .cw-nav__btn {
+  width: var(--tap); height: 40px; flex-shrink: 0; border-radius: 12px; text-decoration: none;
+  display: grid; place-items: center; color: var(--ab-ink);
+}
+.shell-coach .cw-nav__btn:hover { background: var(--ab-line); color: var(--ab-ink); }
+.shell-coach .cw-nav__title { font-size: 15px; font-weight: 700; text-align: center; }
+.shell-coach .cw-day { padding-top: 10px; }
+.shell-coach .cw-day__head {
+  margin-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  font-size: 15px; font-weight: 700;
+}
+.shell-coach .cw-day__note { font-size: 13px; font-weight: 600; color: var(--ab-text-2); }
+.shell-coach .cw-day__note--today { color: var(--ab-green-dark); }
+.shell-coach .cw-row {
+  min-height: var(--tap); display: flex; align-items: center; gap: 12px; text-decoration: none;
+  border-bottom: 1px solid var(--ab-line); color: var(--ab-ink);
+}
+.shell-coach .cw-row:hover { color: var(--ab-ink); }
+.shell-coach .cw-row__t { width: 48px; flex-shrink: 0; font-family: var(--ab-display); font-weight: 700; font-size: 14px; }
+.shell-coach .cw-row__dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--ab-green); }
+.shell-coach .cw-row__dot--group { background: var(--ab-group-dot); }
+.shell-coach .cw-row__who { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.shell-coach .cw-row--free .cw-row__who { font-weight: 400; color: var(--ab-muted); }
+.shell-coach .cw-row__st { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--ab-group); }
+.shell-coach .cw-row__st--done { color: var(--ab-green-dark); }

@@ -54,7 +54,7 @@ def test_hw_reminder_waits_for_chosen_time(joined_long_ago, clock):
     clock(MON, time(20, 0))
     assert reminders.run(timeutil.now_local())["hw"] == 1
     note = Notification.objects.get(user=joined_long_ago, kind="hw_reminder")
-    assert note.text == "Пришлите домашку за понедельник до 23:59."
+    assert note.text == "Айгерим, напоминаю: пришлите видео домашки за сегодня до 23:59."
     assert note.link == "/homework/"
 
 

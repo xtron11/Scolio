@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 from typing import NamedTuple
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Max, Prefetch, Q
 from django.urls import reverse
 from django.utils import timezone
 
@@ -322,6 +322,26 @@ def move_targets_many(bookings, d: date) -> dict:
     return result
 
 
+MOVE_DAYS_AHEAD = 60  # как далеко ищем дни для «Другой день…»
+
+
+def move_days(booking, limit: int = 6) -> list:
+    """Сетка «Другой день…» (C1-move): ближайшие со следующего дня `limit` дней, на которые вообще созданы окна.
+    → [{"date", "slots_count"}], slots_count — окна, куда можно перенести эту запись (те же, что даёт
+    move_targets); 0 — день неактивен (окна есть, но не того типа, заняты или клиент уже записан)."""
+    today = timeutil.today()
+    start, end = today + timedelta(days=1), today + timedelta(days=MOVE_DAYS_AHEAD)
+    busy = set(Booking.objects.filter(client_id=booking.client_id, status=ACTIVE, date__range=(start, end))
+               .exclude(pk=booking.pk).values_list("date", flat=True))
+    count = defaultdict(int)
+    for s in (Slot.objects.filter(date__range=(start, end))
+              .annotate(active=Count("bookings", filter=Q(bookings__status=ACTIVE)))):
+        count[s.date] += 0
+        if s.kind == booking.slot.kind and s.pk != booking.slot_id and s.active < s.capacity and s.date not in busy:
+            count[s.date] += 1
+    return [{"date": d, "slots_count": count[d]} for d in sorted(count)[:limit]]
+
+
 def moved_text(old_slot, new_slot) -> str:
     """Текст «Тренировка перенесена» для клиента: «Пятница, 13 ноября: теперь в 15:00 вместо 13:00.»;
     на другой день — «Теперь пятница, 13 ноября, в 15:00 вместо четверг, 12 ноября, 13:00.»"""
@@ -480,6 +500,61 @@ def bookable_clients(slot) -> list:
                 .exclude(pk__in=busy).order_by("last_name", "first_name", "pk"))
 
 
+def bookable_slots_for(client, d: date) -> list:
+    """Окна типа клиента на день d, куда его можно записать: не началось, есть место, в этот день у него нет
+    другой записи. У окна — атрибут free_places. Пользуются C1-move (T04) и K-book (T05)."""
+    if d < timeutil.today() or _day_conflict(client, d) is not None:
+        return []
+    now = timeutil.now_local()
+    result = []
+    for s in (Slot.objects.filter(date=d, kind=client_kind(client))
+              .annotate(active=Count("bookings", filter=Q(bookings__status=ACTIVE)))):
+        if s.active < s.capacity and not slot_started(s, now):
+            s.free_places = s.capacity - s.active
+            result.append(s)
+    return result
+
+
+MISSED_LABEL_MIN = 2   # «N дня без ДЗ» — от скольких подряд пропущенных дней
+MISSED_LOOKBACK = 30
+
+
+def candidate_labels(clients, today: date) -> dict:
+    """{client.pk: подпись} для списка «+ Записать» (C1-assign): «записан на ср, 11 ноября» (ближайшая запись) →
+    «3 дня без ДЗ» (пропущено подряд до вчера) → «последняя тренировка — пт, 6 ноября» → «ещё не занимался»."""
+    from stats import services as stats_services  # stats импортирует schedule.services
+
+    clients = list(clients)
+    ids = [c.pk for c in clients]
+    upcoming: dict = {}
+    for cid, d in (Booking.objects.filter(client_id__in=ids, status=ACTIVE, date__gte=today)
+                   .order_by("date").values_list("client_id", "date")):
+        upcoming.setdefault(cid, d)
+    last = dict(Booking.objects.filter(client_id__in=ids, status=ACTIVE, date__lt=today).values("client_id")
+                .annotate(last=Max("date")).values_list("client_id", "last"))
+    days = stats_services._load(clients)
+    labels = {}
+    for c in clients:
+        if c.pk in upcoming:
+            labels[c.pk] = f"записан на {dates.day_when(upcoming[c.pk])}"
+            continue
+        missed, d = 0, today - timedelta(days=1)
+        while missed < MISSED_LOOKBACK and days[c.pk].status(d) == stats_services.MISSED:
+            missed += 1
+            d -= timedelta(days=1)
+        if missed >= MISSED_LABEL_MIN:
+            labels[c.pk] = f"{missed} {dates.plural(missed, 'день', 'дня', 'дней')} без ДЗ"
+        elif c.pk in last:
+            labels[c.pk] = f"последняя тренировка — {dates.day_when(last[c.pk])}"
+        else:
+            labels[c.pk] = verb(c, "ещё не занимался", "ещё не занималась")
+    return labels
+
+
+def candidate_label(client, today: date) -> str:
+    return candidate_labels([client], today)[client.pk]
+
+
 # ---------- расписание инструктора по дням ----------
 
 SHOWN_STATUSES = (ACTIVE, Booking.Status.CANCELLED_BY_COACH, Booking.Status.NO_SHOW)
@@ -498,8 +573,11 @@ def schedule_days(today: date) -> list:
              "people": people[d]} for d in days]
 
 
-def week_days(monday: date) -> list:
-    """Неделя Пн–Вс с monday: [{"date", "label" («Пн»), "people" — активных записей, "has_slots"}]."""
+def week_days(monday: date, detail: bool = False) -> list:
+    """Неделя Пн–Вс с monday: [{"date", "label" («Пн»), "people" — активных записей, "has_slots"}].
+    detail=True («Все записи», W-all) добавляет "slots" — окна дня по времени: {"slot", "start", "group",
+    "people" (активные клиенты), "no_show" (клиенты «Не пришёл»), "active_count", "free" (свободных мест),
+    "ended" (окно закончилось)}."""
     days = [monday + timedelta(days=i) for i in range(7)]
     people, with_slots = defaultdict(int), set()
     for d, n in (Slot.objects.filter(date__range=(days[0], days[-1])).values("date")
@@ -507,8 +585,25 @@ def week_days(monday: date) -> list:
                  .values_list("date", "people")):
         people[d] += n
         with_slots.add(d)
-    return [{"date": d, "label": dates.WEEKDAYS_SHORT[d.weekday()], "people": people[d], "has_slots": d in with_slots}
-            for d in days]
+    result = [{"date": d, "label": dates.WEEKDAYS_SHORT[d.weekday()], "people": people[d], "has_slots": d in with_slots}
+              for d in days]
+    if detail:
+        now = timeutil.now_local()
+        shown = (Booking.objects.filter(status__in=(ACTIVE, Booking.Status.NO_SHOW))
+                 .select_related("client").order_by("created_at", "pk"))
+        by_day = defaultdict(list)
+        for s in (Slot.objects.filter(date__range=(days[0], days[-1]))
+                  .prefetch_related(Prefetch("bookings", queryset=shown, to_attr="shown")).order_by("start_time")):
+            active = [b.client for b in s.shown if b.status == ACTIVE]
+            by_day[s.date].append({
+                "slot": s, "start": dates.hm(s.start_time), "group": s.kind == LessonType.GROUP,
+                "people": active, "no_show": [b.client for b in s.shown if b.status == Booking.Status.NO_SHOW],
+                "active_count": len(active), "free": s.capacity - len(active),
+                "ended": timeutil.local_dt(s.date, s.end_time) <= now,
+            })
+        for item in result:
+            item["slots"] = by_day[item["date"]]
+    return result
 
 
 def day_rows(d: date, now: datetime) -> list:

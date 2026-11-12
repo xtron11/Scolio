@@ -152,27 +152,31 @@ def test_move_to_other_day_via_targets_fragment(coach, client_user):
     tomorrow = slot(d=TUE, start=time(13))
     response = coach.get(reverse("coach_move_targets", args=[booking.pk]), {"day": TUE.isoformat()}, **HX)
     html = response.content.decode()
-    assert "13:00–14:00" in html and f'"slot": "{tomorrow.pk}"' in html
+    assert "13:00" in html and "1 место" in html and f'"slot": "{tomorrow.pk}"' in html
+    assert "Перенести на вт 10, 13:00" in html
     act(coach, booking, "move", slot=tomorrow.pk)
     booking.refresh_from_db()
     assert booking.date == TUE
 
 
-def test_move_targets_empty_day_message(coach, client_user):
+def test_move_targets_without_days_with_windows_says_so(coach, client_user):
     booking = book(client_user, slot())
-    response = coach.get(reverse("coach_move_targets", args=[booking.pk]), {"day": TUE.isoformat()}, **HX)
-    assert "нет подходящих окон" in response.content.decode()
+    response = coach.get(reverse("coach_move_targets", args=[booking.pk]), **HX)
+    html = response.content.decode()
+    assert "Ближайших дней с окнами пока нет" in html and "hx-post" not in html
 
 
-def test_add_client_lists_matching_unbooked_clients_and_books(coach, make_client):
+def test_add_client_opens_assign_sheet_with_matching_unbooked_clients_and_books(coach, make_client):
     fit = make_client(phone="+77010000001", first_name="Нурлан", last_name="Ахметов")
     make_client(phone="+77010000002", first_name="Групповая", last_name="Дана", lesson_type=LessonType.GROUP)
     busy = make_client(phone="+77010000003", first_name="Занят", last_name="Уже")
     book(busy, slot(start=time(11)))
     target = slot(start=time(15))
     html = coach.get(reverse("coach_today")).content.decode()
-    panel = html.split(f'id="add-{target.pk}"')[1].split("</div>")[0]
-    assert "Нурлан Ахметов" in panel and "Дана Групповая" not in panel and "Занят Уже" not in panel
+    assert f'hx-get="{reverse("coach_slot_assign", args=[target.pk])}"' in html and 'id="assign-body"' in html
+    sheet = coach.get(reverse("coach_slot_assign", args=[target.pk]), **HX).content.decode()
+    assert "Нурлан Ахметов" in sheet and "Дана Групповая" not in sheet and "Занят Уже" not in sheet
+    assert "Записать Нурлана на 15:00" in sheet
     response = coach.post(reverse("coach_slot_book", args=[target.pk]), {"client": fit.pk}, **HX)
     assert Booking.objects.filter(client=fit, slot=target, status="active").exists()
     assert toast(response) == DONE
@@ -180,8 +184,9 @@ def test_add_client_lists_matching_unbooked_clients_and_books(coach, make_client
 
 
 def test_add_client_without_candidates_message(coach):
-    slot()
-    assert "Нет свободных клиентов подходящего типа" in coach.get(reverse("coach_today")).content.decode()
+    target = slot()
+    sheet = coach.get(reverse("coach_slot_assign", args=[target.pk]), **HX).content.decode()
+    assert "Нет свободных клиентов подходящего типа" in sheet
 
 
 def test_full_slot_has_no_add_button(coach, client_user):
@@ -231,15 +236,46 @@ def test_not_submitted_bar_only_today(coach, make_client):
 def test_remind_all_sends_and_updates_panel(coach, make_client):
     users = [old_client(make_client, phone=f"+7701000030{i}") for i in range(3)]
     response = coach.post(reverse("coach_remind_all"), **HX)
-    assert toast(response) == "Напоминание отправлено 3 клиентам"
+    assert "HX-Trigger" not in response  # итог — в шторке «Напоминание отправлено», а не тост
     assert all(Notification.objects.filter(user=u, kind="hw_reminder").exists() for u in users)
     html = response.content.decode()
     assert "Напоминание отправлено 3 клиентам" in html and ">Напомнить<" not in html
+    assert "<h2" in html and "Напоминание отправлено</h2>" in html and "3 клиентам. Когда они загрузят видео" in html
+    assert "data-autoopen" in html
 
 
 def test_remind_all_singular(coach, make_client):
     old_client(make_client)
-    assert toast(coach.post(reverse("coach_remind_all"), **HX)) == "Напоминание отправлено 1 клиенту"
+    html = coach.post(reverse("coach_remind_all"), **HX).content.decode()
+    assert "Напоминание отправлено 1 клиенту" in html and "1 клиенту. Когда клиент загрузит видео" in html
+
+
+def test_remind_sheet_names_sample_and_button(coach, make_client):
+    for i, name in enumerate(["Карина", "Нурлан", "Арман", "Асель", "Руслан", "Мадина", "Дана", "Эльза"]):
+        old_client(make_client, phone=f"+7701000040{i}", first_name=name, last_name=f"Фамилия{i}")
+    html = coach.get(reverse("coach_today")).content.decode()
+    assert 'data-sheet-open="remind-sheet"' in html and 'id="remind-sheet"' in html
+    assert "8 клиентов ещё не прислали видео за сегодня. У кого сегодня тренировка — тем не напоминаем." in html
+    assert ">Карина<" in html and ">ещё 2<" in html and ">Дана<" not in html
+    assert "Карина, напоминаю: пришлите видео домашки за сегодня до 23:59." in html
+    assert "Отправить 8 клиентам" in html and "data-autoopen" not in html
+
+
+def test_remind_each_gets_own_name(coach, make_client):
+    a = old_client(make_client, phone="+77010000501", first_name="Карина")
+    b = old_client(make_client, phone="+77010000502", first_name="Нурлан")
+    coach.post(reverse("coach_remind_all"), **HX)
+    assert Notification.objects.get(user=a, kind="hw_reminder").text.startswith("Карина, напоминаю")
+    assert Notification.objects.get(user=b, kind="hw_reminder").text.startswith("Нурлан, напоминаю")
+
+
+def test_remind_sheet_counts_only_not_yet_reminded(coach, make_client):
+    first = old_client(make_client, phone="+77010000511", first_name="Карина")
+    coach.post(reverse("coach_remind_all"), **HX)
+    old_client(make_client, phone="+77010000512", first_name="Нурлан")
+    html = coach.get(reverse("coach_today")).content.decode()
+    assert "1 клиент ещё не прислал видео" in html and "Отправить 1 клиенту" in html
+    assert first.first_name not in html.split('id="remind-sheet"')[1].split("</section>")[0]
 
 
 # ---------- F1: число запросов не растёт с числом клиентов ----------

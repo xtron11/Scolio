@@ -69,21 +69,20 @@ def test_new_windows_text_lists_days_that_are_not_consecutive(make_client):
     assert text_of(client, "slots_opened") == "Открыта запись на 10, 12 ноября."
 
 
-def test_homework_reminder_names_the_weekday(make_client, telegram_log):
-    client = make_client(telegram_chat_id=77)
+def test_homework_reminder_addresses_client_by_name(make_client, telegram_log):
+    client = make_client(telegram_chat_id=77, first_name="Карина")
     client.date_joined = timeutil.local_dt(date(2026, 10, 1), time(9, 0))
     client.save()
     reminders.remind_all_now()
     n = Notification.objects.get(user=client, kind="hw_reminder")
-    assert n.text == "Пришлите домашку за понедельник до 23:59."
+    assert n.text == "Карина, напоминаю: пришлите видео домашки за сегодня до 23:59."
     assert [t for _, t in telegram_log][0].startswith(n.text)  # в Telegram тот же текст (+ ссылка)
 
 
-@pytest.mark.parametrize("d, word", [(date(2026, 11, 10), "вторник"), (date(2026, 11, 11), "среду"),
-                                      (date(2026, 11, 13), "пятницу"), (date(2026, 11, 14), "субботу"),
-                                      (date(2026, 11, 15), "воскресенье")])
-def test_homework_reminder_weekday_is_accusative_without_preposition(d, word):
-    assert reminders.hw_text(d) == f"Пришлите домашку за {word} до 23:59."
+def test_homework_reminder_without_first_name():
+    from types import SimpleNamespace
+    assert (reminders.hw_reminder_text(SimpleNamespace(first_name=""))
+            == "Напоминаю: пришлите видео домашки за сегодня до 23:59.")
 
 
 def test_checked_text_with_note_quotes_start_of_note(make_client, coach_user, telegram_log):

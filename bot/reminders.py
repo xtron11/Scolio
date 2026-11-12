@@ -34,21 +34,27 @@ def reminded_today_ids(today) -> set:
                .values_list("user_id", flat=True))
 
 
-def hw_text(today) -> str:
-    """«Пришлите домашку за воскресенье до 23:59.» — день недели в винительном падеже, без предлога."""
-    weekday = dates.weekday_acc(today).split(" ", 1)[1]
-    return f"Пришлите домашку за {weekday} до 23:59."
+def hw_reminder_text(client) -> str:
+    """«Карина, напоминаю: пришлите видео домашки за сегодня до 23:59.» — у каждого своё имя (C1-remind)."""
+    name = (client.first_name or "").strip()
+    head = f"{name}, напоминаю" if name else "Напоминаю"
+    return f"{head}: пришлите видео домашки за сегодня до 23:59."
+
+
+def remind_targets(today) -> list:
+    """Кому «Напомнить» отправит сейчас: ДЗ нужно, не сдали и сегодня ещё не напоминали."""
+    reminded = reminded_today_ids(today)
+    return [c for c in hw_pending_clients(today) if c.pk not in reminded]
 
 
 def _send_hw(client) -> None:
-    notify(client, Notification.Kind.HW_REMINDER, hw_text(timeutil.today()), reverse("client_homework"))
+    notify(client, Notification.Kind.HW_REMINDER, hw_reminder_text(client), reverse("client_homework"))
 
 
 def remind_all_now() -> int:
-    """Кнопка инструктора: hw_reminder каждому, кто сегодня ещё не сдал (и кому ДЗ нужно) и кому сегодня не напоминали."""
-    today = timeutil.today()
-    reminded = reminded_today_ids(today)
-    clients = [c for c in hw_pending_clients(today) if c.pk not in reminded]
+    """Кнопка инструктора: hw_reminder со своим именем каждому, кто сегодня ещё не сдал (и кому ДЗ нужно)
+    и кому сегодня не напоминали."""
+    clients = remind_targets(timeutil.today())
     for client in clients:
         _send_hw(client)
     return len(clients)

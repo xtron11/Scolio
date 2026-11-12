@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 from accounts.decorators import client_required, coach_required
 from accounts.models import LessonType
 from core import timeutil
-from core.grammar import verb
+from core.grammar import accusative_name, verb
 from core.htmx import hx_toast
 from bot import reminders
 from notifications.services import log_action
@@ -444,6 +444,10 @@ def _today_context(request, day=None):
         "now_row": None if current is None else rows[current],
         "rows_after": [] if current is None else rows[current + 1:],
     }
+    if not rows:
+        word = "сегодня" if day == today else dates.weekday_acc(day).split(" ", 1)[1]
+        ctx.update({"empty_word": word,
+                    "create_url": f"{reverse('coach_create_slots')}?{urlencode({'day': day.isoformat()})}"})
     if day == today:
         kpis = stats_services.coach_today_kpis()
         waiting = reminders.hw_pending_clients(today)
@@ -453,13 +457,42 @@ def _today_context(request, day=None):
             "hw_required": kpis["hw_required"], "hw_done": kpis["hw_done"], "waiting_count": n,
             "all_reminded": bool(waiting) and all(c.pk in reminded for c in waiting),
             "reminded_label": _reminded_text(n),
+            "remind": _remind_sheet([c for c in waiting if c.pk not in reminded]),
         })
     return ctx
 
 
-def render_today_body(request, toast=None):
+REMIND_NAMES = 6  # сколько имён в шторке «Напомнить», остальные — «ещё N»
+
+
+def _remind_sheet(targets):
+    """Шторка «Напомнить о домашке» (C1-remind): сколько клиентов, имена, пример текста, подпись кнопки."""
+    n = len(targets)
+    if not n:
+        return None
+    one = n % 10 == 1 and n % 100 != 11
+    names = [c.first_name for c in targets[:REMIND_NAMES]]
+    if n > REMIND_NAMES:
+        names.append(f"ещё {n - REMIND_NAMES}")
+    return {
+        "count": n, "names": names, "sample": reminders.hw_reminder_text(targets[0]),
+        "intro": (f"{n} {dates.plural(n, 'клиент', 'клиента', 'клиентов')} ещё {'не прислал' if one else 'не прислали'} "
+                  "видео за сегодня. У кого сегодня тренировка — тем не напоминаем."),
+        "button": f"Отправить {n} {dates.plural(n, 'клиенту', 'клиентам', 'клиентам')}",
+    }
+
+
+def _remind_done(sent):
+    one = sent % 10 == 1 and sent % 100 != 11
+    who = f"{sent} {dates.plural(sent, 'клиенту', 'клиентам', 'клиентам')}"
+    tail = ("Когда клиент загрузит видео, вы увидите его в «Проверке ДЗ»." if one
+            else "Когда они загрузят видео, вы увидите их в «Проверке ДЗ».")
+    return {"text": f"{who}. {tail}"}
+
+
+def render_today_body(request, toast=None, **extra):
     day = _view_day(request, timeutil.today())
-    response = render(request, "schedule/partials/today_body.html", _today_context(request, day))
+    response = render(request, "schedule/partials/today_body.html", {**_today_context(request, day), **extra})
     return hx_toast(response, toast) if toast else response
 
 
@@ -580,32 +613,157 @@ def coach_slot_book(request, slot_id):
     return _today_response(request, DONE_TOAST)
 
 
+def _move_context(booking, raw_day, raw_slot):
+    """Шторка «Перенести» (C1-move): сетка дней, время выбранного дня, подпись кнопки."""
+    today = timeutil.today()
+    old = booking.slot
+    days = []
+    for item in services.move_days(booking):
+        d, n = item["date"], item["slots_count"]
+        days.append({"date": d, "iso": d.isoformat(), "wd": dates.WEEKDAYS_SHORT[d.weekday()], "n": d.day,
+                     "count": f"{n} окн." if n else "нет", "off": not n,
+                     "aria": dates.day_full(d).lower() + ("" if n else ", нет свободных окон")})
+    chosen = _parse_date(raw_day)
+    active = [d for d in days if not d["off"]]
+    selected = next((d for d in active if d["date"] == chosen), active[0] if active else None)
+    slots, slot = [], None
+    if selected is not None:
+        for t in services.move_targets(booking, selected["date"]):
+            places = t.capacity - t.bookings.filter(status=Booking.Status.ACTIVE).count()
+            slots.append({"slot": t, "time": dates.hm(t.start_time), "pk": t.pk,
+                          "free": f"{places} {dates.plural(places, 'место', 'места', 'мест')}"})
+        slot = next((x for x in slots if x["pk"] == _int(raw_slot)), slots[0] if slots else None)
+    for d in days:
+        d["selected"] = selected is not None and d["date"] == selected["date"]
+    for x in slots:
+        x["selected"] = slot is not None and x is slot
+    when = "сегодня" if old.date == today else dates.day_when(old.date)
+    kind = "группа" if old.kind == "group" else "индивидуальная"
+    label = ""
+    if selected is not None and slot is not None:
+        label = (f"Перенести на {dates.WEEKDAYS_SHORT[selected['date'].weekday()].lower()} "
+                 f"{selected['date'].day}, {slot['time']}")
+    return {"booking": booking, "name_acc": accusative_name(booking.client), "first_name": booking.client.first_name,
+            "current": f"Сейчас: {when}, {dates.hm(old.start_time)} · {kind}",
+            "days_hint": "свободные места в группе" if old.kind == "group" else "свободные окна",
+            "days": days, "slots": slots, "slot": slot, "cta": label}
+
+
 @coach_required
 @require_GET
 def coach_move_targets(request, pk):
-    """«Другой день…»: окна выбранного дня, куда можно перенести запись (HTMX-фрагмент)."""
+    """«Другой день…» (C1-move): шторка с сеткой дней и времени (HTMX-фрагмент #move-body).
+    ?day=YYYY-MM-DD и ?slot=<id> — выбранные день и окно; без них — первый день с окнами и первое окно."""
     booking = get_object_or_404(Booking.objects.select_related("slot", "client"), pk=pk,
                                 status=Booking.Status.ACTIVE)
-    day = _parse_date(request.GET.get("day"))
-    targets = []
-    if day is not None:
-        targets = [{"slot": s, "label": dates.time_range(s.start_time, s.end_time)}
-                   for s in services.move_targets(booking, day)]
-    return render(request, "schedule/partials/move_targets.html",
-                  {"booking": booking, "targets": targets, "day_label": dates.day_short(day) if day else ""})
+    return render(request, "schedule/partials/move_sheet.html",
+                  _move_context(booking, request.GET.get("day"), request.GET.get("slot")))
+
+
+def _assign_context(slot, q=""):
+    """Шторка «Записать на 14:00» (C1-assign): подходящие клиенты с подписями; q — поиск по имени, фамилии, телефону."""
+    today = timeutil.today()
+    group = slot.kind == "group"
+    can_add = not services.slot_started(slot) and slot.bookings.filter(
+        status=Booking.Status.ACTIVE).count() < slot.capacity
+    clients = services.bookable_clients(slot) if can_add else []
+    q = (q or "").strip().lower()
+    if q:
+        digits = "".join(ch for ch in q if ch.isdigit())
+        clients = [c for c in clients if q in f"{c.first_name} {c.last_name} {c.last_name} {c.first_name}".lower()
+                   or (digits and digits in c.phone)]
+    labels = services.candidate_labels(clients, today)
+    items = [{"client": c, "label": labels[c.pk], "acc": accusative_name(c), "first": c.first_name} for c in clients]
+    when = "сегодня" if slot.date == today else "в этот день"
+    return {"slot": slot, "time": dates.hm(slot.start_time), "items": items, "q": q, "can_add": can_add,
+            "sub": f"{'Сегодня' if slot.date == today else dates.day_short(slot.date)} · "
+                   f"{'группа' if group else 'индивидуальная'}",
+            "hint": f"{'Клиенты группы' if group else 'Индивидуальные клиенты'}, свободные {when}"}
+
+
+@coach_required
+@require_GET
+def coach_slot_assign(request, slot_id):
+    """«+ Записать» (C1-assign): шторка выбора клиента; поиск (?q=, HX-Target=assign-results) обновляет только список."""
+    slot = get_object_or_404(Slot, pk=slot_id)
+    template = ("schedule/partials/assign_results.html" if request.headers.get("HX-Target") == "assign-results"
+                else "schedule/partials/assign_sheet.html")
+    return render(request, template, {**_assign_context(slot, request.GET.get("q")),
+                                      "day_iso": _view_day(request, timeutil.today()).isoformat()})
 
 
 @coach_required
 @require_POST
 def coach_remind_all(request):
+    """«Отправить N клиентам» в шторке «Напомнить»: каждому — текст со своим именем; итог — «Напоминание отправлено»."""
     sent = reminders.remind_all_now()
     if sent:
         log_action(f"отправили напоминание о ДЗ {sent} {dates.plural(sent, 'клиенту', 'клиентам', 'клиентам')}")
     text = _reminded_text(sent)
     if _is_htmx(request):
+        if sent:
+            return render_today_body(request, remind_done=_remind_done(sent))
         return render_today_body(request, text)
     messages.success(request, text)
     return redirect("coach_today")
+
+
+# ---------- инструктор: «Все записи» (W-all) ----------
+
+def _week_label(monday):
+    sunday = monday + timedelta(days=6)
+    if monday.month == sunday.month:
+        return f"{monday.day} – {dates.day_month(sunday)}"
+    return f"{dates.day_month(monday)} – {dates.day_month(sunday)}"
+
+
+def _week_row(item, href):
+    """Строка окна: время, цвет типа, имена («свободно»), статус — «пришла» у закончившегося, «1 место» у группы."""
+    people = item["people"]
+    if people:
+        who = ", ".join(c.display_name for c in people)
+    elif item["ended"] and item["no_show"]:
+        who = ", ".join(c.display_name for c in item["no_show"])
+    else:
+        who = "свободно"
+    status = ""
+    if people and item["ended"]:
+        status = "пришли" if len(people) > 1 else verb(people[0], "пришёл", "пришла")
+    elif not people and item["ended"] and item["no_show"]:
+        status = verb(item["no_show"][0], "не пришёл", "не пришла")
+    elif people and item["group"] and item["free"] > 0:
+        status = f"{item['free']} {dates.plural(item['free'], 'место', 'места', 'мест')}"
+    return {"href": href, "start": item["start"], "group": item["group"], "who": who, "free": not people,
+            "status": status, "done": item["ended"] and bool(people)}
+
+
+@coach_required
+@require_GET
+def coach_week(request):
+    """«Все записи»: неделя Пн–Вс (?start=YYYY-MM-DD — любая дата недели), окна по дням; окно открывает свой день.
+    Дни прошлых недель «Сегодня» не открывает, поэтому их строки — без ссылки."""
+    today = timeutil.today()
+    monday = _monday(_parse_date(request.GET.get("start")) or today)
+    days, total = [], 0
+    for item in services.week_days(monday, detail=True):
+        d = item["date"]
+        total += item["people"]
+        link = f"{reverse('coach_today')}?day={d.isoformat()}" if d >= _monday(today) else ""
+        if not item["has_slots"]:
+            note = "окон нет"
+        elif d == today:
+            note = f"сегодня · {item['people']} чел"
+        else:
+            note = f"{item['people']} чел"
+        days.append({"label": dates.day_short(d), "note": note, "is_today": d == today,
+                     "rows": [_week_row(r, link) for r in item["slots"]]})
+    nav = reverse("coach_week")
+    return render(request, "schedule/coach_week.html", {
+        "active_tab": "coach_today", "days": days,
+        "title": f"{_week_label(monday)} · {total} {dates.plural(total, 'запись', 'записи', 'записей')}",
+        "prev_url": f"{nav}?start={(monday - timedelta(days=7)).isoformat()}",
+        "next_url": f"{nav}?start={(monday + timedelta(days=7)).isoformat()}",
+    })
 
 
 # ---------- инструктор: «Создать запись» ----------

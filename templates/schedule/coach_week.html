@@ -1,0 +1,27 @@
+{% extends "coach/base.html" %}
+{% block title %}Все записи · Scolio{% endblock %}
+{% block topbar %}{% url 'coach_today' as back_url %}{% include "components/back_header.html" with href=back_url label="Назад на главную" title="Все записи" %}{% endblock %}
+{% comment %}«Все записи» (доска W-all): неделя Пн–Вс со стрелками, окна по дням; нажатие на окно открывает его день.
+Контекст — schedule.views.coach_week.{% endcomment %}
+{% block content %}
+<div class="cw">
+  <div class="cw-nav">
+    <a class="cw-nav__btn" href="{{ prev_url }}" aria-label="Прошлая неделя"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="cw-nav__title">{{ title }}</span>
+    <a class="cw-nav__btn" href="{{ next_url }}" aria-label="Следующая неделя"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  </div>
+  {% for d in days %}
+    <section class="cw-day">
+      <h2 class="cw-day__head"><span>{{ d.label }}</span><span class="cw-day__note{% if d.is_today %} cw-day__note--today{% endif %}">{{ d.note }}</span></h2>
+      {% for r in d.rows %}
+        <a class="cw-row{% if r.free %} cw-row--free{% endif %}"{% if r.href %} href="{{ r.href }}"{% endif %}>
+          <span class="cw-row__t">{{ r.start }}</span>
+          <span class="cw-row__dot{% if r.group %} cw-row__dot--group{% endif %}" role="img" aria-label="{% if r.group %}группа{% else %}индивидуальная{% endif %}"></span>
+          <span class="cw-row__who">{{ r.who }}</span>
+          {% if r.status %}<span class="cw-row__st{% if r.done %} cw-row__st--done{% endif %}">{{ r.status }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}
