@@ -1,74 +1,67 @@
 window.STATE =
 {
   "version": 2,
-  "slug": "client-redesign",
-  "dir": "2026-11-11-client-redesign",
-  "title": "Scolio — новый дизайн клиентской части и тесты работоспособности",
+  "slug": "design-v4",
+  "dir": "2026-11-12-design-v4--wip",
+  "title": "Scolio — макет целиком: состояния клиентки и экраны инструктора",
   "mode": "semi",
   "depth": "normal",
-  "tier": "T2",
-  "briefFile": "2026-11-11-brief.md",
+  "tier": "T3",
+  "briefFile": "2026-11-12-brief.md",
   "memoryFile": "AGENTS.md",
   "memoryOwner": "autopilot",
   "skillDir": "C:/Users/xtron/.claude/skills/autopilot",
-  "baseCommit": "d62fdc9",
-  "startedAt": "2026-11-11T03:12:53+05:00",
-  "updatedAt": "2026-11-12T02:00:50+05:00",
-  "finishedAt": "2026-11-12T02:00:50+05:00",
+  "baseCommit": null,
+  "startedAt": "2026-11-12T16:22:03+05:00",
+  "updatedAt": "2026-11-12T16:42:37+05:00",
+  "finishedAt": null,
   "stages": [
     {
       "id": "preflight",
       "status": "done",
-      "startedAt": "2026-11-11T03:12:53+05:00",
-      "finishedAt": "2026-11-11T03:13:18+05:00"
+      "startedAt": "2026-11-12T16:22:03+05:00",
+      "finishedAt": "2026-11-12T16:22:19+05:00"
     },
     {
       "id": "manifest",
       "status": "done",
-      "startedAt": "2026-11-11T03:13:18+05:00",
-      "finishedAt": "2026-11-11T03:16:31+05:00"
+      "startedAt": "2026-11-12T16:22:19+05:00",
+      "finishedAt": "2026-11-12T16:23:18+05:00"
     },
     {
       "id": "briefing",
       "status": "done",
-      "startedAt": "2026-11-11T03:16:31+05:00",
-      "finishedAt": "2026-11-11T10:30:04+05:00"
+      "startedAt": "2026-11-12T16:23:18+05:00",
+      "finishedAt": "2026-11-12T16:28:45+05:00"
     },
     {
       "id": "spec",
       "status": "done",
-      "startedAt": "2026-11-11T10:30:04+05:00",
-      "finishedAt": "2026-11-11T10:41:14+05:00"
+      "startedAt": "2026-11-12T16:28:45+05:00",
+      "finishedAt": "2026-11-12T16:42:36+05:00"
     },
     {
       "id": "plan",
-      "status": "done",
-      "startedAt": "2026-11-11T10:41:14+05:00",
-      "finishedAt": "2026-11-11T10:42:19+05:00"
+      "status": "active",
+      "startedAt": "2026-11-12T16:42:36+05:00"
     },
     {
       "id": "build",
-      "status": "done",
-      "startedAt": "2026-11-11T10:42:19+05:00",
-      "finishedAt": "2026-11-11T11:37:53+05:00"
+      "status": "pending"
     },
     {
       "id": "review",
-      "status": "done",
-      "startedAt": "2026-11-11T11:37:53+05:00",
-      "finishedAt": "2026-11-11T11:48:31+05:00"
+      "status": "pending"
     },
     {
       "id": "final",
-      "status": "done",
-      "startedAt": "2026-11-11T11:48:31+05:00",
-      "finishedAt": "2026-11-12T02:00:50+05:00"
+      "status": "pending"
     }
   ],
   "requirements": {
-    "total": 19,
-    "done": 19,
-    "inTicket": 0,
+    "total": 56,
+    "done": 0,
+    "inTicket": 56,
     "inSpec": 0,
     "placeholder": 0,
     "deferred": 0,
@@ -77,274 +70,339 @@ window.STATE =
   "tickets": [
     {
       "id": "01",
-      "title": "Новая оболочка клиентки, вход и общие помощники",
+      "title": "Клиентка: вход, Главная в обычный день, состояния Домашек",
       "requirements": [
         "R01",
-        "R01.1",
-        "R01.2",
+        "R02",
         "R03",
-        "R03.1",
-        "R18i",
-        "R19i",
-        "R17i"
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R20",
+        "R23",
+        "R53i"
       ],
       "blockedBy": [],
       "wave": 1,
       "zone": [
-        "templates/base.html",
-        "templates/client/base.html",
-        "templates/components/",
-        "templates/accounts/",
+        "templates/accounts/login.html",
         "accounts/views.py",
-        "accounts/urls.py",
-        "accounts/decorators.py",
-        "core/grammar.py",
-        "schedule/dates.py",
-        "homework/services.py",
-        "homework/templatetags/",
-        "stats/services.py",
+        "accounts/forms.py",
+        "templates/client/",
+        "accounts/views.client_home",
+        "day_card",
+        "templates/homework/",
+        "homework/views.py",
+        "static/js/homework.js",
+        "static/js/accounts.js",
         "static/css/app.css",
-        "tests/"
+        "tests/e2e/test_client.py"
       ],
-      "review": "да — фундамент",
+      "review": "да — вход",
       "model": "сильная",
-      "status": "done",
-      "startedAt": "2026-11-11T10:42:33+05:00",
-      "finishedAt": "2026-11-11T10:57:42+05:00",
+      "status": "pending",
       "retries": 0,
-      "repairs": 1,
-      "repairFindings": [
-        "dative_name: женские имена на согласную без изменений"
-      ],
-      "tests": {
-        "passed": 638,
-        "failed": 0
-      },
-      "commit": "cc94924"
+      "repairs": 0
     },
     {
       "id": "02",
-      "title": "Запись, Вся неделя, Мои записи и Главная целиком",
+      "title": "Клиентка: состояния Записи, выбор периода, сверка остальных экранов",
       "requirements": [
         "R02",
         "R03",
-        "R03.2",
-        "R03.3",
-        "R03.4",
-        "R04",
-        "R04.1",
-        "R04.2",
-        "R05",
-        "R06",
-        "R07",
-        "R07.1",
-        "R07.2"
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R21",
+        "R22",
+        "R24",
+        "R25",
+        "R26"
       ],
       "blockedBy": [
         "01"
       ],
       "wave": 2,
       "zone": [
-        "schedule/",
         "templates/schedule/",
-        "templates/accounts/home.html",
-        "accounts/views.py",
+        "schedule/views.py",
+        "schedule/services.py",
+        "nearest_free_day",
         "static/js/booking.js",
-        "static/css/app.css",
-        "tests/"
+        "templates/stats/",
+        "stats/views.client_progress",
+        "static/js/period.js",
+        "templates/notifications/",
+        "templates/accounts/",
+        "static/css/app.css"
       ],
       "review": "нет",
       "model": "обычная",
-      "status": "done",
-      "startedAt": "2026-11-11T10:54:13+05:00",
-      "finishedAt": "2026-11-11T11:04:29+05:00",
+      "status": "pending",
       "retries": 0,
-      "repairs": 0,
-      "tests": {
-        "passed": 679,
-        "failed": 0
-      },
-      "commit": "a195e8c"
+      "repairs": 0
     },
     {
       "id": "03",
-      "title": "Домашки, Прогресс и Уведомления",
+      "title": "Инструктор: новая оболочка, «Сегодня» и шторка окна",
       "requirements": [
-        "R02",
-        "R08",
-        "R09",
-        "R10",
-        "R10.1",
-        "R10.2"
+        "R01",
+        "R04",
+        "R05",
+        "R27",
+        "R28",
+        "G02",
+        "R53i",
+        "R54i"
       ],
       "blockedBy": [
         "02"
       ],
       "wave": 3,
       "zone": [
-        "homework/",
-        "templates/homework/",
-        "static/js/homework.js",
-        "stats/",
-        "templates/stats/",
-        "static/js/stats.js",
-        "notifications/",
-        "templates/notifications/",
-        "bot/reminders.py",
+        "templates/coach/base.html",
+        "templates/components/coach_nav.html",
+        "templates/coach/today.html",
+        "templates/schedule/partials/today_body.html",
+        "schedule/views.py",
         "schedule/services.py",
-        "static/css/app.css",
-        "tests/"
+        "coach_cancel",
+        "toggle_attended",
+        "mark_all_attended",
+        "week_days",
+        "homework_required*",
+        "schedule/models.py",
+        "hw_waived",
+        "schedule/urls.py",
+        "static/js/today.js",
+        "core/context_processors.py",
+        "static/css/app.css"
       ],
-      "review": "нет",
-      "model": "обычная",
-      "status": "done",
-      "startedAt": "2026-11-11T11:04:31+05:00",
-      "finishedAt": "2026-11-11T11:15:22+05:00",
+      "review": "да — фундамент",
+      "model": "сильная",
+      "status": "pending",
       "retries": 0,
-      "repairs": 0,
-      "tests": {
-        "passed": 705,
-        "failed": 0
-      },
-      "commit": "d072ae2"
+      "repairs": 0
     },
     {
       "id": "04",
-      "title": "Настройки, смена пароля, выход и своё время напоминания",
+      "title": "Инструктор: перенос, запись на окно, напоминание, день без окон, «Все записи»",
       "requirements": [
-        "R02",
-        "R11",
-        "R12",
-        "R13",
-        "R13.1",
-        "R14"
+        "R27",
+        "R29",
+        "R30",
+        "R31",
+        "R32",
+        "R33"
       ],
       "blockedBy": [
         "03"
       ],
       "wave": 4,
       "zone": [
-        "accounts/",
-        "templates/accounts/",
-        "templates/bot/",
-        "static/js/clock.js",
-        "static/js/accounts.js",
-        "static/css/app.css",
-        "tests/"
+        "templates/schedule/partials/",
+        "templates/schedule/coach_week.html",
+        "schedule/views.py",
+        "coach_move_targets",
+        "coach_slot_book",
+        "coach_remind_all",
+        "coach_week",
+        "schedule/services.py",
+        "move_days",
+        "bookable_slots_for",
+        "candidate_label",
+        "week_days",
+        "schedule/urls.py",
+        "bot/reminders.py",
+        "core/grammar.py",
+        "accusative_name",
+        "static/js/today.js",
+        "static/css/app.css"
       ],
-      "review": "да — пароли",
-      "model": "сильная",
-      "status": "done",
-      "startedAt": "2026-11-11T11:15:23+05:00",
-      "finishedAt": "2026-11-11T11:28:49+05:00",
+      "review": "нет",
+      "model": "обычная",
+      "status": "pending",
       "retries": 0,
-      "repairs": 0,
-      "tests": {
-        "passed": 724,
-        "failed": 0
-      },
-      "commit": "b988590"
+      "repairs": 0
     },
     {
       "id": "05",
-      "title": "Тесты работоспособности: Django-слой и браузер Playwright",
+      "title": "Инструктор: клиенты плитками, карточка, добавление и правка; статистика убрана",
       "requirements": [
-        "R15",
-        "R15.1",
-        "R15.2",
-        "R16i",
-        "R17i"
+        "R34",
+        "R35",
+        "R36",
+        "R37",
+        "R38",
+        "R39",
+        "G01",
+        "G02"
       ],
       "blockedBy": [
         "04"
       ],
       "wave": 5,
       "zone": [
-        "tests/test_smoke_pages.py",
-        "tests/test_flows.py",
-        "tests/e2e/",
-        "pytest.ini",
-        "requirements-e2e.txt"
+        "templates/coach/",
+        "accounts/views.py",
+        "accounts/services.py",
+        "change_lesson_type",
+        "accounts/forms.py",
+        "accounts/urls.py",
+        "stats/services.py",
+        "client_card",
+        "client_tiles",
+        "clients_table",
+        "stats/views.py",
+        "stats/urls.py",
+        "static/js/stats.js",
+        "static/js/accounts.js",
+        "static/css/app.css",
+        "core/seed_demo"
       ],
-      "review": "нет",
+      "review": "да — пароли",
       "model": "сильная",
-      "status": "done",
-      "startedAt": "2026-11-11T11:27:57+05:00",
-      "finishedAt": "2026-11-11T11:37:52+05:00",
+      "status": "pending",
       "retries": 0,
-      "repairs": 0,
-      "tests": {
-        "passed": 746,
-        "failed": 0
-      },
-      "commit": "36a3540"
+      "repairs": 0
     },
     {
-      "id": "F1",
-      "title": "Ремонт ветки по код-ревью",
+      "id": "06",
+      "title": "Инструктор: проверка ДЗ — очередь, одно видео, «Проверять подряд», проверенные",
       "requirements": [
-        "R02",
-        "R04",
-        "R05",
-        "R06"
+        "R40",
+        "R41",
+        "R42",
+        "R43"
       ],
-      "blockedBy": [],
+      "blockedBy": [
+        "05"
+      ],
       "wave": 6,
       "zone": [
-        "schedule/services.py",
-        "schedule/views.py",
-        "templates/schedule/partials/week_board.html",
+        "templates/homework/",
+        "homework/views.py",
+        "coach_review",
+        "coach_review_check",
+        "homework/services.py",
+        "checked_list",
+        "previous_note",
+        "static/js/review.js",
         "static/css/app.css",
-        "tests/"
-      ],
-      "review": "да — ремонт ветки",
-      "model": "сильная",
-      "status": "done",
-      "startedAt": "2026-11-11T11:45:02+05:00",
-      "finishedAt": "2026-11-11T11:48:31+05:00",
-      "retries": 0,
-      "repairs": 0,
-      "tests": {
-        "passed": 747,
-        "failed": 0
-      },
-      "commit": "b989480"
-    },
-    {
-      "id": "F2",
-      "title": "Шапка Уведомлений в одну строку, как в макете",
-      "requirements": [
-        "R10",
-        "R02"
-      ],
-      "blockedBy": [],
-      "wave": 7,
-      "zone": [
-        "templates/notifications/",
-        "static/css/app.css",
-        "tests/"
+        "tests/test_hw_review.py"
       ],
       "review": "нет",
       "model": "обычная",
-      "status": "done",
+      "status": "pending",
       "retries": 0,
-      "repairs": 1,
-      "startedAt": "2026-11-11T11:57:21+05:00",
-      "repairFindings": [
-        "заголовок Уведомлений наезжает на «Прочитать все» на 375 px"
+      "repairs": 0
+    },
+    {
+      "id": "07",
+      "title": "Инструктор: «Создать запись» одним экраном, редактор окна, шаблоны-наборы, «Готово»",
+      "requirements": [
+        "R49",
+        "R50",
+        "R51",
+        "R52"
       ],
-      "finishedAt": "2026-11-12T02:00:30+05:00",
-      "tests": {
-        "passed": 747,
-        "failed": 0
-      },
-      "commit": "58b8f30"
+      "blockedBy": [
+        "06"
+      ],
+      "wave": 7,
+      "zone": [
+        "templates/schedule/create_slots.html",
+        "schedule/views.py",
+        "coach_create_slots",
+        "coach_slots_preview",
+        "coach_slot_delete",
+        "coach_slots_done",
+        "schedule/services.py",
+        "save_template",
+        "schedule/models.py",
+        "TimeTemplate.windows",
+        "schedule/urls.py",
+        "static/js/slots.js",
+        "static/js/clock.js",
+        "static/css/app.css",
+        "tests/test_booking_pages.py"
+      ],
+      "review": "да — миграция данных",
+      "model": "сильная",
+      "status": "pending",
+      "retries": 0,
+      "repairs": 0
+    },
+    {
+      "id": "08",
+      "title": "Инструктор: уведомления, настройки, профиль, пароль, выход",
+      "requirements": [
+        "R44",
+        "R45",
+        "R46",
+        "R47",
+        "R48",
+        "G02"
+      ],
+      "blockedBy": [
+        "07"
+      ],
+      "wave": 8,
+      "zone": [
+        "templates/notifications/",
+        "notifications/views.py",
+        "notifications/display.py",
+        "coach_row",
+        "templates/accounts/coach_settings.html",
+        "accounts/views.py",
+        "accounts/forms.py",
+        "accounts/urls.py",
+        "static/js/notifications.js",
+        "static/css/app.css"
+      ],
+      "review": "да — пароли",
+      "model": "обычная",
+      "status": "pending",
+      "retries": 0,
+      "repairs": 0
+    },
+    {
+      "id": "09",
+      "title": "Сквозная проверка в браузере обеих ролей и уборка",
+      "requirements": [
+        "R01",
+        "R53i"
+      ],
+      "blockedBy": [
+        "08"
+      ],
+      "wave": 9,
+      "zone": [
+        "tests/e2e/",
+        "static/css/app.css",
+        "templates/coach/placeholder.html",
+        "templates/client/placeholder.html",
+        "core/",
+        "seed_demo",
+        "tests/test_seed_demo.py"
+      ],
+      "review": "нет",
+      "model": "обычная",
+      "status": "pending",
+      "retries": 0,
+      "repairs": 0
     }
   ],
-  "tests": {
-    "passed": 754,
-    "failed": 0
-  },
+  "tests": null,
   "debt": {
     "placeholders": [],
     "assumptions": [],
@@ -352,590 +410,409 @@ window.STATE =
   },
   "additions": [],
   "coverage": {
-    "found": 10,
-    "fixed": 10,
+    "found": 16,
+    "fixed": 16,
     "deferred": 0,
     "items": []
   },
-  "concerns": [
-    "T01: карточка дня — состояния «ДЗ сдано»/«ДЗ нужно» сделаны без макета (решение по спеке)",
-    "static/css/app.css:396 .auth__card .logo__name — осиротело после нового входа",
-    "templates/client/base.html:9 — aria-current на «Закрыть настройки» (ссылка на /home/), закреплено test_c01_shell",
-    "unread_badge.html:4 — «1 новых» без согласования числа",
-    "unread_badge.html:4 — OOB всегда ставит aria-current",
-    "T02: баннер ДЗ убран с «Записи» (нет в макете 07)",
-    "T02: подпись плашки «60 мин · отменить нельзя» для сегодняшнего окна — без макета",
-    "T02: стрелки недель — круглые кнопки у месяца, в макете их нет",
-    "T02: на «Вся неделя» первый билет не тёмный, а в макете 01 тёмный",
-    "T03: убраны с Домашек плитки серии и «ждут проверки», с Прогресса легенда календаря — нет в макете",
-    "T03: «Отменить» загрузки не проверялась в браузере",
-    "T03: на узком экране «Прочитать все» и «Очистить» переносятся под заголовок",
-    "T04: переключатель Telegram в настройках клиентки виден только при подключённом боте",
-    "T04: у строки «Написать инструктору» аватар инструктора — в макете его нет",
-    "T04: убраны подсказки без макета («Можно держать до 3 вариантов…», «Аккаунт создан», «Имя и телефон меняет инструктор»)",
-    "accounts/forms.py:152 — ошибки общих валидаторов Django повешены на поле повтора и прячутся JS при вводе",
-    "accounts/views.py:241 — запасная подсказка без инструктора придумана, нет в макете",
-    "accounts/views.py:250 — подбор текущего пароля не ограничен (как и вход — известный баг)"
-  ],
-  "blind": {
-    "checked": 19,
-    "matched": 18,
-    "mismatches": [
-      "R10 — Уведомления: «Прочитать все» на телефоне уходит под заголовок, а в макете справа от него"
-    ]
-  },
+  "concerns": [],
+  "blind": null,
   "beats": [
-    "2026-11-11T03:12:53+05:00",
-    "2026-11-11T03:13:18+05:00",
-    "2026-11-11T03:16:23+05:00",
-    "2026-11-11T03:16:31+05:00",
-    "2026-11-11T03:16:44+05:00",
-    "2026-11-11T10:30:04+05:00",
-    "2026-11-11T10:40:07+05:00",
-    "2026-11-11T10:41:14+05:00",
-    "2026-11-11T10:42:05+05:00",
-    "2026-11-11T10:42:06+05:00",
-    "2026-11-11T10:42:15+05:00",
-    "2026-11-11T10:42:19+05:00",
-    "2026-11-11T10:42:33+05:00",
-    "2026-11-11T10:53:51+05:00",
-    "2026-11-11T10:53:52+05:00",
-    "2026-11-11T10:54:13+05:00",
-    "2026-11-11T10:56:29+05:00",
-    "2026-11-11T10:57:42+05:00",
-    "2026-11-11T11:04:29+05:00",
-    "2026-11-11T11:04:30+05:00",
-    "2026-11-11T11:04:31+05:00",
-    "2026-11-11T11:15:22+05:00",
-    "2026-11-11T11:15:23+05:00",
-    "2026-11-11T11:27:55+05:00",
-    "2026-11-11T11:27:56+05:00",
-    "2026-11-11T11:27:57+05:00",
-    "2026-11-11T11:28:49+05:00",
-    "2026-11-11T11:28:50+05:00",
-    "2026-11-11T11:37:52+05:00",
-    "2026-11-11T11:37:53+05:00",
-    "2026-11-11T11:45:01+05:00",
-    "2026-11-11T11:45:02+05:00",
-    "2026-11-11T11:48:05+05:00",
-    "2026-11-11T11:48:31+05:00",
-    "2026-11-11T11:57:20+05:00",
-    "2026-11-11T11:57:21+05:00",
-    "2026-11-12T01:57:15+05:00",
-    "2026-11-12T02:00:30+05:00",
-    "2026-11-12T02:00:31+05:00",
-    "2026-11-12T02:00:50+05:00"
+    "2026-11-12T16:22:03+05:00",
+    "2026-11-12T16:22:19+05:00",
+    "2026-11-12T16:22:56+05:00",
+    "2026-11-12T16:23:18+05:00",
+    "2026-11-12T16:23:48+05:00",
+    "2026-11-12T16:28:45+05:00",
+    "2026-11-12T16:42:35+05:00",
+    "2026-11-12T16:42:36+05:00",
+    "2026-11-12T16:42:37+05:00"
   ],
-  "rev": 51,
+  "rev": 14,
   "waiting": null,
   "waits": [
     {
       "kind": "briefing",
-      "from": "2026-11-11T03:16:44+05:00",
-      "to": "2026-11-11T10:30:04+05:00"
+      "from": "2026-11-12T16:23:48+05:00",
+      "to": "2026-11-12T16:28:45+05:00"
     }
   ],
   "log": [
     {
-      "t": "2026-11-11T03:12:53+05:00",
+      "t": "2026-11-12T16:22:03+05:00",
       "k": "init"
     },
     {
-      "t": "2026-11-11T03:13:18+05:00",
+      "t": "2026-11-12T16:22:19+05:00",
       "k": "stage",
       "id": "manifest",
       "act": "start"
     },
     {
-      "t": "2026-11-11T03:16:31+05:00",
+      "t": "2026-11-12T16:23:18+05:00",
       "k": "stage",
       "id": "briefing",
       "act": "start"
     },
     {
-      "t": "2026-11-11T03:16:44+05:00",
+      "t": "2026-11-12T16:23:48+05:00",
       "k": "ask",
       "kind": "briefing",
-      "note": "4 вопроса — вид тестов, страница входа, что взять с прошлой сборки, эталон"
+      "note": "три вопроса — инструктор на компьютере, что не попало в макет, хвосты прошлой сборки"
     },
     {
-      "t": "2026-11-11T10:30:04+05:00",
+      "t": "2026-11-12T16:28:45+05:00",
       "k": "answered",
       "kind": "briefing"
     },
     {
-      "t": "2026-11-11T10:30:04+05:00",
+      "t": "2026-11-12T16:28:45+05:00",
       "k": "gate",
       "g": "G1",
       "ok": false,
-      "open": 19,
-      "total": 19
+      "open": 55,
+      "total": 56
     },
     {
-      "t": "2026-11-11T10:30:04+05:00",
+      "t": "2026-11-12T16:28:45+05:00",
       "k": "stage",
       "id": "spec",
       "act": "start"
     },
     {
-      "t": "2026-11-11T10:40:07+05:00",
+      "t": "2026-11-12T16:42:35+05:00",
       "k": "gate",
       "g": "G2",
       "ok": true,
-      "found": 10,
-      "fixed": 10,
+      "found": 16,
+      "fixed": 16,
       "deferred": 0
     },
     {
-      "t": "2026-11-11T10:41:14+05:00",
+      "t": "2026-11-12T16:42:36+05:00",
       "k": "stage",
       "id": "plan",
       "act": "start"
     },
     {
-      "t": "2026-11-11T10:41:14+05:00",
+      "t": "2026-11-12T16:42:36+05:00",
       "k": "tier",
-      "v": "T2"
+      "v": "T3"
     },
     {
-      "t": "2026-11-11T10:42:05+05:00",
+      "t": "2026-11-12T16:42:37+05:00",
       "k": "tickets",
-      "n": 5
+      "n": 9
     },
     {
-      "t": "2026-11-11T10:42:06+05:00",
+      "t": "2026-11-12T16:42:37+05:00",
       "k": "gate",
       "g": "G3",
       "ok": true,
       "problems": 0
-    },
-    {
-      "t": "2026-11-11T10:42:19+05:00",
-      "k": "stage",
-      "id": "build",
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T10:42:33+05:00",
-      "k": "ticket",
-      "ids": [
-        "01"
-      ],
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T10:53:51+05:00",
-      "k": "ticket",
-      "ids": [
-        "01"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 638,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-11T10:53:52+05:00",
-      "k": "add",
-      "key": "concerns",
-      "n": 1
-    },
-    {
-      "t": "2026-11-11T10:54:13+05:00",
-      "k": "ticket",
-      "ids": [
-        "01"
-      ],
-      "act": "review"
-    },
-    {
-      "t": "2026-11-11T10:54:13+05:00",
-      "k": "ticket",
-      "ids": [
-        "02"
-      ],
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T10:56:29+05:00",
-      "k": "ticket",
-      "ids": [
-        "01"
-      ],
-      "act": "repair",
-      "note": "dative_name: женские имена на согласную без изменений"
-    },
-    {
-      "t": "2026-11-11T10:56:29+05:00",
-      "k": "add",
-      "key": "concerns",
-      "n": 4
-    },
-    {
-      "t": "2026-11-11T10:57:42+05:00",
-      "k": "ticket",
-      "ids": [
-        "01"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 638,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-11T11:04:29+05:00",
-      "k": "ticket",
-      "ids": [
-        "02"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 679,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-11T11:04:30+05:00",
-      "k": "add",
-      "key": "concerns",
-      "n": 4
-    },
-    {
-      "t": "2026-11-11T11:04:31+05:00",
-      "k": "ticket",
-      "ids": [
-        "03"
-      ],
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T11:15:22+05:00",
-      "k": "ticket",
-      "ids": [
-        "03"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 705,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-11T11:15:23+05:00",
-      "k": "add",
-      "key": "concerns",
-      "n": 3
-    },
-    {
-      "t": "2026-11-11T11:15:23+05:00",
-      "k": "ticket",
-      "ids": [
-        "04"
-      ],
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T11:27:55+05:00",
-      "k": "ticket",
-      "ids": [
-        "04"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 724,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-11T11:27:56+05:00",
-      "k": "add",
-      "key": "concerns",
-      "n": 3
-    },
-    {
-      "t": "2026-11-11T11:27:56+05:00",
-      "k": "ticket",
-      "ids": [
-        "04"
-      ],
-      "act": "review"
-    },
-    {
-      "t": "2026-11-11T11:27:57+05:00",
-      "k": "ticket",
-      "ids": [
-        "05"
-      ],
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T11:28:49+05:00",
-      "k": "ticket",
-      "ids": [
-        "04"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 724,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-11T11:28:50+05:00",
-      "k": "add",
-      "key": "concerns",
-      "n": 3
-    },
-    {
-      "t": "2026-11-11T11:37:52+05:00",
-      "k": "ticket",
-      "ids": [
-        "05"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 746,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-11T11:37:53+05:00",
-      "k": "stage",
-      "id": "review",
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T11:45:01+05:00",
-      "k": "tickets",
-      "n": 6
-    },
-    {
-      "t": "2026-11-11T11:45:01+05:00",
-      "k": "add",
-      "key": "report",
-      "n": 7
-    },
-    {
-      "t": "2026-11-11T11:45:02+05:00",
-      "k": "ticket",
-      "ids": [
-        "F1"
-      ],
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T11:48:05+05:00",
-      "k": "ticket",
-      "ids": [
-        "F1"
-      ],
-      "act": "review"
-    },
-    {
-      "t": "2026-11-11T11:48:31+05:00",
-      "k": "ticket",
-      "ids": [
-        "F1"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 747,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-11T11:48:31+05:00",
-      "k": "stage",
-      "id": "final",
-      "act": "start"
-    },
-    {
-      "t": "2026-11-11T11:57:20+05:00",
-      "k": "gate",
-      "g": "G4",
-      "ok": false,
-      "checked": 19,
-      "matched": 18
-    },
-    {
-      "t": "2026-11-11T11:57:20+05:00",
-      "k": "tickets",
-      "n": 7
-    },
-    {
-      "t": "2026-11-11T11:57:21+05:00",
-      "k": "ticket",
-      "ids": [
-        "F2"
-      ],
-      "act": "start"
-    },
-    {
-      "t": "2026-11-12T01:57:15+05:00",
-      "k": "ticket",
-      "ids": [
-        "F2"
-      ],
-      "act": "repair",
-      "note": "заголовок Уведомлений наезжает на «Прочитать все» на 375 px"
-    },
-    {
-      "t": "2026-11-12T02:00:30+05:00",
-      "k": "ticket",
-      "ids": [
-        "F2"
-      ],
-      "act": "done",
-      "tests": {
-        "passed": 747,
-        "failed": 0
-      }
-    },
-    {
-      "t": "2026-11-12T02:00:31+05:00",
-      "k": "tests",
-      "passed": 754,
-      "failed": 0
-    },
-    {
-      "t": "2026-11-12T02:00:50+05:00",
-      "k": "finish",
-      "result": "Клиентская часть в новом дизайне по макету (12 экранов, Главная), 747 Django-тестов и 7 браузерных сценариев"
     }
   ],
   "reqList": [
     {
       "id": "R01",
-      "text": "«изменил дизайн сайта для клиента»",
-      "status": "done"
+      "text": "«из макета дизайна превратил это все на сайте»",
+      "status": "in-ticket"
     },
     {
       "id": "R02",
-      "text": "«Макет дизайна лежит в Scolio — варианты структуры.html»",
-      "status": "done"
+      "text": "«Часть макета для клиента уже реализована в коде» — сверить готовые экраны клиентки с макетом",
+      "status": "in-ticket"
     },
     {
       "id": "R03",
-      "text": "макет: «AB · Главная — тест»",
-      "status": "done"
+      "text": "«закончить полностью с клиентом»",
+      "status": "in-ticket"
     },
     {
       "id": "R04",
-      "text": "макет: «AB · Запись»",
-      "status": "done"
+      "text": "«для инструктора нет» — экраны инструктора по макету",
+      "status": "in-ticket"
     },
     {
       "id": "R05",
-      "text": "макет: «AB · Подтверждение записи»",
-      "status": "done"
+      "text": "«а затем переходить к инструктору» — порядок: сначала клиентка",
+      "status": "in-ticket"
     },
     {
       "id": "R06",
-      "text": "макет: «AB · Вся неделя»",
-      "status": "done"
+      "text": "доска «Вход» (LOGIN.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R07",
-      "text": "макет: «AB · Все записи»",
-      "status": "done"
+      "text": "доска «Вход — ошибка» (LOGIN-error.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R08",
-      "text": "макет: «AB · Домашки»",
-      "status": "done"
+      "text": "доска «AB · Главная — обычный день» (AB-home-day.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R09",
-      "text": "макет: «AB · Прогресс»",
-      "status": "done"
+      "text": "доска «AB · Домашки — до загрузки» (AB-hw-empty.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R10",
-      "text": "макет: «AB · Уведомления»",
-      "status": "done"
+      "text": "доска «AB · Домашки — видео длиннее 5 минут» (AB-hw-err-long.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R11",
-      "text": "макет: «AB · Настройки»",
-      "status": "done"
+      "text": "доска «AB · Домашки — нет интернета» (AB-hw-err-net.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R12",
-      "text": "макет: «AB · Своё время напоминания»",
-      "status": "done"
+      "text": "доска «AB · Запись — «Недоступно»» (AB-book-unavail.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R13",
-      "text": "макет: «AB · Сменить пароль»",
-      "status": "done"
+      "text": "доска «AB · Запись — день без окон» (AB-book-empty.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R14",
-      "text": "макет: «AB · Выйти из аккаунта»",
-      "status": "done"
+      "text": "доска «AB · Прогресс — выбрать период» (AB-period.dc.html)",
+      "status": "in-ticket"
     },
     {
       "id": "R15",
-      "text": "«написал тесты для проверки работоспособности сайта»",
-      "status": "done"
+      "text": "доска «AB · Вся неделя» (AB-week.dc.html)",
+      "status": "in-ticket"
     },
     {
-      "id": "R16i",
-      "text": "(подразумевается) всё, что клиент мог делать до смены дизайна, работает и после",
-      "status": "done"
+      "id": "R16",
+      "text": "доска «AB · Все записи» (AB-mybookings.dc.html)",
+      "status": "in-ticket"
     },
     {
-      "id": "R17i",
-      "text": "(подразумевается) «для клиента» — часть инструктора остаётся как есть",
-      "status": "done"
+      "id": "R17",
+      "text": "доска «AB · Своё время напоминания» (AB-time.dc.html)",
+      "status": "in-ticket"
     },
     {
-      "id": "R18i",
-      "text": "(подразумевается) макет телефонный (390 px) — клиентская часть должна нормально выглядеть и на компьютере",
-      "status": "done"
+      "id": "R18",
+      "text": "доска «AB · Сменить пароль» (AB-password.dc.html)",
+      "status": "in-ticket"
     },
     {
-      "id": "R19i",
-      "text": "(подразумевается) страница входа — общая для клиента и инструктора, в макете её нет",
-      "status": "done"
+      "id": "R19",
+      "text": "доска «AB · Выйти из аккаунта» (AB-logout.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R20",
+      "text": "доска «AB · Главная — тест» (AB-home-test.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R21",
+      "text": "доска «AB · Запись» (AB-book.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R22",
+      "text": "доска «AB · Подтверждение записи» (AB-confirm.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R23",
+      "text": "доска «AB · Домашки» (AB-homework.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R24",
+      "text": "доска «AB · Прогресс» (AB-progress.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R25",
+      "text": "доска «AB · Уведомления» (AB-notifications.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R26",
+      "text": "доска «AB · Настройки» (AB-settings.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R27",
+      "text": "доска «И1 · Сегодня» (C1-today.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R28",
+      "text": "доска «И1 · Отметка и действия — группа 13:00» (C1-sheet.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R29",
+      "text": "доска «И1 · «Другой день…» — перенос» (C1-move.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R30",
+      "text": "доска «И1 · «+ Записать» на свободное окно» (C1-assign.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R31",
+      "text": "доска «И1 · Все записи (кнопка «Все записи»)» (W-all.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R32",
+      "text": "доска «И1 · «Напомнить» — подтверждение» (C1-remind.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R33",
+      "text": "доска «И1 · День без окон (выбран вторник)» (C1-empty-day.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R34",
+      "text": "доска «Клиенты · 3 — плитки» (K3-grid.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R35",
+      "text": "доска «Клиенты · карточка клиента» (K-profile.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R36",
+      "text": "доска «Клиенты · изменить данные (⋯)» (K-edit.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R37",
+      "text": "доска «Клиенты · добавить клиента» (K-add.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R38",
+      "text": "доска «Клиенты · клиент добавлен — WhatsApp» (K-added.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R39",
+      "text": "доска «Клиенты · «Записать» из карточки» (K-book.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R40",
+      "text": "доска «Домашки · 1 — очередь списком» (D2-queue.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R41",
+      "text": "доска «Домашки · «Проверять подряд»» (D-run.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R42",
+      "text": "доска «Домашки · одно видео (нажали на Тимура)» (D-single.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R43",
+      "text": "доска «Домашки · вкладка «Проверенные»» (D2-checked.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R44",
+      "text": "доска «Инструктор · Уведомления» (CN-notifications.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R45",
+      "text": "доска «Инструктор · Настройки (весь экран с прокруткой)» (CS-settings.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R46",
+      "text": "доска «Инструктор · Изменить профиль» (CS-profile-edit.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R47",
+      "text": "доска «Инструктор · Сменить пароль» (CS-password.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R48",
+      "text": "доска «Инструктор · Выйти из аккаунта» (CS-logout.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R49",
+      "text": "доска «Создать запись · 1 — один экран» (S1-form.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R50",
+      "text": "доска «Создать запись · 1 — «+ Добавить окно»» (S1-custom.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R51",
+      "text": "доска «Создать запись · готово» (S-done.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R52",
+      "text": "доска «Создать запись · 1 — «⋯» изменить окно (часики открыты)» (S1-edit.dc.html)",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R53i",
+      "text": "(подразумевается) то, что уже работает (запись, ДЗ, уведомления, тесты), не ломается",
+      "status": "in-ticket"
+    },
+    {
+      "id": "R54i",
+      "text": "(подразумевается) инструктор в основном за компьютером (ТЗ), а макет инструктора — только телефон",
+      "status": "in-ticket"
+    },
+    {
+      "id": "G01",
+      "text": "«статистики по клиентам убираем» — таблица статистики инструктора уходит с сайта",
+      "status": "in-ticket"
+    },
+    {
+      "id": "G02",
+      "text": "«Все остальное оставляем» — функции инструктора, которых нет в макете («Мои действия», «Не пришёл», сброс пароля клиента), остаются в новом стиле",
+      "status": "in-ticket"
     }
   ],
   "gates": {
     "G1": {
       "ok": false,
-      "at": "2026-11-11T10:30:04+05:00",
-      "open": 19,
-      "total": 19
+      "at": "2026-11-12T16:28:45+05:00",
+      "open": 55,
+      "total": 56
     },
     "G2": {
       "ok": true,
-      "at": "2026-11-11T10:40:07+05:00",
-      "found": 10,
-      "fixed": 10,
+      "at": "2026-11-12T16:42:35+05:00",
+      "found": 16,
+      "fixed": 16,
       "deferred": 0
     },
     "G3": {
       "ok": true,
-      "at": "2026-11-11T10:42:06+05:00",
+      "at": "2026-11-12T16:42:37+05:00",
       "problems": 0
-    },
-    "G4": {
-      "ok": false,
-      "at": "2026-11-11T11:57:20+05:00",
-      "checked": 19,
-      "matched": 18
     }
   },
-  "result": "Клиентская часть в новом дизайне по макету (12 экранов, Главная), 747 Django-тестов и 7 браузерных сценариев",
-  "report": [
-    "Карточка серии собрана в двух местах (Главная и Прогресс) — при будущей правке они могут разойтись",
-    "Если в базе нет инструктора, вместо имени показываются общие слова («Инструктор», «Отменено инструктором») — в обычной работе не видно",
-    "Смена пароля: ошибки общих проверок Django показываются под полем повтора и прячутся при вводе в него",
-    "Подбор текущего пароля на странице смены пароля не ограничен по попыткам — как и на входе (известный баг)",
-    "Экранный диктор читает меню как «Уведомления, 1 новых» — число не согласовано",
-    "На узком экране «Прочитать все» и «Очистить» переносятся под заголовок Уведомлений",
-    "Билеты «Вся неделя» не переключаются стрелками клавиатуры, только Tab"
-  ]
+  "result": null
 }

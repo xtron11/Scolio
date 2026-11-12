@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — отметка прихода и действия</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button,input{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <div aria-hidden="true" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 18px">Scolio</span><span style="width: 44px; height: 44px; border-radius: 22px; background: #FBE9DE"></span></div>
+    <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 24px">Сегодня</span>
+    <span style="height: 70px; border-radius: 16px; background: #F2F5F3"></span>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20,36,32,.55)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="slot-title" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 700px; background: #FFFFFF; border-radius: 30px 30px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+    <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: #D5DFDA"></span>
+
+    <div style="display: flex; align-items: baseline; gap: 12px">
+      <h2 id="slot-title" style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 26px">13:00</h2>
+      <span style="font-size: 14px; color: #556661">Группа · 2 из 2 · <b style="color: #0F6152">идёт сейчас</b></span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{people}}" as="p" hint-placeholder-count="2">
+        <div style="{{p.card}}">
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 52px">
+            <span style="{{p.av}}">{{p.ini}}</span>
+            <button aria-expanded="{{p.openAttr}}" aria-label="{{p.moreLabel}}" onClick="{{p.expand}}" style="flex-grow: 1; min-height: 44px; border: none; background: none; padding: 0; display: flex; align-items: center; gap: 6px; text-align: left; color: #142420; font-weight: 600; font-size: 15px">{{p.name}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#556661" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="{{p.chev}}"><path d="M6 9l6 6 6-6"></path></svg></button>
+            <button aria-pressed="{{p.cameAttr}}" onClick="{{p.toggle}}" style="{{p.btn}}">{{p.btnLabel}}</button>
+          </div>
+          <sc-if value="{{p.open}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 4px 0 6px">
+              <span style="font-size: 14px; font-weight: 700">Перенести на</span>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button style="height: 44px; padding: 0 14px; border-radius: 14px; border: none; background: #FFFFFF; color: #142420; display: flex; align-items: center; gap: 6px"><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px">16:00</span><span style="font-size: 12px; color: #556661">группа</span></button>
+                <a href="C1-move.dc.html" style="height: 44px; padding: 0 14px; border-radius: 14px; background: #FFFFFF; color: #142420; font-weight: 600; font-size: 14px; display: flex; align-items: center; text-decoration: none">Другой день…</a>
+              </div>
+              <div style="height: 1px; background: #DCE4E0; margin: 2px 0"></div>
+              <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px">
+                <input type="checkbox" checked="{{p.hw}}" onChange="{{p.toggleHw}}" style="width: 20px; height: 20px; accent-color: #127160; margin: 0">
+                <span>{{p.hwText}}</span>
+              </label>
+              <button style="height: 48px; border-radius: 14px; border: 1.5px solid #EBCFC3; background: #FFFFFF; color: #A8431B; font-weight: 700; font-size: 15px">Отменить запись</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <button onClick="{{markAll}}" style="{{allBtn}}">{{allLabel}}</button>
+
+    <p style="margin: 0; font-size: 13px; color: #556661; display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0"></path></svg>При переносе и отмене клиент получит уведомление</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { came: { d: true, m: false }, open: 'm', hw: { d: true, m: true } }; }
+  renderVals() {
+    const { came, open, hw } = this.state;
+    const list = [
+      { id: 'd', name: 'Дана Касымова', ini: 'ДК', she: 'Дана' },
+      { id: 'm', name: 'Мария Лим', ini: 'МЛ', she: 'Мария' },
+    ];
+    const people = list.map((p) => {
+      const c = !!came[p.id];
+      const o = open === p.id;
+      return {
+        ...p,
+        cameAttr: c ? 'true' : 'false',
+        btnLabel: c ? '✓ Пришла' : 'Пришла?',
+        btn: 'height: 40px; padding: 0 12px; border-radius: 12px; font-weight: 700; font-size: 13px; white-space: nowrap; ' + (c ? 'border: none; background: #127160; color: #FFFFFF;' : 'border: 1.5px solid #C9D6D0; background: #FFFFFF; color: #142420;'),
+        toggle: () => this.setState({ came: { ...came, [p.id]: !c } }),
+        open: o,
+        openAttr: o ? 'true' : 'false',
+        moreLabel: p.name + ': перенести или отменить',
+        chev: 'flex-shrink: 0; transition: transform .15s; ' + (o ? 'transform: rotate(180deg);' : ''),
+        expand: () => this.setState({ open: o ? null : p.id }),
+        hw: !!hw[p.id],
+        toggleHw: () => this.setState({ hw: { ...hw, [p.id]: !hw[p.id] } }),
+        hwText: p.she + ' пришлёт домашку за этот день',
+        card: 'border-radius: 18px; padding: 4px 12px; ' + (o ? 'background: #F2F5F3;' : 'background: #FFFFFF; border: 1.5px solid #E2E8E5;'),
+        av: 'width: 36px; height: 36px; flex-shrink: 0; border-radius: 18px; background: #FBE9DE; color: #9A4A22; display: grid; place-items: center; font-weight: 700; font-size: 12px;',
+      };
+    });
+    const allDone = list.every((p) => came[p.id]);
+    return {
+      people,
+      markAll: () => this.setState({ came: { d: true, m: true } }),
+      allLabel: allDone ? '✓ Все отмечены' : 'Отметить всех — пришли',
+      allBtn: 'height: 56px; border-radius: 18px; border: none; font-weight: 700; font-size: 17px; ' + (allDone ? 'background: #E3F1EC; color: #0F6152;' : 'background: #127160; color: #FFFFFF;'),
+    };
+  }
+}
+</script>
+</body>
+</html>

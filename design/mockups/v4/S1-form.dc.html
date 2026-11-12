@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — создать запись</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button,input{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <header style="height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 12px">
+    <a href="C1-today.dc.html" aria-label="Закрыть" style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3; color: #142420; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <h1 style="margin: 0; flex-grow: 1; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 19px">Создать запись</h1>
+  </header>
+
+  <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 14px">
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0 4px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 700">Дни <span style="font-weight: 600; color: #556661; font-size: 13px">{{daysNote}}</span></h2>
+      <div role="group" aria-label="Дни" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="14">
+          <button aria-pressed="{{d.on}}" onClick="{{d.toggle}}" style="{{d.style}}">
+            <span style="font-size: 11px; font-weight: 600; opacity: .8">{{d.wd}}</span>
+            <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px">{{d.n}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0 4px; font-size: 15px; font-weight: 700">Время</h2>
+      <div role="radiogroup" aria-label="Шаблоны времени" style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{tpls}}" as="t" hint-placeholder-count="2">
+          <button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 2px">
+      <h2 style="margin: 0 4px 2px; font-size: 15px; font-weight: 700">Окна на каждый день</h2>
+      <sc-for list="{{slots}}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 50px; border-bottom: 1px solid #EEF2F0; padding: 0 0 0 4px">
+          <span style="width: 118px; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px">{{s.t}}</span>
+          <span style="{{s.kindStyle}}">{{s.kind}}</span>
+          <span style="flex-grow: 1"></span>
+          <a href="S1-edit.dc.html" aria-label="{{s.editLabel}}" style="width: 44px; height: 44px; border-radius: 14px; color: #556661; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></a>
+          <button onClick="{{s.remove}}" aria-label="{{s.removeLabel}}" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: transparent; color: #A8431B; display: grid; place-items: center; padding: 0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+      </sc-for>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+        <a href="S1-custom.dc.html" style="height: 46px; border-radius: 14px; background: #F2F5F3; color: #0F6152; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">+ Добавить окно</a>
+        <button onClick="{{saveTpl}}" style="{{saveStyle}}">{{saveLabel}}</button>
+      </div>
+    </section>
+
+    <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; font-size: 15px">
+      <input type="checkbox" checked="{{notify}}" onChange="{{toggleNotify}}" style="width: 22px; height: 22px; accent-color: #127160; margin: 0">
+      Сообщить клиентам о новых окнах
+    </label>
+  </div>
+
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 24px; background: #142420; color: #FFFFFF; border-radius: 22px; padding: 12px 12px 12px 18px; display: flex; align-items: center; gap: 12px">
+    <span style="flex-grow: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0"><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 20px; white-space: nowrap">{{sumTitle}}</span><span style="font-size: 14px; color: #A9BAB4; white-space: nowrap">{{sumNote}}</span></span>
+    <a href="S-done.dc.html" style="{{createStyle}}">Создать</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      sel: { 11: true, 12: true }, tpl: 0, notify: true, savedFor: null,
+      tpls: [
+        { label: '12:00–16:00', slots: [[12, 'i'], [13, 'g'], [14, 'i'], [15, 'i']] },
+        { label: '10:00–12:00', slots: [[10, 'i'], [11, 'i']] },
+      ],
+    };
+  }
+  renderVals() {
+    const { sel, tpl, notify, tpls: T, savedFor } = this.state;
+    const wds = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    const days = [];
+    for (let i = 0; i < 14; i++) {
+      const n = 9 + i;
+      const on = !!sel[n];
+      days.push({
+        wd: wds[i % 7], n, on: on ? 'true' : 'false',
+        toggle: () => this.setState({ sel: { ...sel, [n]: !on } }),
+        style: 'height: 50px; border-radius: 14px; border: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; ' + (on ? 'background: #127160; color: #FFFFFF;' : 'background: #F2F5F3; color: #142420;'),
+      });
+    }
+    const chip = (on) => 'height: 44px; padding: 0 14px; border-radius: 14px; border: none; font-weight: 700; font-size: 14px; ' + (on ? 'background: #142420; color: #FFFFFF;' : 'background: #F2F5F3; color: #142420;');
+    const tpls = T.map((t, i) => ({ label: t.label, on: i === tpl ? 'true' : 'false', pick: () => this.setState({ tpl: i, savedFor: null }), style: chip(i === tpl) }));
+    const p2 = (h) => (h < 10 ? '0' : '') + h + ':00';
+    const cur = T[tpl].slots;
+    const slots = cur.map(([h, k], idx) => ({
+      remove: () => this.setState({ savedFor: null, tpls: T.map((t, i) => (i === tpl ? { ...t, slots: t.slots.filter((_, j) => j !== idx) } : t)) }),
+      removeLabel: 'Удалить окно ' + p2(h),
+      t: p2(h) + '–' + p2(h + 1),
+      kind: k === 'g' ? 'Группа до 2' : 'Индивид.',
+      editLabel: 'Изменить окно ' + p2(h),
+      kindStyle: 'height: 30px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center; font-weight: 700; font-size: 12px; ' + (k === 'g' ? 'background: #FBE9DE; color: #9A4A22;' : 'background: #E3F1EC; color: #0F6152;'),
+    }));
+    const saved = savedFor === tpl;
+    const saveTpl = () => {
+      if (saved || !cur.length) return;
+      const label = p2(cur[0][0]) + '–' + p2(cur[cur.length - 1][0] + 1) + ' · своё';
+      const next = [...T, { label, slots: cur }];
+      this.setState({ tpls: next, tpl: next.length - 1, savedFor: next.length - 1 });
+    };
+    const picked = Object.keys(sel).filter((k) => sel[k]).length;
+    const total = picked * cur.length;
+    const word = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'окно' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'окна' : 'окон');
+    return {
+      days, tpls, slots, notify, saveTpl,
+      saveLabel: saved ? '✓ В «Время»' : 'Сохранить как шаблон',
+      saveStyle: 'height: 46px; border-radius: 14px; font-weight: 700; font-size: 14px; ' + (saved ? 'border: none; background: #E3F1EC; color: #0F6152;' : 'border: 1.5px solid #127160; background: #FFFFFF; color: #0F6152;'),
+      toggleNotify: () => this.setState({ notify: !notify }),
+      daysNote: picked ? 'выбрано ' + picked : 'выберите дни',
+      sumTitle: picked ? total + ' ' + word(total) : 'Выберите дни',
+      sumNote: picked ? 'на ' + picked + ' ' + (picked % 10 === 1 && picked % 100 !== 11 ? 'день' : (picked % 10 >= 2 && picked % 10 <= 4 && (picked % 100 < 10 || picked % 100 >= 20)) ? 'дня' : 'дней') : '',
+      createStyle: 'height: 50px; padding: 0 20px; border-radius: 16px; background: ' + (total ? '#F2B441' : '#3A4E49') + '; color: ' + (total ? '#142420' : '#8A9893') + '; font-weight: 700; font-size: 16px; display: flex; align-items: center; text-decoration: none;',
+    };
+  }
+}
+</script>
+</body>
+</html>

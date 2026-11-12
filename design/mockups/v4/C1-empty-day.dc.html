@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — сегодня</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <header style="height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px">
+    <span style="display: flex; align-items: center; gap: 8px">
+      <svg width="20" height="28" viewBox="0 0 22 30" aria-hidden="true"><path d="M11 2c-6 5 6 9 0 13s6 9 0 13" fill="none" stroke="#127160" stroke-width="2" stroke-linecap="round"></path><rect x="6" y="6" width="9" height="4" rx="2" fill="#F2B441"></rect><rect x="7" y="13" width="9" height="4" rx="2" fill="#F2B441"></rect><rect x="6" y="20" width="9" height="4" rx="2" fill="#F2B441"></rect></svg>
+      <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 18px">Scolio</span>
+    </span>
+    <a href="CS-settings.dc.html" aria-label="Настройки" style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3; color: #142420; display: grid; place-items: center">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{gear}}"></path><circle cx="12" cy="12" r="3"></circle></svg>
+    </a>
+  </header>
+
+  <div style="margin: 0 12px 10px 20px; display: flex; align-items: center; justify-content: space-between">
+    <h1 style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.01em">Вт, 10 ноября</h1>
+    <a href="W-all.dc.html" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #F2F5F3; color: #0F6152; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; text-decoration: none">Все записи<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+  </div>
+
+  <div role="tablist" aria-label="Дни недели" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 0 12px">
+    <sc-for list="{{week}}" as="w" hint-placeholder-count="7">
+      <button role="tab" aria-selected="{{w.sel}}" style="{{w.style}}">
+        <span style="font-size: 11px; font-weight: 600; opacity: .8">{{w.wd}}</span>
+        <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 16px; line-height: 1">{{w.n}}</span>
+        <span style="font-size: 11px; font-weight: 600; opacity: .85">{{w.cnt}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="margin: 18px 12px 0; border-radius: 24px; border: 1.5px dashed #DCE4E0; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+    <span style="width: 64px; height: 64px; border-radius: 32px; background: #F2F5F3; color: #556661; display: grid; place-items: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4"></path></svg></span>
+    <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 18px">На вторник окон нет</span>
+    <span style="font-size: 14px; color: #556661; line-height: 1.45">Клиенты не смогут записаться на этот день, пока вы не создадите время.</span>
+    <a href="S1-form.dc.html" style="margin-top: 6px; height: 52px; padding: 0 22px; border-radius: 16px; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 15px; display: flex; align-items: center; text-decoration: none">Создать окна на вторник</a>
+    <a href="C1-today.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 14px">Вернуться к сегодня</a>
+  </div>
+
+  <nav aria-label="Разделы" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 68px; border-radius: 34px; background: #142420; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <a href="{{n.href}}" aria-label="{{n.label}}" aria-current="{{n.current}}" style="{{n.style}}">
+        <svg width="{{n.size}}" height="{{n.size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+        <sc-if value="{{n.badge}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #F2B441; color: #142420; font-size: 11px; font-weight: 700; display: grid; place-items: center">{{n.badge}}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ACTIVE = 0;
+    const icons = [
+      { href: 'C1-today.dc.html', label: 'Сегодня', d: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+      { href: 'K3-grid.dc.html', label: 'Клиенты', d: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-4 3-6 7-6s7 2 7 6 M17 4a4 4 0 0 1 0 8 M22 21c0-3-2-5-4-6' },
+      { href: 'S1-form.dc.html', label: 'Создать запись', d: 'M12 5v14 M5 12h14', fab: true },
+      { href: 'D2-queue.dc.html', label: 'Проверка ДЗ, 7 видео', d: 'M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3', badge: '7' },
+      { href: 'CN-notifications.dc.html', label: 'Уведомления, 4 новых', d: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0', badge: '4' },
+    ];
+    const nav = icons.map((n, i) => {
+      const on = i === ACTIVE;
+      const style = n.fab
+        ? 'width: 64px; height: 64px; margin-top: -30px; border-radius: 32px; background: #F2B441; border: 5px solid #FFFFFF; display: grid; place-items: center; color: #142420; box-sizing: border-box;'
+        : 'position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: ' + (on ? '#FFFFFF; background: rgba(255,255,255,.14);' : '#A9BAB4;');
+      return { ...n, badge: n.badge || '', current: on ? 'page' : 'false', size: n.fab ? 28 : 22, style };
+    });
+    const wds = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    const counts = ['5 чел', '—', '3 чел', '3 чел', '3 чел', '—', '—'];
+    const week = wds.map((wd, i) => {
+      const sel = i === 1;
+      return { wd, n: 9 + i, cnt: counts[i], sel: sel ? 'true' : 'false', style: 'height: 70px; border-radius: 16px; border: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; ' + (sel ? 'background: #127160; color: #FFFFFF;' : counts[i] === '—' ? 'background: #FFFFFF; color: #8A9893; border: 1.5px dashed #DCE4E0;' : 'background: #F2F5F3; color: #142420;') };
+    });
+    const ind = 'font-size: 11px; font-weight: 700; color: #0F6152;';
+    const grp = 'font-size: 11px; font-weight: 700; color: #9A4A22;';
+    const base = 'height: 40px; padding: 0 12px; border-radius: 12px; font-weight: 700; font-size: 13px; white-space: nowrap; display: flex; align-items: center; text-decoration: none; box-sizing: border-box;';
+    const ok = base + 'background: #E3F1EC; color: #0F6152;';
+    const mark = base + 'background: #FFFFFF; color: #142420; border: 1.5px solid #C9D6D0;';
+    const add = base + 'background: #127160; color: #FFFFFF;';
+    const sub = 'font-size: 13px; color: #556661;';
+    const subNow = 'font-size: 13px; color: #0F6152; font-weight: 700;';
+    return {
+      nav, week,
+      gear: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z',
+      rows: [
+        { t: '12:00', kind: 'индивид.', kindStyle: ind, who: 'Айгерим Сапарова', sub: 'пришла', subStyle: sub, act: '✓ Пришла', btn: ok, href: 'C1-sheet.dc.html', dim: 'opacity: .6;' },
+        { t: '13:00', kind: 'группа', kindStyle: grp, who: 'Дана Касымова, Мария Лим', sub: 'идёт сейчас · 2 из 2', subStyle: subNow, act: 'Отметить', btn: mark, href: 'C1-sheet.dc.html', dim: '' },
+        { t: '14:00', kind: 'индивид.', kindStyle: ind, who: 'Свободно', sub: 'никто не записан', subStyle: sub, act: '+ Записать', btn: add, href: 'C1-assign.dc.html', dim: '' },
+        { t: '15:00', kind: 'индивид.', kindStyle: ind, who: 'Ержан Тулегенов', sub: 'серия 4 дня', subStyle: sub, act: 'Отметить', btn: mark, href: 'C1-sheet.dc.html', dim: '' },
+        { t: '16:00', kind: 'группа', kindStyle: grp, who: 'Светлана Ким', sub: '1 из 2 · есть место', subStyle: sub, act: 'Отметить', btn: mark, href: 'C1-sheet.dc.html', dim: '' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

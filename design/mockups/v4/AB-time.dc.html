@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Клиент — своё время напоминания</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <div aria-hidden="true" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 18px">Scolio</span><span style="width: 44px; height: 44px; border-radius: 22px; background: #142420"></span></div>
+    <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 24px">Настройки</span>
+    <span style="height: 96px; border-radius: 24px; background: #F2F5F3"></span>
+    <span style="height: 56px; border-bottom: 1px solid #E2E8E5"></span>
+    <span style="height: 56px; border-bottom: 1px solid #E2E8E5"></span>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20,36,32,.55)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="time-title" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 30px 30px 0 0; overflow: hidden">
+    <div style="background: #127160; color: #FFFFFF; padding: 12px 20px 18px; display: flex; flex-direction: column; gap: 6px">
+      <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.4); margin-bottom: 6px"></span>
+      <h2 id="time-title" style="margin: 0; font-size: 15px; font-weight: 600; color: #D3EAE3">Напоминать о домашке в</h2>
+      <div style="display: flex; align-items: baseline; gap: 4px">
+        <button onClick="{{pickHours}}" aria-pressed="{{hOn}}" style="{{hStyle}}">{{hh}}</button>
+        <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 56px; line-height: 1; opacity: .6">:</span>
+        <button onClick="{{pickMinutes}}" aria-pressed="{{mOn}}" style="{{mStyle}}">{{mm}}</button>
+      </div>
+    </div>
+
+    <div style="padding: 20px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px">
+      <span style="font-size: 14px; color: #556661">{{hint}}</span>
+      <div style="position: relative; width: 264px; height: 264px; border-radius: 132px; background: #F2F5F3">
+        <svg width="264" height="264" viewBox="0 0 264 264" aria-hidden="true" style="position: absolute; inset: 0">
+          <line x1="132" y1="132" x2="{{hand.x}}" y2="{{hand.y}}" stroke="#127160" stroke-width="2.5" stroke-linecap="round"></line>
+          <circle cx="132" cy="132" r="5" fill="#127160"></circle>
+        </svg>
+        <sc-for list="{{marks}}" as="k" hint-placeholder-count="24">
+          <button onClick="{{k.pick}}" aria-label="{{k.aria}}" style="{{k.style}}">{{k.label}}</button>
+        </sc-for>
+      </div>
+
+      <div style="align-self: stretch; display: flex; align-items: center; gap: 8px">
+        <button aria-label="Ввести время с клавиатуры" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #F2F5F3; color: #142420; display: grid; place-items: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"></path></svg>
+        </button>
+        <span style="flex-grow: 1"></span>
+        <a href="AB-settings.dc.html" style="height: 50px; padding: 0 18px; border-radius: 16px; color: #142420; font-weight: 600; font-size: 16px; display: flex; align-items: center; text-decoration: none">Отмена</a>
+        <a href="AB-settings.dc.html" style="height: 50px; padding: 0 22px; border-radius: 16px; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 16px; display: flex; align-items: center; text-decoration: none">Сохранить</a>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'h', h: 20, m: 30 }; }
+  renderVals() {
+    const { mode, h, m } = this.state;
+    const C = 132, pad = (n) => (n < 10 ? '0' : '') + n;
+    const pos = (i, r) => { const a = i * Math.PI / 6; return { x: C + r * Math.sin(a), y: C - r * Math.cos(a) }; };
+    const items = [];
+    if (mode === 'h') {
+      for (let i = 0; i < 12; i++) items.push({ v: i === 0 ? 12 : i, idx: i, r: 104, big: true });
+      for (let i = 0; i < 12; i++) items.push({ v: i === 0 ? 0 : i + 12, idx: i, r: 66, big: false });
+    } else {
+      for (let i = 0; i < 12; i++) items.push({ v: i * 5, idx: i, r: 104, big: true });
+    }
+    const cur = mode === 'h' ? h : m;
+    let hand = { x: C, y: C - 104 };
+    const marks = items.map((it) => {
+      const p = pos(it.idx, it.r);
+      const sel = it.v === cur;
+      if (sel) hand = p;
+      const size = sel ? 40 : 36;
+      return {
+        label: mode === 'h' && !it.big ? pad(it.v) : (mode === 'm' ? pad(it.v) : String(it.v)),
+        aria: (mode === 'h' ? it.v + ' часов' : it.v + ' минут'),
+        pick: () => this.setState(mode === 'h' ? { h: it.v, mode: 'm' } : { m: it.v }),
+        style: 'position: absolute; left: ' + (p.x - size / 2) + 'px; top: ' + (p.y - size / 2) + 'px; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + size / 2 + 'px; border: none; padding: 0; display: grid; place-items: center; ' +
+          (sel ? 'background: #127160; color: #FFFFFF; font-weight: 700; font-size: 16px; z-index: 1;' : 'background: transparent; color: ' + (it.big ? '#142420' : '#6B7A75') + '; font-weight: ' + (it.big ? '600' : '500') + '; font-size: ' + (it.big ? '16px' : '13px') + ';'),
+      };
+    });
+    const part = (on) => 'border: none; background: ' + (on ? 'rgba(255,255,255,.16)' : 'transparent') + '; color: #FFFFFF; border-radius: 16px; padding: 4px 10px; font-family: \'Unbounded\', sans-serif; font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: -0.02em; ' + (on ? '' : 'opacity: .65;');
+    return {
+      hh: pad(h), mm: pad(m),
+      hOn: mode === 'h' ? 'true' : 'false', mOn: mode === 'm' ? 'true' : 'false',
+      hStyle: part(mode === 'h'), mStyle: part(mode === 'm'),
+      hint: mode === 'h' ? 'Выберите час' : 'Выберите минуты',
+      pickHours: () => this.setState({ mode: 'h' }),
+      pickMinutes: () => this.setState({ mode: 'm' }),
+      marks, hand,
+    };
+  }
+}
+</script>
+</body>
+</html>

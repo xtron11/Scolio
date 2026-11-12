@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вход в Scolio — ошибка</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <div style="background: #127160; color: #FFFFFF; padding: 72px 28px 40px; border-radius: 0 0 36px 36px; display: flex; flex-direction: column; gap: 14px">
+    <svg width="44" height="62" viewBox="0 0 22 30" aria-hidden="true"><path d="M11 2c-6 5 6 9 0 13s6 9 0 13" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"></path><rect x="6" y="6" width="9" height="4" rx="2" fill="#F2B441"></rect><rect x="7" y="13" width="9" height="4" rx="2" fill="#F2B441"></rect><rect x="6" y="20" width="9" height="4" rx="2" fill="#F2B441"></rect></svg>
+    <h1 style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.02em">Scolio</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.45; color: #D3EAE3">Запись на тренировки и домашки — в одном месте</p>
+  </div>
+
+  <form style="padding: 28px 20px 0; display: flex; flex-direction: column; gap: 16px">
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Телефон
+      <input type="tel" value="+7 701 000 00 11" autocomplete="tel" style="height: 56px; border-radius: 16px; border: 1.5px solid #E2E8E5; background: #F2F5F3; padding: 0 16px; font-size: 18px; color: #142420">
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Пароль
+      <span style="position: relative; display: block">
+        <input type="password" value="spina2026" autocomplete="current-password" aria-invalid="true" aria-describedby="login-err" style="box-sizing: border-box; width: 100%; height: 56px; border-radius: 16px; border: 2px solid #C93C37; background: #FFFFFF; padding: 0 56px 0 16px; font-size: 18px; color: #142420; letter-spacing: .1em">
+        <button type="button" aria-label="Показать пароль" style="position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border-radius: 12px; border: none; background: transparent; color: #556661; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+      </span>
+    </label>
+    <span id="login-err" role="alert" style="margin-top: -6px; font-size: 14px; font-weight: 600; color: #A3302B">Неверный телефон или пароль. Проверьте номер и попробуйте ещё раз.</span>
+    <a href="AB-home-test.dc.html" style="margin-top: 6px; height: 58px; border-radius: 18px; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; text-decoration: none">Войти</a>
+  </form>
+
+  <p style="margin: auto 24px 36px; text-align: center; font-size: 14px; line-height: 1.5; color: #556661">Аккаунт создаёт инструктор. Забыли пароль? Напишите инструктору — вам пришлют новый.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

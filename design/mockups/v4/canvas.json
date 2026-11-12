@@ -1,0 +1,491 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AB-book-empty.dc.html": {
+      "h": 844,
+      "title": "AB · Запись — день без окон",
+      "w": 390,
+      "x": 3290,
+      "y": -3672
+    },
+    "AB-book-unavail.dc.html": {
+      "h": 844,
+      "title": "AB · Запись — «Недоступно»",
+      "w": 390,
+      "x": 2820,
+      "y": -3672
+    },
+    "AB-book.dc.html": {
+      "h": 844,
+      "title": "AB · Запись",
+      "w": 390,
+      "x": 470,
+      "y": -1224
+    },
+    "AB-confirm.dc.html": {
+      "h": 844,
+      "title": "AB · Подтверждение записи",
+      "w": 390,
+      "x": 940,
+      "y": -1224
+    },
+    "AB-home-day.dc.html": {
+      "h": 844,
+      "title": "AB · Главная — обычный день",
+      "w": 390,
+      "x": 940,
+      "y": -3672
+    },
+    "AB-home-test.dc.html": {
+      "h": 844,
+      "title": "AB · Главная — тест",
+      "w": 390,
+      "x": 0,
+      "y": -1224
+    },
+    "AB-homework.dc.html": {
+      "h": 844,
+      "title": "AB · Домашки",
+      "w": 390,
+      "x": 1410,
+      "y": -1224
+    },
+    "AB-hw-empty.dc.html": {
+      "h": 844,
+      "title": "AB · Домашки — до загрузки",
+      "w": 390,
+      "x": 1410,
+      "y": -3672
+    },
+    "AB-hw-err-long.dc.html": {
+      "h": 844,
+      "title": "AB · Домашки — видео длиннее 5 минут",
+      "w": 390,
+      "x": 1880,
+      "y": -3672
+    },
+    "AB-hw-err-net.dc.html": {
+      "h": 844,
+      "title": "AB · Домашки — нет интернета",
+      "w": 390,
+      "x": 2350,
+      "y": -3672
+    },
+    "AB-logout.dc.html": {
+      "h": 844,
+      "title": "AB · Выйти из аккаунта",
+      "w": 390,
+      "x": 1880,
+      "y": -2448
+    },
+    "AB-mybookings.dc.html": {
+      "h": 844,
+      "title": "AB · Все записи",
+      "w": 390,
+      "x": 470,
+      "y": -2448
+    },
+    "AB-notifications.dc.html": {
+      "h": 844,
+      "title": "AB · Уведомления",
+      "w": 390,
+      "x": 2350,
+      "y": -1224
+    },
+    "AB-password.dc.html": {
+      "h": 844,
+      "title": "AB · Сменить пароль",
+      "w": 390,
+      "x": 1410,
+      "y": -2448
+    },
+    "AB-period.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "AB · Прогресс — выбрать период",
+      "w": 390,
+      "x": 3760,
+      "y": -3672
+    },
+    "AB-progress.dc.html": {
+      "h": 844,
+      "title": "AB · Прогресс",
+      "w": 390,
+      "x": 1880,
+      "y": -1224
+    },
+    "AB-settings.dc.html": {
+      "h": 844,
+      "title": "AB · Настройки",
+      "w": 390,
+      "x": 2820,
+      "y": -1224
+    },
+    "AB-time.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "AB · Своё время напоминания",
+      "w": 390,
+      "x": 940,
+      "y": -2448
+    },
+    "AB-week.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "AB · Вся неделя",
+      "w": 390,
+      "x": 0,
+      "y": -2448
+    },
+    "C1-assign.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "И1 · «+ Записать» на свободное окно",
+      "w": 390,
+      "x": 1410,
+      "y": 1008
+    },
+    "C1-empty-day.dc.html": {
+      "h": 844,
+      "title": "И1 · День без окон (выбран вторник)",
+      "w": 390,
+      "x": 2820,
+      "y": 1008
+    },
+    "C1-move.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "И1 · «Другой день…» — перенос",
+      "w": 390,
+      "x": 940,
+      "y": 1008
+    },
+    "C1-remind.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "И1 · «Напомнить» — подтверждение",
+      "w": 390,
+      "x": 2350,
+      "y": 1008
+    },
+    "C1-sheet.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "И1 · Отметка и действия — группа 13:00",
+      "w": 390,
+      "x": 470,
+      "y": 1008
+    },
+    "C1-today.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "И1 · Сегодня",
+      "w": 390,
+      "x": 0,
+      "y": 1008
+    },
+    "CN-notifications.dc.html": {
+      "h": 844,
+      "title": "Инструктор · Уведомления",
+      "w": 390,
+      "x": 0,
+      "y": 4710
+    },
+    "CS-logout.dc.html": {
+      "h": 844,
+      "title": "Инструктор · Выйти из аккаунта",
+      "w": 390,
+      "x": 1880,
+      "y": 4710
+    },
+    "CS-password.dc.html": {
+      "h": 844,
+      "title": "Инструктор · Сменить пароль",
+      "w": 390,
+      "x": 1410,
+      "y": 4710
+    },
+    "CS-profile-edit.dc.html": {
+      "h": 844,
+      "title": "Инструктор · Изменить профиль",
+      "w": 390,
+      "x": 940,
+      "y": 4710
+    },
+    "CS-settings.dc.html": {
+      "h": 1180,
+      "title": "Инструктор · Настройки (весь экран с прокруткой)",
+      "w": 390,
+      "x": 470,
+      "y": 4710
+    },
+    "D-run.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Домашки · «Проверять подряд»",
+      "w": 390,
+      "x": 470,
+      "y": 3480
+    },
+    "D-single.dc.html": {
+      "h": 844,
+      "title": "Домашки · одно видео (нажали на Тимура)",
+      "w": 390,
+      "x": 940,
+      "y": 3480
+    },
+    "D2-checked.dc.html": {
+      "h": 844,
+      "title": "Домашки · вкладка «Проверенные»",
+      "w": 390,
+      "x": 1410,
+      "y": 3480
+    },
+    "D2-queue.dc.html": {
+      "h": 844,
+      "title": "Домашки · 1 — очередь списком",
+      "w": 390,
+      "x": 0,
+      "y": 3480
+    },
+    "K-add.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Клиенты · добавить клиента",
+      "w": 390,
+      "x": 1410,
+      "y": 2239
+    },
+    "K-added.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Клиенты · клиент добавлен — WhatsApp",
+      "w": 390,
+      "x": 1880,
+      "y": 2239
+    },
+    "K-book.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Клиенты · «Записать» из карточки",
+      "w": 390,
+      "x": 2350,
+      "y": 2239
+    },
+    "K-edit.dc.html": {
+      "h": 844,
+      "title": "Клиенты · изменить данные (⋯)",
+      "w": 390,
+      "x": 940,
+      "y": 2239
+    },
+    "K-profile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Клиенты · карточка клиента",
+      "w": 390,
+      "x": 470,
+      "y": 2239
+    },
+    "K3-grid.dc.html": {
+      "h": 844,
+      "title": "Клиенты · 3 — плитки",
+      "w": 390,
+      "x": 0,
+      "y": 2239
+    },
+    "LOGIN-error.dc.html": {
+      "h": 844,
+      "title": "Вход — ошибка",
+      "w": 390,
+      "x": 470,
+      "y": -3672
+    },
+    "LOGIN.dc.html": {
+      "h": 844,
+      "title": "Вход",
+      "w": 390,
+      "x": 0,
+      "y": -3672
+    },
+    "S-done.dc.html": {
+      "h": 844,
+      "title": "Создать запись · готово",
+      "w": 390,
+      "x": 940,
+      "y": 6270
+    },
+    "S1-custom.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Создать запись · 1 — «+ Добавить окно»",
+      "w": 390,
+      "x": 470,
+      "y": 6270
+    },
+    "S1-edit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Создать запись · 1 — «⋯» изменить окно (часики открыты)",
+      "w": 390,
+      "x": 1410,
+      "y": 6270
+    },
+    "S1-form.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Создать запись · 1 — один экран",
+      "w": 390,
+      "x": 0,
+      "y": 6270
+    },
+    "W-all.dc.html": {
+      "h": 844,
+      "title": "И1 · Все записи (кнопка «Все записи»)",
+      "w": 390,
+      "x": 1880,
+      "y": 1008
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-10T18:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "tSub",
+    "tAB",
+    "tCoach",
+    "tK",
+    "tD",
+    "tNS",
+    "tS",
+    "tStates"
+  ],
+  "notes": {
+    "tAB": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "B + A — клиент: все экраны",
+      "w": 240,
+      "x": 0,
+      "y": -1484
+    },
+    "tCoach": {
+      "kind": "title1",
+      "maxW": 2900,
+      "text": "Инструктор — телефон",
+      "w": 240,
+      "x": 0,
+      "y": 748
+    },
+    "tD": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Инструктор — домашки: варианты (+ «Проверка видео» выше)",
+      "w": 240,
+      "x": 0,
+      "y": 3220
+    },
+    "tK": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Инструктор — клиенты",
+      "w": 240,
+      "x": 0,
+      "y": 1990
+    },
+    "tNS": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Инструктор — уведомления и настройки",
+      "w": 240,
+      "x": 0,
+      "y": 4450
+    },
+    "tS": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Инструктор — создать запись",
+      "w": 240,
+      "x": 0,
+      "y": 6010
+    },
+    "tStates": {
+      "kind": "title1",
+      "maxW": 4150,
+      "text": "Вход и состояния клиента",
+      "w": 240,
+      "x": 0,
+      "y": -3932
+    },
+    "tSub": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Клиент — что открывается по нажатию",
+      "w": 240,
+      "x": 0,
+      "y": -2708
+    }
+  },
+  "order": [
+    "AB-book.dc.html",
+    "AB-confirm.dc.html",
+    "AB-homework.dc.html",
+    "AB-progress.dc.html",
+    "AB-notifications.dc.html",
+    "AB-settings.dc.html",
+    "AB-home-test.dc.html",
+    "AB-week.dc.html",
+    "AB-mybookings.dc.html",
+    "AB-time.dc.html",
+    "AB-password.dc.html",
+    "AB-logout.dc.html",
+    "C1-today.dc.html",
+    "C1-sheet.dc.html",
+    "K3-grid.dc.html",
+    "K-profile.dc.html",
+    "D2-queue.dc.html",
+    "CN-notifications.dc.html",
+    "CS-settings.dc.html",
+    "K-edit.dc.html",
+    "D-run.dc.html",
+    "D-single.dc.html",
+    "CS-profile-edit.dc.html",
+    "S1-form.dc.html",
+    "S-done.dc.html",
+    "S1-custom.dc.html",
+    "S1-edit.dc.html",
+    "C1-move.dc.html",
+    "C1-assign.dc.html",
+    "LOGIN.dc.html",
+    "LOGIN-error.dc.html",
+    "AB-home-day.dc.html",
+    "AB-hw-empty.dc.html",
+    "AB-hw-err-long.dc.html",
+    "AB-hw-err-net.dc.html",
+    "AB-book-unavail.dc.html",
+    "AB-book-empty.dc.html",
+    "AB-period.dc.html",
+    "W-all.dc.html",
+    "C1-remind.dc.html",
+    "C1-empty-day.dc.html",
+    "K-add.dc.html",
+    "K-added.dc.html",
+    "K-book.dc.html",
+    "D2-checked.dc.html",
+    "CS-password.dc.html",
+    "CS-logout.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Page 1"
+    }
+  ],
+  "title": "Scolio — варианты структуры"
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Клиент — все записи</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <header style="height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 12px">
+    <a href="AB-book.dc.html" aria-label="Назад к записи" style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3; color: #142420; display: grid; place-items: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 19px">Мои записи</h1>
+  </header>
+
+  <div style="padding: 6px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0 4px; font-size: 15px; font-weight: 600">Предстоящие</h2>
+
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: #E3F1EC; border: 1.5px solid #E3F1EC">
+      <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 22px">12:00</span>
+      <span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-weight: 600">Сегодня, понедельник</span><span style="font-size: 13px; color: #3E5650">отменить уже нельзя</span></span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 18px; border: 1.5px solid #E2E8E5">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 22px">15:00</span>
+        <span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-weight: 600">Пятница, 13 ноября</span><span style="font-size: 13px; color: #556661">отменить можно до 23:59 12 ноября</span></span>
+      </div>
+      <button style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #EBCFC3; background: #FFFFFF; color: #A8431B; font-weight: 700; font-size: 14px">Отменить запись</button>
+    </div>
+
+    <h2 style="margin: 12px 4px 0; font-size: 15px; font-weight: 600">Прошедшие</h2>
+    <div style="display: flex; flex-direction: column; padding: 0 4px">
+      <sc-for list="{{past}}" as="p" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 14px; min-height: 54px; border-bottom: 1px solid #E2E8E5">
+          <span style="font-family: 'Unbounded', sans-serif; font-weight: 500; font-size: 16px; width: 58px; color: #3E4F4A">{{p.t}}</span>
+          <span style="flex-grow: 1; font-size: 15px">{{p.day}}</span>
+          <span style="{{p.st}}">{{p.status}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Разделы" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 68px; border-radius: 34px; background: #142420; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <a href="{{n.href}}" aria-label="{{n.label}}" aria-current="{{n.current}}" style="{{n.style}}">
+        <svg width="{{n.size}}" height="{{n.size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+        <sc-if value="{{n.dot}}" hint-placeholder-val="{{n.dot}}"><span aria-hidden="true" style="position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 5px; background: #F2B441"></span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ACTIVE = 1;
+    const icons = [
+      { href: 'AB-home-test.dc.html', label: 'Главная', d: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+      { href: 'AB-book.dc.html', label: 'Запись', d: 'M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4' },
+      { href: 'AB-homework.dc.html', label: 'Домашки — загрузить видео', d: 'M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3', fab: true },
+      { href: 'AB-progress.dc.html', label: 'Прогресс', d: 'M5 20V12 M12 20V5 M19 20v-9' },
+      { href: 'AB-notifications.dc.html', label: 'Уведомления, 2 новых', d: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0', dot: true },
+    ];
+    const nav = icons.map((n, i) => {
+      const on = i === ACTIVE;
+      const style = n.fab
+        ? 'width: 64px; height: 64px; margin-top: -30px; border-radius: 32px; background: #F2B441; border: 5px solid ' + (on ? '#127160' : '#FFFFFF') + '; display: grid; place-items: center; color: #142420; box-sizing: border-box;'
+        : 'position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: ' + (on ? '#FFFFFF; background: rgba(255,255,255,.14);' : '#A9BAB4;');
+      return { ...n, dot: !!n.dot, current: on ? 'page' : 'false', size: n.fab ? 26 : 22, style };
+    });
+    const pill = (bg, fg) => 'font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 10px; background: ' + bg + '; color: ' + fg + ';';
+    return {
+      nav,
+      past: [
+        { t: '13:00', day: 'Сб, 7 ноября', status: 'Пришла', st: pill('#CFE3F7', '#1D4F7A') },
+        { t: '12:00', day: 'Ср, 4 ноября', status: 'Отменила Алия', st: pill('#FCEFD9', '#845508') },
+        { t: '15:00', day: 'Вт, 3 ноября', status: 'Пришла', st: pill('#CFE3F7', '#1D4F7A') },
+        { t: '14:00', day: 'Пт, 30 октября', status: 'Вы отменили', st: pill('#F2F5F3', '#556661') },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

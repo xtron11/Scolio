@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — карточка клиента</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <header style="height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 12px">
+    <a href="K3-grid.dc.html" aria-label="Назад к клиентам" style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3; color: #142420; display: grid; place-items: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <span style="flex-grow: 1"></span>
+    <a href="K-edit.dc.html" aria-label="Изменить данные клиента" style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3; color: #142420; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></a>
+  </header>
+
+  <div style="padding: 0 20px; display: flex; align-items: center; gap: 14px">
+    <span style="width: 64px; height: 64px; border-radius: 32px; background: #E3F1EC; color: #0F6152; display: grid; place-items: center; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 20px">ЕТ</span>
+    <div style="display: flex; flex-direction: column; gap: 3px">
+      <h1 style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.2">Ержан Тулегенов</h1>
+      <span style="font-size: 14px; color: #556661">+7 701 000 00 14 · с 2 сентября</span>
+    </div>
+  </div>
+
+  <div style="margin: 14px 12px 0; display: flex; gap: 8px">
+    <a href="K-book.dc.html" style="flex: 1; height: 48px; border-radius: 16px; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; text-decoration: none">Записать</a>
+    <a href="#" style="flex: 1; height: 48px; border-radius: 16px; background: #F2F5F3; color: #142420; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; text-decoration: none">WhatsApp</a>
+  </div>
+
+  <div style="margin: 14px 12px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="border-radius: 18px; background: #127160; color: #FFFFFF; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 20px">6 из 7</span><span style="font-size: 12px">ДЗ сдано</span></div>
+    <div style="border-radius: 18px; background: #F2B441; color: #142420; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 20px">5</span><span style="font-size: 12px">дней подряд</span></div>
+    <div style="border-radius: 18px; background: #CFE3F7; color: #1D4F7A; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 20px">1</span><span style="font-size: 12px">тренировка</span></div>
+  </div>
+
+  <div style="margin: 14px 12px 0; display: flex; align-items: center; justify-content: space-between">
+    <button aria-label="Предыдущий месяц" style="width: 40px; height: 40px; border-radius: 20px; border: none; background: #F2F5F3; color: #142420; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+    <h2 style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 500; font-size: 16px">Ноябрь</h2>
+    <button aria-label="Следующий месяц" style="width: 40px; height: 40px; border-radius: 20px; border: none; background: #F2F5F3; color: #142420; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+  </div>
+  <div style="margin: 8px 16px 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 11px; color: #556661">
+    <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+  </div>
+  <div style="margin: 4px 16px 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+    <sc-for list="{{cells}}" as="c" hint-placeholder-count="36">
+      <button onClick="{{c.pick}}" disabled="{{c.blank}}" aria-pressed="{{c.on}}" aria-label="{{c.aria}}" style="{{c.style}}">{{c.n}}</button>
+    </sc-for>
+  </div>
+  <div style="margin: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #556661">
+    <span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #127160"></span>ДЗ сдано</span>
+    <span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #CFE3F7"></span>тренировка</span>
+    <span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C93C37"></span>пропуск</span>
+    <span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; border: 1.5px dashed #9FC8EC; box-sizing: border-box"></span>записан</span>
+  </div>
+  <div role="status" style="margin: 10px 12px 0; min-height: 52px; padding: 8px 14px; box-sizing: border-box; border-radius: 16px; background: #F2F5F3; display: flex; align-items: center; gap: 10px">
+    <span style="{{info.dot}}"></span>
+    <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700">{{info.title}}</span><span style="font-size: 13px; color: #556661">{{info.sub}}</span></span>
+  </div>
+
+  <h2 style="margin: 12px 20px 0; font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline">Последние домашки <a href="D2-checked.dc.html" style="font-size: 13px; font-weight: 600">Все</a></h2>
+  <div style="padding: 0 20px; display: flex; flex-direction: column">
+    <a href="D-single.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #E2E8E5; text-decoration: none; color: #142420"><span style="flex-grow: 1; font-size: 15px">Вс, 8 ноября · 3:05</span><span style="background: #FCEFD9; color: #845508; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 10px">Проверить</span></a>
+  </div>
+
+  <nav aria-label="Разделы" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 68px; border-radius: 34px; background: #142420; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <a href="{{n.href}}" aria-label="{{n.label}}" aria-current="{{n.current}}" style="{{n.style}}">
+        <svg width="{{n.size}}" height="{{n.size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+        <sc-if value="{{n.badge}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #F2B441; color: #142420; font-size: 11px; font-weight: 700; display: grid; place-items: center">{{n.badge}}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 12 }; }
+  renderVals() {
+    const ACTIVE = 1;
+    const icons = [
+      { href: 'C1-today.dc.html', label: 'Сегодня', d: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+      { href: 'K3-grid.dc.html', label: 'Клиенты', d: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-4 3-6 7-6s7 2 7 6 M17 4a4 4 0 0 1 0 8 M22 21c0-3-2-5-4-6' },
+      { href: 'S1-form.dc.html', label: 'Создать запись', d: 'M12 5v14 M5 12h14', fab: true },
+      { href: 'D2-queue.dc.html', label: 'Проверка ДЗ, 7 видео', d: 'M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3', badge: '7' },
+      { href: 'CN-notifications.dc.html', label: 'Уведомления, 4 новых', d: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0', badge: '4' },
+    ];
+    const nav = icons.map((n, i) => {
+      const on = i === ACTIVE;
+      const style = n.fab
+        ? 'width: 64px; height: 64px; margin-top: -30px; border-radius: 32px; background: #F2B441; border: 5px solid #FFFFFF; display: grid; place-items: center; color: #142420; box-sizing: border-box;'
+        : 'position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: ' + (on ? '#FFFFFF; background: rgba(255,255,255,.14);' : '#A9BAB4;');
+      return { ...n, badge: n.badge || '', current: on ? 'page' : 'false', size: n.fab ? 28 : 22, style };
+    });
+    const look = {
+      m: ['background: #C93C37; color: #FFFFFF;', 'пропуск'],
+      d: ['background: #127160; color: #FFFFFF;', 'ДЗ сдано'],
+      t: ['background: #CFE3F7; color: #1D4F7A;', 'тренировка'],
+      n: ['background: #FFFFFF; color: #142420; border: 2px solid #CFE3F7; box-sizing: border-box;', 'сегодня, тренировка в 15:00'],
+    };
+    look.f = ['background: #FFFFFF; color: #1D4F7A; border: 2px dashed #9FC8EC; box-sizing: border-box;', 'записан'];
+    look.e = ['background: #F2F5F3; color: #8A9893; font-weight: 500;', ''];
+    const st = { 1: 'd', 2: 'd', 3: 'm', 4: 'd', 5: 't', 6: 'd', 7: 'd', 8: 'd', 9: 'n', 12: 'f' };
+    const sel = this.state.sel;
+    const base = 'height: 32px; border-radius: 9px; border: none; padding: 0; display: grid; place-items: center; font-family: inherit; font-size: 13px; font-weight: 700; ';
+    const cells = [];
+    for (let i = 0; i < 6; i++) cells.push({ n: '', aria: 'пусто', blank: true, on: 'false', pick: () => {}, style: base + 'background: transparent;' });
+    for (let d = 1; d <= 30; d++) {
+      const s = st[d] || 'e';
+      const on = d === sel;
+      cells.push({ n: String(d), blank: false, on: on ? 'true' : 'false', pick: () => this.setState({ sel: d }), aria: d + ' ноября' + (look[s][1] ? ', ' + look[s][1] : ''), style: base + look[s][0] + (on ? ' box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #142420;' : '') });
+    }
+    const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const s = st[sel] || 'e';
+    const date = WD[(sel - 1) % 7] + ', ' + sel + ' ноября';
+    const T = {
+      d: ['ДЗ сдано', 'видео 3:05 · проверено', '#127160'],
+      m: ['Пропуск', 'не было ни домашки, ни тренировки', '#C93C37'],
+      t: ['Тренировка в 15:00, индивидуальная', 'пришёл', '#9FC8EC'],
+      n: ['Тренировка в 15:00, индивидуальная', 'сегодня · ещё не отмечен', '#9FC8EC'],
+      f: ['Тренировка в 15:00, индивидуальная', 'записан · отменить может до 23:59 накануне', '#9FC8EC'],
+      e: [sel > 9 ? 'Записи нет' : 'Нет данных', sel > 9 ? 'в этот день Ержан пока не записан' : '', '#DCE4E0'],
+    }[s];
+    const sub = sel === 8 ? 'видео 3:05 · ждёт проверки' : T[1];
+    const info = { title: date + ' — ' + T[0], sub, dot: 'width: 12px; height: 12px; flex-shrink: 0; border-radius: 4px; background: ' + T[2] + ';' };
+    return { nav, cells, info };
+  }
+}
+</script>
+</body>
+</html>

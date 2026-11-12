@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — записать клиента на окно</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button,input{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <div aria-hidden="true" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 18px">Scolio</span><span style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3"></span></div>
+    <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 24px">Сегодня</span>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20,36,32,.55)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="as-title" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 30px 30px 0 0; padding: 12px 20px 26px; display: flex; flex-direction: column; gap: 14px">
+    <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: #D5DFDA"></span>
+    <div style="display: flex; align-items: baseline; gap: 12px">
+      <h2 id="as-title" style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 22px">Записать на 14:00</h2>
+    </div>
+    <span style="margin-top: -8px; font-size: 14px; color: #556661">Сегодня · индивидуальная</span>
+
+    <label style="height: 48px; padding: 0 14px; border-radius: 16px; background: #F2F5F3; display: flex; align-items: center; gap: 10px; color: #556661">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Найти клиента</span>
+      <input type="search" placeholder="Найти клиента" style="border: none; outline: none; background: transparent; font-size: 16px; flex-grow: 1; color: #142420">
+    </label>
+
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #556661; padding: 0 4px 4px">Индивидуальные клиенты, свободные сегодня</span>
+      <sc-for list="{{list}}" as="c" hint-placeholder-count="4">
+        <button role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="{{c.row}}">
+          <span style="{{c.av}}">{{c.ini}}</span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; text-align: left"><span style="font-weight: 600; font-size: 15px">{{c.name}}</span><span style="font-size: 13px; color: #556661">{{c.sub}}</span></span>
+          <span style="{{c.dot}}"></span>
+        </button>
+      </sc-for>
+    </div>
+
+    <a href="C1-today.dc.html" style="height: 56px; border-radius: 18px; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none">{{cta}}</a>
+    <span style="margin-top: -6px; text-align: center; font-size: 13px; color: #556661">{{note}}</span>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pick: 0 }; }
+  renderVals() {
+    const { pick } = this.state;
+    const L = [
+      ['Тимур Нургалиев', 'ТН', 'Тимура', 'Тимур', 'последняя тренировка — пт, 6 ноября'],
+      ['Арман Есенов', 'АЕ', 'Армана', 'Арман', '3 дня без ДЗ'],
+      ['Руслан Ли', 'РЛ', 'Руслана', 'Руслан', 'записан на ср, 11 ноября'],
+      ['Нурлан Ахметов', 'НА', 'Нурлана', 'Нурлан', 'последняя тренировка — вт, 3 ноября'],
+    ];
+    const list = L.map(([name, ini, acc, nom, sub], i) => {
+      const on = i === pick;
+      return {
+        name, ini, sub, on: on ? 'true' : 'false',
+        pick: () => this.setState({ pick: i }),
+        row: 'display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 12px; border-radius: 16px; border: none; color: #142420; ' + (on ? 'background: #E3F1EC;' : 'background: transparent;'),
+        av: 'width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; background: ' + (on ? '#127160; color: #FFFFFF;' : '#F2F5F3; color: #0F6152;') + ' display: grid; place-items: center; font-weight: 700; font-size: 13px;',
+        dot: 'width: 22px; height: 22px; flex-shrink: 0; border-radius: 11px; box-sizing: border-box; ' + (on ? 'border: 7px solid #127160;' : 'border: 2px solid #C9D6D0;'),
+      };
+    });
+    const c = L[pick];
+    return { list, cta: 'Записать ' + c[2] + ' на 14:00', note: c[3] + ' получит уведомление о записи' };
+  }
+}
+</script>
+</body>
+</html>

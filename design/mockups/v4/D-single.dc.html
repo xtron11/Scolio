@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — проверка одного видео</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button,textarea{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <div style="background: #142420; color: #FFFFFF; padding-bottom: 12px">
+    <header style="height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 12px">
+      <a href="D2-queue.dc.html" aria-label="Назад к домашкам" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.12); color: #FFFFFF; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <span style="flex-grow: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 16px">Тимур Нургалиев</span><span style="font-size: 12px; color: #A9BAB4">ДЗ за сегодня · прислал 12 мин назад</span></span>
+      <a href="K-profile.dc.html" style="height: 40px; padding: 0 12px; border-radius: 12px; background: rgba(255,255,255,.12); color: #FFFFFF; font-weight: 600; font-size: 13px; display: flex; align-items: center; text-decoration: none">Карточка</a>
+    </header>
+    <div style="margin: 0 12px; height: 236px; border-radius: 20px; background: #23443C; position: relative; display: grid; place-items: center">
+      <svg width="60" height="60" viewBox="0 0 24 24" role="img" aria-label="Воспроизвести"><circle cx="12" cy="12" r="11" fill="#F2B441"></circle><path d="M10 8l6 4-6 4z" fill="#142420"></path></svg>
+    </div>
+    <div style="margin: 12px 16px 0; display: flex; align-items: center; gap: 10px; font-size: 13px; color: #C7D6D0">
+      <span>0:00</span>
+      <div style="flex-grow: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2)"></div>
+      <span>3:12</span>
+    </div>
+  </div>
+
+  <div style="padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="border-radius: 16px; background: #FBE9DE; padding: 10px 14px; font-size: 13px; line-height: 1.45; color: #8A3E1B"><b>Ваша прошлая заметка, 7 ноября:</b> «[0:35] Следи за дыханием на подъёме»</div>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 14px; font-weight: 600">Заметка для Тимура</span>
+      <textarea rows="3" placeholder="Напишите, что получилось и что поправить" style="resize: none; border-radius: 16px; border: 2px solid #127160; padding: 12px 14px; font-size: 15px; line-height: 1.45; color: #142420"></textarea>
+    </label>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <button style="height: 40px; padding: 0 12px; border-radius: 12px; border: none; background: #142420; color: #FFFFFF; font-weight: 700; font-size: 13px">+ Отметка 0:00</button>
+      <button style="height: 40px; padding: 0 12px; border-radius: 12px; border: none; background: #F2F5F3; color: #142420; font-weight: 600; font-size: 13px">Всё правильно, молодец!</button>    </div>
+  </div>
+
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 24px; display: flex; flex-direction: column; gap: 6px">
+    <a href="D2-queue.dc.html" style="height: 58px; border-radius: 18px; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; text-decoration: none">Проверено</a>
+    <span style="text-align: center; font-size: 13px; color: #556661">Тимур получит заметку, вы вернётесь к списку</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

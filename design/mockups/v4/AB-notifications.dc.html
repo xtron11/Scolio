@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Клиент — уведомления</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <header style="height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px">
+    <a href="AB-home-test.dc.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #142420">
+      <svg width="20" height="28" viewBox="0 0 22 30" aria-hidden="true"><path d="M11 2c-6 5 6 9 0 13s6 9 0 13" fill="none" stroke="#127160" stroke-width="2" stroke-linecap="round"></path><rect x="6" y="6" width="9" height="4" rx="2" fill="#F2B441"></rect><rect x="7" y="13" width="9" height="4" rx="2" fill="#F2B441"></rect><rect x="6" y="20" width="9" height="4" rx="2" fill="#F2B441"></rect></svg>
+      <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 18px">Scolio</span>
+    </a>
+    <a href="AB-settings.dc.html" aria-label="Настройки" style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3; color: #142420; display: grid; place-items: center">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{gear}}"></path><circle cx="12" cy="12" r="3"></circle></svg>
+    </a>
+  </header>
+
+  <div style="margin: 4px 20px 8px; display: flex; justify-content: space-between; align-items: center">
+    <h1 style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.01em">Уведомления</h1>
+    <button style="border: none; background: none; color: #0F6152; font-weight: 600; font-size: 14px; min-height: 44px; padding: 0">Прочитать все</button>
+  </div>
+
+  <div style="padding: 0 12px; display: flex; flex-direction: column; gap: 4px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+      <sc-if value="{{it.head}}" hint-placeholder-val="{{false}}"><h2 style="margin: 12px 8px 4px; font-size: 14px; font-weight: 600; color: #556661">{{it.head}}</h2></sc-if>
+      <div style="{{it.row}}">
+        <span style="{{it.icon}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"></path></svg></span>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+          <span style="{{it.titleStyle}}">{{it.title}}</span>
+          <span style="font-size: 14px; line-height: 1.4; color: #3E4F4A">{{it.text}}</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <a href="{{it.href}}" style="font-size: 14px; font-weight: 700; text-decoration: none; min-height: 32px; display: flex; align-items: center">{{it.action}}</a>
+            <span style="font-size: 12px; color: #556661">{{it.time}}</span>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Разделы" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 68px; border-radius: 34px; background: #142420; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <a href="{{n.href}}" aria-label="{{n.label}}" aria-current="{{n.current}}" style="{{n.style}}">
+        <svg width="{{n.size}}" height="{{n.size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+        <sc-if value="{{n.dot}}" hint-placeholder-val="{{n.dot}}"><span aria-hidden="true" style="position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 5px; background: #F2B441"></span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ACTIVE = 4;
+    const icons = [
+      { href: 'AB-home-test.dc.html', label: 'Главная', d: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+      { href: 'AB-book.dc.html', label: 'Запись', d: 'M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4' },
+      { href: 'AB-homework.dc.html', label: 'Домашки — загрузить видео', d: 'M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3', fab: true },
+      { href: 'AB-progress.dc.html', label: 'Прогресс', d: 'M5 20V12 M12 20V5 M19 20v-9' },
+      { href: 'AB-notifications.dc.html', label: 'Уведомления, 2 новых', d: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0', dot: true },
+    ];
+    const nav = icons.map((n, i) => {
+      const on = i === ACTIVE;
+      const style = n.fab
+        ? 'width: 64px; height: 64px; margin-top: -30px; border-radius: 32px; background: #F2B441; border: 5px solid ' + (on ? '#127160' : '#FFFFFF') + '; display: grid; place-items: center; color: #142420; box-sizing: border-box;'
+        : 'position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: ' + (on ? '#FFFFFF; background: rgba(255,255,255,.14);' : '#A9BAB4;');
+      return { ...n, dot: !!n.dot, current: on ? 'page' : 'false', size: n.fab ? 26 : 22, style };
+    });
+    const D = {
+      check: 'M20 6L9 17l-5-5',
+      cal: 'M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4',
+      clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2',
+      plus: 'M12 5v14 M5 12h14',
+    };
+    const kinds = {
+      check: 'background: #E3F1EC; color: #0F6152;',
+      cal: 'background: #CFE3F7; color: #1D4F7A;',
+      clock: 'background: #FCEFD9; color: #845508;',
+      plus: 'background: #FBE9DE; color: #9A4A22;',
+    };
+    const raw = [
+      { head: 'Сегодня', k: 'check', unread: true, title: 'Домашка проверена', text: 'Алия: «Следи за дыханием на подъёме. Здесь всё правильно, молодец!»', action: 'Открыть видео', href: 'AB-homework.dc.html', time: '09:12' },
+      { k: 'cal', unread: true, title: 'Тренировка перенесена', text: 'Пятница, 13 ноября: теперь в 15:00 вместо 13:00.', action: 'Мои записи', href: 'AB-book.dc.html', time: '08:40' },
+      { head: 'Вчера', k: 'plus', title: 'Новые окна на неделю', text: 'Открыта запись на 10–15 ноября.', action: 'Записаться', href: 'AB-book.dc.html', time: '18:05' },
+      { k: 'clock', title: 'Напоминание', text: 'Пришлите домашку за воскресенье до 23:59.', action: 'Загрузить видео', href: 'AB-homework.dc.html', time: '20:00' },
+    ];
+    const items = raw.map((r) => ({
+      ...r,
+      head: r.head || '',
+      d: D[r.k],
+      icon: 'width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; display: grid; place-items: center; ' + kinds[r.k],
+      row: 'display: flex; gap: 12px; padding: 14px 12px; border-radius: 20px; ' + (r.unread ? 'background: #F2F5F3; box-shadow: inset 4px 0 0 #F2B441;' : ''),
+      titleStyle: 'font-size: 15px; font-weight: ' + (r.unread ? '700' : '500') + ';',
+    }));
+    return { nav, items, gear: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — изменить окно</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <div aria-hidden="true" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 10px"><span style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3"></span><span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 19px">Создать запись</span></div>
+    <span style="height: 110px; border-radius: 16px; background: #F2F5F3"></span>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20,36,32,.55)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="win-title" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 30px 30px 0 0; padding: 12px 20px 26px; display: flex; flex-direction: column; gap: 16px">
+    <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: #D5DFDA"></span>
+    <h2 id="win-title" style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 20px">{{title}}</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{edges}}" as="e" hint-placeholder-count="2">
+        <button onClick="{{e.open}}" aria-pressed="{{e.activeAttr}}" aria-label="{{e.aria}}" style="{{e.style}}">
+          <span style="font-size: 13px; font-weight: 600; opacity: .8">{{e.label}}</span>
+          <span style="font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em; line-height: 1.1">{{e.value}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{picking}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+        <span style="font-size: 14px; color: #556661">{{hint}}</span>
+        <div style="position: relative; width: 240px; height: 240px; border-radius: 120px; background: #F2F5F3">
+          <svg width="240" height="240" viewBox="0 0 240 240" aria-hidden="true" style="position: absolute; inset: 0">
+            <line x1="120" y1="120" x2="{{hand.x}}" y2="{{hand.y}}" stroke="#127160" stroke-width="2.5" stroke-linecap="round"></line>
+            <circle cx="120" cy="120" r="5" fill="#127160"></circle>
+          </svg>
+          <sc-for list="{{marks}}" as="k" hint-placeholder-count="24">
+            <button onClick="{{k.pick}}" aria-label="{{k.aria}}" style="{{k.style}}">{{k.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 700">Тип тренировки</span>
+      <div role="radiogroup" aria-label="Тип тренировки" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #F2F5F3; border-radius: 16px; padding: 4px">
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+          <button role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}" style="{{k.style}}">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{notPicking}}" hint-placeholder-val="{{true}}">
+      <sc-if value="{{isEdit}}" hint-placeholder-val="{{false}}">
+        <a href="S1-form.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; color: #A8431B; font-weight: 700; font-size: 15px; text-decoration: none">Удалить окно</a>
+      </sc-if>
+    </sc-if>
+
+    <div style="display: flex; gap: 8px">
+      <sc-if value="{{picking}}" hint-placeholder-val="{{false}}">
+        <button onClick="{{done}}" style="flex-grow: 1; height: 56px; border-radius: 18px; border: none; background: #142420; color: #FFFFFF; font-weight: 700; font-size: 16px">Готово</button>
+      </sc-if>
+      <sc-if value="{{notPicking}}" hint-placeholder-val="{{true}}">
+        <a href="S1-form.dc.html" style="height: 56px; padding: 0 20px; border-radius: 18px; background: #F2F5F3; color: #142420; font-weight: 700; font-size: 16px; display: flex; align-items: center; text-decoration: none">Отмена</a>
+        <a href="S1-form.dc.html" style="flex-grow: 1; height: 56px; border-radius: 18px; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none">{{saveLabel}}</a>
+      </sc-if>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  get MODE() { return 'edit'; }
+  constructor(p) {
+    super(p);
+    this.state = this.MODE === 'edit'
+      ? { from: 13 * 60, to: 14 * 60, kind: 'g', picking: 'from', mode: 'h' }
+      : { from: 17 * 60, to: 18 * 60, kind: 'i', picking: null, mode: 'h' };
+  }
+  renderVals() {
+    const { from, to, kind, picking, mode } = this.state;
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    const fmt = (m) => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+    const card = (on) => 'border: none; border-radius: 20px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; ' + (on ? 'background: #127160; color: #FFFFFF;' : 'background: #F2F5F3; color: #142420;');
+    const edges = [['from', 'Начало', from], ['to', 'Конец', to]].map(([key, label, val]) => ({
+      label, value: fmt(val),
+      activeAttr: picking === key ? 'true' : 'false',
+      aria: label + ' ' + fmt(val) + ', выбрать время',
+      open: () => this.setState({ picking: key, mode: 'h' }),
+      style: card(picking === key),
+    }));
+    const cur = picking === 'to' ? to : from;
+    const curH = Math.floor(cur / 60), curM = cur % 60;
+    const C = 120;
+    const pos = (i, r) => { const a = i * Math.PI / 6; return { x: C + r * Math.sin(a), y: C - r * Math.cos(a) }; };
+    const setVal = (v) => {
+      if (picking === 'from') {
+        const nto = to <= v ? v + 60 : to;
+        return { from: v, to: nto };
+      }
+      return { to: v <= from ? from + 30 : v };
+    };
+    const items = [];
+    if (mode === 'h') {
+      for (let i = 0; i < 12; i++) items.push({ v: i === 0 ? 12 : i, idx: i, r: 96, big: true });
+      for (let i = 0; i < 12; i++) items.push({ v: i === 0 ? 0 : i + 12, idx: i, r: 60, big: false });
+    } else {
+      for (let i = 0; i < 12; i++) items.push({ v: i * 5, idx: i, r: 96, big: true });
+    }
+    const sel = mode === 'h' ? curH : curM;
+    let hand = { x: C, y: C - 96 };
+    const marks = items.map((it) => {
+      const p = pos(it.idx, it.r);
+      const on = it.v === sel;
+      if (on) hand = p;
+      const size = on ? 38 : 34;
+      return {
+        label: mode === 'h' && it.big ? String(it.v) : pad(it.v),
+        aria: mode === 'h' ? it.v + ' часов' : it.v + ' минут',
+        pick: () => {
+          if (mode === 'h') this.setState({ ...setVal(it.v * 60 + curM), mode: 'm' });
+          else {
+            const next = setVal(curH * 60 + it.v);
+            if (picking === 'from') this.setState({ ...next, picking: 'to', mode: 'h' });
+            else this.setState({ ...next, picking: null, mode: 'h' });
+          }
+        },
+        style: 'position: absolute; left: ' + (p.x - size / 2) + 'px; top: ' + (p.y - size / 2) + 'px; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + size / 2 + 'px; border: none; padding: 0; display: grid; place-items: center; ' +
+          (on ? 'background: #127160; color: #FFFFFF; font-weight: 700; font-size: 15px; z-index: 1;' : 'background: transparent; color: ' + (it.big ? '#142420' : '#6B7A75') + '; font-weight: ' + (it.big ? '600' : '500') + '; font-size: ' + (it.big ? '15px' : '12px') + ';'),
+      };
+    });
+    const seg = (on) => 'height: 44px; border: none; border-radius: 12px; font-weight: ' + (on ? '700' : '600') + '; font-size: 14px; ' + (on ? 'background: #FFFFFF; color: #0F6152;' : 'background: transparent; color: #142420;');
+    const kinds = [['i', 'Индивидуальная'], ['g', 'Группа до 2']].map(([k, l]) => ({ label: l, on: k === kind ? 'true' : 'false', pick: () => this.setState({ kind: k }), style: seg(k === kind) }));
+    return {
+      title: this.MODE === 'edit' ? 'Изменить окно' : 'Добавить окно',
+      saveLabel: this.MODE === 'edit' ? 'Сохранить' : 'Добавить',
+      isEdit: this.MODE === 'edit',
+      edges, kinds, marks, hand,
+      picking: !!picking, notPicking: !picking,
+      hint: (picking === 'to' ? 'Конец: ' : 'Начало: ') + (mode === 'h' ? 'выберите час' : 'выберите минуты'),
+      done: () => this.setState({ picking: null, mode: 'h' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

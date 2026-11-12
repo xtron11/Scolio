@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — проверять подряд</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button,textarea{font-family:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <sc-if value="{{working}}" hint-placeholder-val="{{true}}">
+    <div style="background: #142420; color: #FFFFFF; padding-bottom: 12px">
+      <header style="height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 12px">
+        <a href="D2-queue.dc.html" aria-label="Выйти из проверки" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.12); color: #FFFFFF; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+        <span style="flex-grow: 1; text-align: center; font-weight: 700; font-size: 15px">{{counter}}</span>
+        <button onClick="{{skip}}" style="height: 44px; padding: 0 10px; border: none; background: none; color: #F2B441; font-weight: 600; font-size: 14px">Пропустить</button>
+      </header>
+      <div aria-hidden="true" style="display: flex; gap: 4px; padding: 0 16px 12px">
+        <sc-for list="{{segs}}" as="s" hint-placeholder-count="6"><span style="{{s}}"></span></sc-for>
+      </div>
+      <div style="margin: 0 12px; height: 214px; border-radius: 20px; background: #23443C; position: relative; display: grid; place-items: center">
+        <svg width="60" height="60" viewBox="0 0 24 24" role="img" aria-label="Воспроизвести"><circle cx="12" cy="12" r="11" fill="#F2B441"></circle><path d="M10 8l6 4-6 4z" fill="#142420"></path></svg>
+        <span style="position: absolute; right: 12px; bottom: 10px; font-size: 12px; font-weight: 700">{{cur.len}}</span>
+      </div>
+    </div>
+
+    <div style="padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="width: 40px; height: 40px; border-radius: 20px; background: #CFE3F7; color: #1D4F7A; display: grid; place-items: center; font-weight: 700; font-size: 14px">{{cur.ini}}</span>
+        <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 700; font-size: 16px">{{cur.name}}</span><span style="font-size: 13px; color: #556661">{{cur.when}}</span></span>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; font-weight: 600">Заметка</span>
+        <textarea rows="3" value="{{note}}" onChange="{{typeNote}}" placeholder="Напишите, что получилось и что поправить" style="resize: none; border-radius: 16px; border: 2px solid #127160; padding: 12px 14px; font-size: 15px; line-height: 1.45; color: #142420"></textarea>
+      </label>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+          <button onClick="{{c.add}}" style="{{c.style}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="position: absolute; left: 12px; right: 12px; bottom: 24px; display: flex; flex-direction: column; gap: 6px">
+      <button onClick="{{approve}}" style="height: 58px; border-radius: 18px; border: none; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 17px">{{approveLabel}}</button>
+      <span style="text-align: center; font-size: 13px; color: #556661">{{nextLine}}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{finished}}" hint-placeholder-val="{{false}}">
+    <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 32px; text-align: center">
+      <span style="width: 96px; height: 96px; border-radius: 48px; background: #127160; color: #FFFFFF; display: grid; place-items: center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>
+      <h1 style="margin: 0; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.2">Очередь пуста</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #3E4F4A">{{summary}}</p>
+      <a href="D2-queue.dc.html" style="margin-top: 8px; height: 56px; padding: 0 28px; border-radius: 18px; background: #F2B441; color: #142420; font-weight: 700; font-size: 16px; display: flex; align-items: center; text-decoration: none">К домашкам</a>
+      <button onClick="{{restart}}" style="height: 44px; border: none; background: none; color: #0F6152; font-weight: 600; font-size: 14px">Показать сначала</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { idx: 0, notes: {}, done: 0, skipped: 0 }; }
+  renderVals() {
+    const Q = [
+      { name: 'Тимур Нургалиев', ini: 'ТН', len: '3:12', when: 'ДЗ за сегодня · серия 11 дней' },
+      { name: 'Ольга Петрова', ini: 'ОП', len: '4:44', when: 'ДЗ за сегодня · серия 1 день' },
+      { name: 'Жанар Омарова', ini: 'ЖО', len: '3:30', when: 'ДЗ за сегодня · серия 3 дня' },
+      { name: 'Ержан Тулегенов', ini: 'ЕТ', len: '3:05', when: 'ДЗ за воскресенье · серия 5 дней' },
+      { name: 'Асель Бекова', ini: 'АБ', len: '2:58', when: 'ДЗ за воскресенье · серия 2 дня' },
+      { name: 'Руслан Ли', ini: 'РЛ', len: '4:10', when: 'ДЗ за субботу · серия 7 дней' },
+    ];
+    const { idx, notes, done, skipped } = this.state;
+    const finished = idx >= Q.length;
+    const cur = finished ? Q[0] : Q[idx];
+    const note = notes[idx] || '';
+    const setNote = (v) => this.setState({ notes: { ...notes, [idx]: v } });
+    const add = (txt) => () => setNote((note && !note.endsWith(' ') ? note + ' ' : note) + txt);
+    const chip = (label, txt, dark) => ({ label, add: add(txt), style: 'height: 40px; padding: 0 12px; border-radius: 12px; border: none; font-weight: ' + (dark ? '700' : '600') + '; font-size: 13px; ' + (dark ? 'background: #142420; color: #FFFFFF;' : 'background: #F2F5F3; color: #142420;') });
+    const next = Q[idx + 1];
+    const segs = Q.map((_, i) => 'flex: 1; height: 4px; border-radius: 2px; background: ' + (i < idx ? '#F2B441' : i === idx ? '#FFFFFF' : 'rgba(255,255,255,.22)') + ';');
+    return {
+      working: !finished, finished, cur, note, segs,
+      counter: 'Видео ' + (idx + 1) + ' из ' + Q.length,
+      typeNote: (e) => setNote(e.target.value),
+      chips: [chip('+ Отметка 1:35', '[1:35] ', true), chip('Всё правильно, молодец!', 'Всё правильно, молодец!')],
+      approve: () => this.setState({ idx: idx + 1, done: done + 1 }),
+      skip: () => this.setState({ idx: idx + 1, skipped: skipped + 1 }),
+      approveLabel: next ? 'Проверено, дальше' : 'Проверено, завершить',
+      nextLine: next ? 'Следующее: ' + next.name + ', ' + next.len : 'Это последнее видео в очереди',
+      summary: 'Проверено ' + done + (skipped ? ', пропущено ' + skipped + ' — они остались в очереди' : '') + '. Клиенты получили ваши заметки.',
+      restart: () => this.setState({ idx: 0, notes: {}, done: 0, skipped: 0 }),
+    };
+  }
+}
+</script>
+</body>
+</html>

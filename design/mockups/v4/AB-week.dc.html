@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Клиент — свободные окна на неделю</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <header style="height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 12px">
+    <a href="AB-home-test.dc.html" aria-label="Назад на главную" style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3; color: #142420; display: grid; place-items: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 19px">Свободные окна</h1>
+  </header>
+
+  <div style="padding: 0 20px; display: flex; flex-direction: column">
+    <sc-for list="{{days}}" as="d" hint-placeholder-count="5">
+      <div style="padding: 12px 0; border-bottom: 1px solid #E2E8E5; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{d.label}}</h2>
+          <span style="{{d.noteStyle}}">{{d.note}}</span>
+        </div>
+        <sc-if value="{{d.has}}" hint-placeholder-val="{{true}}">
+          <div role="radiogroup" aria-label="{{d.label}}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{d.slots}}" as="t" hint-placeholder-count="2">
+              <button role="radio" aria-checked="{{t.checked}}" aria-label="{{t.aria}}" onClick="{{t.pick}}" style="{{t.box}}">
+                <span style="padding: 7px 10px 6px; font-size: 12px; font-weight: 600; opacity: .85; text-align: left">{{t.top}}</span>
+                <span aria-hidden="true" style="position: relative; height: 0; border-top: 2px dashed {{t.dash}}; margin: 0 8px">
+                  <span style="position: absolute; left: -16px; top: -8px; width: 14px; height: 14px; border-radius: 7px; background: #FFFFFF"></span>
+                  <span style="position: absolute; right: -16px; top: -8px; width: 14px; height: 14px; border-radius: 7px; background: #FFFFFF"></span>
+                </span>
+                <span style="padding: 7px 10px 9px; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 19px; text-align: left">{{t.time}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 100px; background: #127160; color: #FFFFFF; border-radius: 22px; padding: 12px 12px 12px 18px; display: flex; align-items: center; gap: 12px">
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px">
+      <span style="font-weight: 700; font-size: 16px">{{barTitle}}</span>
+      <span style="font-size: 12px; color: #CFE6DF">{{barNote}}</span>
+    </div>
+    <a href="AB-confirm.dc.html" style="height: 52px; padding: 0 20px; border-radius: 16px; background: #F2B441; color: #142420; font-weight: 700; font-size: 16px; display: flex; align-items: center; text-decoration: none">Записаться</a>
+  </div>
+
+  <nav aria-label="Разделы" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 68px; border-radius: 34px; background: #142420; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <a href="{{n.href}}" aria-label="{{n.label}}" aria-current="{{n.current}}" style="{{n.style}}">
+        <svg width="{{n.size}}" height="{{n.size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+        <sc-if value="{{n.dot}}" hint-placeholder-val="{{n.dot}}"><span aria-hidden="true" style="position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 5px; background: #F2B441"></span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pick: '11-14:00' }; }
+  renderVals() {
+    const ACTIVE = 0;
+    const icons = [
+      { href: 'AB-home-test.dc.html', label: 'Главная', d: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+      { href: 'AB-book.dc.html', label: 'Запись', d: 'M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4' },
+      { href: 'AB-homework.dc.html', label: 'Домашки — загрузить видео', d: 'M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3', fab: true },
+      { href: 'AB-progress.dc.html', label: 'Прогресс', d: 'M5 20V12 M12 20V5 M19 20v-9' },
+      { href: 'AB-notifications.dc.html', label: 'Уведомления, 2 новых', d: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0', dot: true },
+    ];
+    const nav = icons.map((n, i) => {
+      const on = i === ACTIVE;
+      const style = n.fab
+        ? 'width: 64px; height: 64px; margin-top: -30px; border-radius: 32px; background: #F2B441; border: 5px solid ' + (on ? '#127160' : '#FFFFFF') + '; display: grid; place-items: center; color: #142420; box-sizing: border-box;'
+        : 'position: relative; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: ' + (on ? '#FFFFFF; background: rgba(255,255,255,.14);' : '#A9BAB4;');
+      return { ...n, dot: !!n.dot, current: on ? 'page' : 'false', size: n.fab ? 26 : 22, style };
+    });
+    const picked = this.state.pick;
+    const mk = (n, short, label, times, note) => ({
+      label,
+      note: note || (times.length + ' ' + (times.length === 1 ? 'окно' : 'окна')),
+      noteStyle: 'font-size: 13px; ' + (note ? 'color: #0F6152; font-weight: 700;' : 'color: #556661;'),
+      has: times.length > 0,
+      slots: times.map((t) => {
+        const key = n + '-' + t;
+        const on = key === picked;
+        const dark = !on && key === '10-12:00';
+        return {
+          time: t,
+          top: on ? 'выбрано' : '60 мин',
+          checked: on ? 'true' : 'false',
+          aria: label + ', ' + t,
+          pick: () => this.setState({ pick: key }),
+          dash: on || dark ? 'rgba(255,255,255,.5)' : '#C9D6D0',
+          box: 'border: none; padding: 0; overflow: hidden; border-radius: 16px; display: flex; flex-direction: column; ' + (on ? 'background: #127160; color: #FFFFFF; box-shadow: 0 6px 14px rgba(18,113,96,.3);' : dark ? 'background: #142420; color: #FFFFFF;' : 'background: #F2F5F3; color: #142420;'),
+        };
+      }),
+    });
+    const days = [
+      mk(9, 'Пн', 'Понедельник, 9', [], 'вы записаны на 12:00'),
+      mk(10, 'Вт', 'Вторник, 10', ['12:00', '15:00']),
+      mk(11, 'Ср', 'Среда, 11', ['13:00', '14:00', '15:00']),
+      mk(12, 'Чт', 'Четверг, 12', ['12:00', '16:00']),
+      mk(13, 'Пт', 'Пятница, 13', [], 'вы записаны на 15:00'),
+    ];
+    const [dn, tm] = picked.split('-');
+    const short = { 10: 'Вт', 11: 'Ср', 12: 'Чт' }[dn];
+    return {
+      nav, days,
+      barTitle: short + ' ' + dn + ' ноября, ' + tm,
+      barNote: '60 мин · отмена до 23:59 ' + (Number(dn) - 1) + ' ноября',
+    };
+  }
+}
+</script>
+</body>
+</html>

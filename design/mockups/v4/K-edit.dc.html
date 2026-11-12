@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Инструктор — изменить данные клиента</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F6152}a:hover{color:#142420}
+button,input{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #142420; font-family: 'Golos Text', system-ui, sans-serif">
+
+  <header style="height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 12px">
+    <a href="K-profile.dc.html" aria-label="Назад к карточке клиента" style="width: 44px; height: 44px; border-radius: 22px; background: #F2F5F3; color: #142420; display: grid; place-items: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 19px">Данные клиента</h1>
+  </header>
+
+  <form style="padding: 6px 20px 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Фамилия<input type="text" value="Тулегенов" style="height: 52px; border-radius: 16px; border: 1.5px solid #E2E8E5; background: #F2F5F3; padding: 0 14px; font-size: 16px; color: #142420; min-width: 0"></label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Имя<input type="text" value="Ержан" style="height: 52px; border-radius: 16px; border: 1.5px solid #E2E8E5; background: #F2F5F3; padding: 0 14px; font-size: 16px; color: #142420; min-width: 0"></label>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Телефон (логин)<input type="tel" value="+7 701 000 00 14" style="height: 52px; border-radius: 16px; border: 1.5px solid #E2E8E5; background: #F2F5F3; padding: 0 14px; font-size: 16px; color: #142420"></label>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 14px; font-weight: 600">Тип занятий</span>
+      <div role="radiogroup" aria-label="Тип занятий" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #F2F5F3; border-radius: 16px; padding: 4px">
+        <button type="button" role="radio" aria-checked="true" style="height: 44px; border: none; border-radius: 12px; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 14px">Индивидуальные</button>
+        <button type="button" role="radio" aria-checked="false" style="height: 44px; border: none; border-radius: 12px; background: transparent; color: #142420; font-weight: 600; font-size: 14px">Группа (до 2)</button>
+      </div>
+      <span style="font-size: 12px; color: #556661">Клиент видит и бронирует только окна своего типа</span>
+    </div>
+
+    <div style="border-radius: 20px; background: #F2F5F3; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 15px; font-weight: 700">Новый пароль</span>
+      <div style="display: flex; gap: 8px">
+        <label style="flex-grow: 1; display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Новый пароль</span><input type="text" value="ruma-7342" style="width: 100%; height: 48px; border-radius: 14px; border: none; background: #FFFFFF; padding: 0 14px; font-size: 16px; color: #142420; min-width: 0"></label>
+        <button type="button" style="height: 48px; padding: 0 14px; border-radius: 14px; border: none; background: #142420; color: #FFFFFF; font-weight: 700; font-size: 14px">Сгенерировать</button>
+      </div>
+      <span style="font-size: 12px; color: #556661">Оставьте пустым, если пароль менять не нужно. После сохранения можно отправить логин и пароль в WhatsApp.</span>
+    </div>
+  </form>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 28px; display: flex; flex-direction: column; gap: 6px">
+    <button type="submit" style="height: 56px; border-radius: 18px; border: none; background: #127160; color: #FFFFFF; font-weight: 700; font-size: 17px">Сохранить</button>
+    <span style="text-align: center; font-size: 13px; color: #556661">Ержан получит уведомление, если сменится тип занятий</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
