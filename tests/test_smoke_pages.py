@@ -184,7 +184,7 @@ def test_client_htmx_fragments(client, data):
 def test_coach_htmx_fragments(client, data):
     client.force_login(data["coach"])
     for url in [reverse("coach_today") + f"?day={THU.isoformat()}",
-                reverse("coach_review") + f"?hw={data['pending'].pk}",
+                reverse("coach_review") + "?tab=checked&offset=1",
                 reverse("coach_clients") + "?q=сап",
                 reverse("coach_client_book", args=[data["me"].pk]),
                 reverse("coach_slots_preview") + f"?sent=1&days={THU.isoformat()}&tpl=custom&start=12:00&end=14:00",

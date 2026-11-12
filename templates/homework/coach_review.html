@@ -1,7 +1,42 @@
 {% extends "coach/base.html" %}
 {% load static ui %}
-{% block title %}Проверка ДЗ · Scolio{% endblock %}
+{% block title %}Домашки · Scolio{% endblock %}
 {% block content %}
-{% include "homework/partials/review.html" %}
+{# «Домашки» (доски D2-queue, D2-checked): вкладки «Ждут · N» / «Проверенные», «Проверять подряд», строки видео. Контекст — homework.views._queue / _checked. #}
+<div class="hr">
+  <h1 class="hr-title">Домашки</h1>
+
+  <div class="hr-tabs" role="tablist" aria-label="Какие видео">
+    <a class="hr-tab" role="tab" href="{% url 'coach_review' %}" aria-selected="{% if section == 'pending' %}true{% else %}false{% endif %}">Ждут · {{ pending_count }}</a>
+    <a class="hr-tab" role="tab" href="{% url 'coach_review' %}?tab=checked" aria-selected="{% if section == 'checked' %}true{% else %}false{% endif %}">Проверенные</a>
+  </div>
+
+  {% if section == "pending" %}
+    {% if rows %}
+      <a class="hr-run" href="{% url 'coach_review' %}?run=1">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>Проверять подряд
+      </a>
+      <div class="hr-list">
+        {% for r in rows %}
+          <a class="hr-row" href="{% url 'coach_review' %}?hw={{ r.hw.pk }}">
+            <span class="hr-len">{{ r.len }}</span>
+            <span class="hr-who"><span class="hr-name">{{ r.name }}</span><span class="hr-when">{{ r.when }}</span></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="hr-empty">Очередь пуста</p>
+    {% endif %}
+  {% else %}
+    {% if only_client %}
+      <p class="hr-filter">{{ only_client.display_name }} <a href="{% url 'coach_review' %}?tab=checked">Все</a></p>
+    {% endif %}
+    <div class="hr-list" id="checked-list">
+      {% include "homework/partials/checked_rows.html" %}
+    </div>
+    {% if not rows %}<p class="hr-empty">Проверенных пока нет</p>{% endif %}
+  {% endif %}
+</div>
 {% endblock %}
 {% block scripts %}<script src="{% vstatic 'js/review.js' %}" defer></script>{% endblock %}

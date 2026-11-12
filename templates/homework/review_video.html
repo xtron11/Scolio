@@ -1,0 +1,62 @@
+{% extends "coach/base.html" %}
+{% load static ui %}
+{% block title %}{{ name }} · Домашки · Scolio{% endblock %}
+{% block body_class %}shell-coach hw-focus{% endblock %}
+{% block topbar %}{% endblock %}
+{% block content %}
+{# Одно видео (D-single) и «Проверять подряд» (D-run, при run=True): тёмная шапка с плеером, заметка, «Проверено». Без нижнего меню. #}
+<div class="hv">
+  <div class="hv-top">
+    <header class="hv-head">
+      {% if run %}
+        <a class="hv-btn" href="{{ back_url }}" aria-label="Выйти из проверки">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </a>
+        <span class="hv-counter">{{ counter }}</span>
+        <a class="hv-skip" href="{{ skip_url }}">Пропустить</a>
+      {% else %}
+        <a class="hv-btn" href="{{ back_url }}" aria-label="Назад к домашкам">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <span class="hv-who"><b>{{ name }}</b><span>ДЗ {{ for_day }} · {% if is_checked %}проверено{% else %}прислал {{ sent_ago }}{% endif %}</span></span>
+        <a class="hv-card" href="{% url 'coach_client_card' client.pk %}">Карточка</a>
+      {% endif %}
+    </header>
+    {% if run %}
+      <div class="hv-segs" aria-hidden="true">{% for s in segments %}<span class="hv-seg hv-seg--{{ s }}"></span>{% endfor %}</div>
+    {% endif %}
+    <div class="hv-player">
+      <video id="review-video" class="hv-video" controls playsinline preload="metadata" src="{{ video_url }}"></video>
+      {% if run %}<span class="hv-len">{{ len }}</span>{% endif %}
+    </div>
+  </div>
+
+  <form class="hv-form" method="post" action="{% url 'coach_review_check' %}">
+    {% csrf_token %}
+    <input type="hidden" name="hw" value="{{ hw.pk }}">
+    {% if run %}<input type="hidden" name="run" value="1"><input type="hidden" name="skip" value="{{ skip }}"><input type="hidden" name="done" value="{{ done }}">{% endif %}
+
+    {% if run %}
+      <div class="hv-person">
+        <span class="hv-ini">{{ initials }}</span>
+        <span class="hv-person__text"><b>{{ name }}</b><span>{{ streak_line }}</span></span>
+      </div>
+    {% elif prev_note %}
+      <div class="hv-prev"><b>Ваша прошлая заметка, {{ prev_day }}:</b> «{{ prev_note }}»</div>
+    {% endif %}
+
+    <label class="hv-label" for="note">{% if run %}Заметка{% else %}Заметка для {{ for_name }}{% endif %}</label>
+    <textarea id="note" name="note" rows="3" class="hv-note" placeholder="Напишите, что получилось и что поправить">{{ hw.coach_note }}</textarea>
+    <div class="hv-chips">
+      <button type="button" class="hv-chip hv-chip--dark" data-review-stamp>+ Отметка <span data-review-time>0:00</span></button>
+      {% for phrase in quick_phrases %}<button type="button" class="hv-chip" data-review-phrase="{{ phrase }}">{{ phrase }}</button>{% endfor %}
+    </div>
+
+    <div class="hv-actions">
+      <button type="submit" class="hv-submit">{% if run %}{{ approve_label }}{% elif is_checked %}Сохранить заметку{% else %}Проверено{% endif %}</button>
+      <span class="hv-hint">{% if run %}{{ next_line }}{% elif is_checked %}Заметка обновится у клиента, вы вернётесь к списку{% else %}{{ first_name }} получит заметку, вы вернётесь к списку{% endif %}</span>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/review.js' %}" defer></script>{% endblock %}

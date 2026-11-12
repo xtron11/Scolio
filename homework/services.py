@@ -167,3 +167,28 @@ def pending_queue():
     """ДЗ на проверке, старые сверху."""
     return (Homework.objects.filter(status=Homework.Status.PENDING)
             .select_related("client", "client__profile").order_by("uploaded_at", "id"))
+
+
+def checked_list(client=None, limit: int = 30, offset: int = 0):
+    """Проверенные ДЗ (все или одного клиента), новые сверху; limit/offset — для догрузки."""
+    qs = Homework.objects.filter(status=Homework.Status.CHECKED).select_related("client", "client__profile")
+    if client is not None:
+        qs = qs.filter(client=client)
+    return qs.order_by("-checked_at", "-id")[offset:offset + limit]
+
+
+def previous_note(hw: Homework):
+    """Прошлая проверенная ДЗ этого клиента (раньше по дате) с непустой заметкой — или None."""
+    return (Homework.objects.filter(client_id=hw.client_id, status=Homework.Status.CHECKED, date__lt=hw.date)
+            .exclude(coach_note="").order_by("-date", "-id").first())
+
+
+def update_note(hw_id, note) -> Homework:
+    """Правка заметки уже проверенного ДЗ: статус и время проверки не трогаем, клиенту не пишем."""
+    with transaction.atomic():
+        hw = Homework.objects.select_for_update().select_related("client").filter(pk=hw_id).first()
+        if hw is None:
+            raise HomeworkError(DELETED_BY_CLIENT)
+        hw.coach_note = (note or "").strip()
+        hw.save(update_fields=["coach_note"])
+    return hw

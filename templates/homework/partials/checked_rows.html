@@ -1,0 +1,11 @@
+{# Строки «Проверенных» (D2-checked) и кнопка догрузки; HTMX подменяет кнопку следующей порцией. #}
+{% for r in rows %}
+  <a class="hr-row" href="{% url 'coach_review' %}?hw={{ r.hw.pk }}">
+    <span class="hr-len">{{ r.len }}</span>
+    <span class="hr-who"><span class="hr-name">{{ r.name }}</span><span class="hr-when hr-when--note">{% if r.note %}«{{ r.note }}»{% else %}Без заметки{% endif %}</span></span>
+    <span class="hr-day">{{ r.day }}</span>
+  </a>
+{% endfor %}
+{% if more_url %}
+  <button type="button" class="hr-more" hx-get="{{ more_url }}" hx-target="this" hx-swap="outerHTML">Показать ещё</button>
+{% endif %}

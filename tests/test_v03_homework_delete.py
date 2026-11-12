@@ -215,6 +215,7 @@ def test_coach_check_of_deleted_video_toasts_and_refreshes(env, me, coach_user):
     resp = c.post(reverse("coach_review_check"), {"hw": pk, "note": "ok"}, HTTP_HX_REQUEST="true")
     assert resp.status_code == 200
     assert json.loads(resp["HX-Trigger"])["toast"] == "Клиент удалил это видео"
-    assert reverse("homework_video", args=[other.pk]) in resp.content.decode()
+    assert resp["HX-Redirect"] == reverse("coach_review")
+    assert f"?hw={other.pk}" in c.get(resp["HX-Redirect"]).content.decode()
     resp = c.post(reverse("coach_review_check"), {"hw": pk, "note": "ok"}, follow=True)
     assert "Клиент удалил это видео" in resp.content.decode()

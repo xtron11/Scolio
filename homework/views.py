@@ -15,14 +15,16 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.decorators import client_required, coach_required
-from accounts.models import LessonType
+from accounts.models import User
+from accounts.views import _genitive_name
 from accounts.services import get_coach
 from core import timeutil
 from core.htmx import hx_toast, is_htmx
-from notifications.display import relative_time
 from notifications.services import log_action
 from schedule import services as schedule_services
 from schedule.dates import day_full, day_month, hm
+from schedule.dates import plural as schedule_plural
+from stats import services as stats_services
 from schedule.models import Booking
 
 from . import oauth, services
@@ -210,62 +212,218 @@ def homework_video(request, pk):
     return resp
 
 
-# ---------- инструктор: «Проверка ДЗ» ----------
+# ---------- инструктор: «Домашки» (проверка ДЗ) ----------
 
-def _lesson_type_label(client) -> str:
-    profile = getattr(client, "profile", None)
-    if profile is None:
-        return ""
-    return "группа" if profile.lesson_type == LessonType.GROUP else "индивидуальные"
+CHECKED_PAGE = 30
+CHECKED_TOAST_EDIT = "Заметка сохранена"
+WEEKDAY_ACC = ["понедельник", "вторник", "среду", "четверг", "пятницу", "субботу", "воскресенье"]
+MONTH_SHORT = ["янв", "февр", "мар", "апр", "мая", "июн", "июл", "авг", "сент", "окт", "нояб", "дек"]
 
 
-def _review_context(selected_id=None):
+def for_day(d, today) -> str:
+    """«за сегодня» / «за воскресенье» (до недели назад) / «за 7 ноября»."""
+    if d == today:
+        return "за сегодня"
+    if 0 < (today - d).days < 7:
+        return f"за {WEEKDAY_ACC[d.weekday()]}"
+    return f"за {day_month(d)}"
+
+
+def ago(dt, now) -> str:
+    """«12 мин назад» / «час назад» / «5 часов назад» / «вчера» / «2 дня назад»."""
+    local = dt.astimezone(now.tzinfo)
+    minutes = int((now - local).total_seconds() // 60)
+    if minutes < 1:
+        return "только что"
+    if minutes < 60:
+        return f"{minutes} мин назад"
+    if minutes < 120:
+        return "час назад"
+    days = (now.date() - local.date()).days
+    if days == 0:
+        hours = minutes // 60
+        return f"{hours} {schedule_plural(hours, 'час', 'часа', 'часов')} назад"
+    if days == 1:
+        return "вчера"
+    return f"{days} {schedule_plural(days, 'день', 'дня', 'дней')} назад"
+
+
+def day_badge(dt, today) -> str:
+    """Метка дня в «Проверенных»: «сегодня» / «вчера» / «7 нояб»."""
+    d = dt.astimezone(timeutil.now_local().tzinfo).date()
+    if d == today:
+        return "сегодня"
+    if d == today - timedelta(days=1):
+        return "вчера"
+    return f"{d.day} {MONTH_SHORT[d.month - 1]}"
+
+
+def _ids(raw) -> list:
+    """«3,5,7» → [3, 5, 7]; мусор и повторы отбрасываются."""
+    out = []
+    for part in (raw or "").split(","):
+        n = _int(part.strip())
+        if n is not None and n not in out:
+            out.append(n)
+    return out
+
+
+def _run_url(skip, done) -> str:
+    url = reverse("coach_review") + "?run=1"
+    if skip:
+        url += "&skip=" + ",".join(str(n) for n in skip)
+    if done:
+        url += f"&done={done}"
+    return url
+
+
+def _pending_newest_first() -> list:
+    return list(reversed(list(services.pending_queue())))
+
+
+def _queue(request):
     now = timeutil.now_local()
-    queue = list(services.pending_queue())
-    current = next((h for h in queue if h.pk == selected_id), None) or (queue[0] if queue else None)
-    items = [{"hw": h, "meta": f"{duration_label(h.duration_sec)} · {relative_time(h.uploaded_at, now)}",
-              "current": current is not None and h.pk == current.pk} for h in queue]
-    cur = None
-    if current is not None:
-        cur = {"hw": current, "name": current.client.display_name, "date": day_month(current.date),
-               "type": _lesson_type_label(current.client), "len": duration_label(current.duration_sec),
-               "video_url": reverse("homework_video", args=[current.pk]),
-               "source": "Google Диск" if current.storage == "drive" else "Локально"}
-    return {"queue": items, "cur": cur, "left": len(queue), "quick_phrases": QUICK_PHRASES}
+    pending = _pending_newest_first()
+    rows = [{"hw": h, "name": h.client.display_name, "len": duration_label(h.duration_sec),
+             "when": f"{for_day(h.date, now.date())} · {ago(h.uploaded_at, now)}"} for h in pending]
+    return render(request, "homework/coach_review.html", {"section": "pending", "pending_count": len(pending), "rows": rows})
+
+
+def _checked(request):
+    now = timeutil.now_local()
+    client = None
+    client_id = _int(request.GET.get("client"))
+    if client_id is not None:
+        client = User.objects.filter(pk=client_id, role=User.Role.CLIENT).first()
+    offset = max(_int(request.GET.get("offset")) or 0, 0)
+    items = list(services.checked_list(client, CHECKED_PAGE + 1, offset))
+    more = len(items) > CHECKED_PAGE
+    rows = [{"hw": h, "name": h.client.display_name, "len": duration_label(h.duration_sec),
+             "note": services.note_preview(h.coach_note), "day": day_badge(h.checked_at or h.uploaded_at, now.date())}
+            for h in items[:CHECKED_PAGE]]
+    more_url = ""
+    if more:
+        more_url = reverse("coach_review") + f"?tab=checked&offset={offset + CHECKED_PAGE}"
+        if client is not None:
+            more_url += f"&client={client.pk}"
+    context = {"section": "checked", "rows": rows, "more_url": more_url, "only_client": client}
+    if is_htmx(request) and offset:
+        return render(request, "homework/partials/checked_rows.html", context)
+    context["pending_count"] = Homework.objects.filter(status=Homework.Status.PENDING).count()
+    return render(request, "homework/coach_review.html", context)
+
+
+def _video_context(hw, now) -> dict:
+    client = hw.client
+    prev = services.previous_note(hw)
+    prev_day = (prev.checked_at or prev.uploaded_at).astimezone(now.tzinfo).date() if prev else None
+    return {
+        "hw": hw, "client": client, "name": client.display_name, "initials": client.initials,
+        "first_name": client.first_name, "for_name": _genitive_name(client),
+        "len": duration_label(hw.duration_sec), "video_url": reverse("homework_video", args=[hw.pk]),
+        "is_checked": hw.status == Homework.Status.CHECKED,
+        "for_day": for_day(hw.date, now.date()), "sent_ago": ago(hw.uploaded_at, now),
+        "prev_note": prev.coach_note if prev else "", "prev_day": day_month(prev_day) if prev else "",
+        "quick_phrases": QUICK_PHRASES,
+    }
+
+
+def _single(request, hw):
+    context = _video_context(hw, timeutil.now_local())
+    context["back_url"] = reverse("coach_review") + ("?tab=checked" if context["is_checked"] else "")
+    return render(request, "homework/review_video.html", context)
+
+
+def _run(request):
+    now = timeutil.now_local()
+    skip = _ids(request.GET.get("skip"))
+    done = max(_int(request.GET.get("done")) or 0, 0)
+    pending = _pending_newest_first()
+    pending_ids = {h.pk for h in pending}
+    skip = [n for n in skip if n in pending_ids]
+    queue = [h for h in pending if h.pk not in skip]
+    if not queue:
+        if done:
+            text = f"Проверено {done}"
+            if skip:
+                text += f", пропущено {len(skip)} — они остались в очереди"
+            text += ". Клиенты получили ваши заметки."
+        else:
+            text = "Новых видео пока нет."
+        return render(request, "homework/review_finish.html", {
+            "summary": text, "restart_url": _run_url([], 0) if skip else ""})
+    cur, nxt = queue[0], (queue[1] if len(queue) > 1 else None)
+    total = done + len(pending)
+    position = done + len(skip) + 1
+    segments = (["done"] * done + ["skip"] * len(skip) + ["cur"] + ["todo"] * (total - position))[:total]
+    context = _video_context(cur, now)
+    streak = stats_services.streak(cur.client)
+    context.update({
+        "run": True, "skip": ",".join(str(n) for n in skip), "done": done, "counter": f"Видео {position} из {total}",
+        "segments": segments, "back_url": reverse("coach_review"),
+        "streak_line": f"ДЗ {context['for_day']} · серия {streak} " + schedule_plural(streak, "день", "дня", "дней"),
+        "skip_url": _run_url(skip + [cur.pk], done),
+        "next_line": (f"Следующее: {nxt.client.display_name}, {duration_label(nxt.duration_sec)}" if nxt
+                      else "Это последнее видео в очереди"),
+        "approve_label": "Проверено, дальше" if nxt else "Проверено, завершить",
+    })
+    return render(request, "homework/review_video.html", context)
 
 
 @coach_required
 @require_GET
 def coach_review(request):
-    context = _review_context(_int(request.GET.get("hw")))
-    if is_htmx(request):
-        return render(request, "homework/partials/review.html", context)
-    return render(request, "homework/coach_review.html", context)
+    """Домашки: очередь (по умолчанию), `?tab=checked[&client=<pk>&offset=<n>]`, одно видео `?hw=<pk>`,
+    проверка подряд `?run=1[&skip=<id,id>&done=<n>]` — состояние прохода только в адресе."""
+    hw_id = _int(request.GET.get("hw"))
+    if hw_id is not None:
+        hw = Homework.objects.select_related("client", "client__profile").filter(pk=hw_id).first()
+        if hw is not None:
+            return _single(request, hw)
+    if request.GET.get("run") == "1":
+        return _run(request)
+    if request.GET.get("tab") == "checked":
+        return _checked(request)
+    return _queue(request)
 
 
 @coach_required
 @require_POST
 def coach_review_check(request):
+    """«Проверено»: впервые — check_homework + уведомление клиенту; повторно — правка заметки без уведомления.
+    Поля run/skip/done продолжают проход «Проверять подряд»; иначе возврат к списку."""
     hw_id = _int(request.POST.get("hw"))
     if hw_id is None:
         raise Http404
-    was_pending = Homework.objects.filter(pk=hw_id, status=Homework.Status.PENDING).exists()
+    existing = Homework.objects.select_related("client").filter(pk=hw_id).first()
+    was_pending = existing is not None and existing.status == Homework.Status.PENDING
+    was_checked = existing is not None and existing.status == Homework.Status.CHECKED
+    note = request.POST.get("note", "")
+    ok, advanced = True, False
     try:
-        hw = services.check_homework(hw_id, request.POST.get("note", ""))
-        toast, ok = services.CHECKED_TOAST, True
-        if was_pending:
-            log_action(f"проверили ДЗ клиента {hw.client.display_name}"
-                       + (" и оставили заметку" if hw.coach_note else ""))
+        if was_checked:
+            hw = services.update_note(hw_id, note)
+            toast = CHECKED_TOAST_EDIT
+            if existing.coach_note != hw.coach_note:
+                log_action(f"поправили заметку к ДЗ клиента {hw.client.display_name}")
+        else:
+            hw = services.check_homework(hw_id, note)
+            toast, advanced = services.CHECKED_TOAST, was_pending
+            if was_pending:
+                log_action(f"проверили ДЗ клиента {hw.client.display_name}"
+                           + (" и оставили заметку" if hw.coach_note else ""))
     except services.HomeworkError as exc:  # клиент удалил видео, пока его смотрели
         toast, ok = exc.message, False
-    context = _review_context()
-    next_url = reverse("coach_review") + (f"?hw={context['cur']['hw'].pk}" if context["cur"] else "")
-    if is_htmx(request):
-        context["oob_badge"] = True
-        resp = render(request, "homework/partials/review.html", context)
-        resp["HX-Push-Url"] = next_url
-        return hx_toast(resp, toast)
+    if request.POST.get("run") == "1":
+        done = max(_int(request.POST.get("done")) or 0, 0) + int(advanced)
+        next_url = _run_url(_ids(request.POST.get("skip")), done)
+    else:
+        next_url = reverse("coach_review") + ("?tab=checked" if was_checked else "")
     (messages.success if ok else messages.error)(request, toast)
+    if is_htmx(request):
+        resp = HttpResponse(status=200)
+        resp["HX-Redirect"] = next_url
+        return hx_toast(resp, toast)
     return redirect(next_url)
 
 

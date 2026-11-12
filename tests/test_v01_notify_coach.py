@@ -209,4 +209,4 @@ def test_upload_link_opens_this_homework(client, coach_user, client_user, make_c
     client.force_login(coach_user)
     resp = client.get(link)
     assert resp.status_code == 200
-    assert resp.context["cur"]["hw"].pk == hw.pk
+    assert resp.context["hw"].pk == hw.pk

@@ -143,7 +143,7 @@ def test_story_29_windows_booking_homework_review_progress(her, coach, me, clock
 
     # 5. Инструктор видит видео в очереди и проверяет с заметкой.
     clock["at"] = timeutil.local_dt(MON, time(15, 0))
-    assert f'value="{hw.pk}"' in page(coach, "coach_review")
+    assert f"?hw={hw.pk}" in page(coach, "coach_review")
     video = coach.get(reverse("homework_video", args=[hw.pk]))
     assert b"".join(video.streaming_content) == VIDEO
     r = coach.post(reverse("coach_review_check"), {"hw": hw.pk, "note": NOTE}, **HX)

@@ -514,52 +514,6 @@ body.sheet-open { overflow: hidden; }
 }
 .drive-status__text--warn { color: var(--danger); }
 
-/* инструктор: «Проверка ДЗ» */
-.review { display: flex; flex-direction: column; gap: 20px; }
-.review-empty {
-  display: flex; align-items: center; gap: 12px; padding: 24px;
-  color: var(--primary-dark); font-size: 17px; font-weight: 800;
-}
-.review-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-.review-queue {
-  flex: 1 1 260px; min-width: 0; padding: 12px; display: flex; flex-direction: column; gap: 4px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card-lg);
-}
-.review-queue__item {
-  display: flex; align-items: center; gap: 10px; padding: 10px; min-height: var(--tap);
-  border: 1px solid transparent; border-radius: var(--radius-btn);
-  color: var(--text); text-decoration: none;
-}
-.review-queue__item:hover { background: var(--bg); color: var(--text); }
-.review-queue__item[aria-current="true"] { background: var(--primary-light); border-color: var(--primary-border); }
-.review-queue__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.review-queue__name { font-size: 14px; font-weight: 700; }
-.review-queue__meta { font-size: 12px; color: var(--text-2); }
-.review-panel {
-  flex: 999 1 440px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card-lg);
-}
-.review-panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
-.review-panel__name { font-size: 20px; font-weight: 800; }
-.review-panel__meta { font-size: 14px; color: var(--text-2); }
-.review-player { border-radius: var(--radius-btn-lg); overflow: hidden; background: var(--player-bg); }
-.review-player__video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 420px; background: var(--player-bg); }
-.review-player__bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px;
-  color: var(--player-text); font-size: 13px; font-weight: 600;
-}
-.review-player__source { color: var(--player-muted); }
-.review-form { display: flex; flex-direction: column; gap: 8px; }
-.review-form__label { font-size: 15px; font-weight: 800; }
-.review-form .chip:not(.chip--primary) { background: var(--bg); border-color: var(--border); font-weight: 600; }
-.review-form .textarea { font-size: 15px; }
-.review-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
-.review-form__submit { padding: 0 28px; }
-.review-form__hint { font-size: 13px; color: var(--text-2); }
-@media (max-width: 899px) {
-  .review-panel { padding: 16px; }
-}
-
 /* === T05: статистика — «Прогресс» клиента (таблица клиентов удалена в сборке design-v4) === */
 /* переключатели в стиле макета: серая подложка, выбранный — белый */
 .segmented--tabs { background: var(--muted-bg); border: 0; gap: 4px; }
@@ -2186,3 +2140,106 @@ body.sheet-open { overflow: hidden; }
 .shell-coach .kc-added__card {
   align-self: center; min-height: var(--tap); display: flex; align-items: center; font-size: 15px; font-weight: 600; color: var(--ab-green-dark);
 }
+
+/* === T06: домашки инструктора — очередь (D2-queue), проверенные (D2-checked), одно видео (D-single), проверка подряд (D-run) === */
+.shell-coach .hr { display: flex; flex-direction: column; gap: 12px; }
+.shell-coach .hr-title { margin: 0 4px; font-family: var(--ab-display); font-weight: 700; font-size: 24px; letter-spacing: -0.01em; }
+.shell-coach .hr-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: var(--ab-bg); }
+.shell-coach .hr-tab {
+  min-height: var(--tap); border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  text-decoration: none; color: var(--ab-ink); font-size: 15px; font-weight: 600;
+}
+.shell-coach .hr-tab[aria-selected="true"], .shell-coach .hr-tab[aria-selected="true"]:hover { background: var(--ab-ink); color: var(--ab-surface); font-weight: 700; }
+.shell-coach .hr-run, .shell-coach .hr-run:hover {
+  min-height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--ab-green); color: var(--ab-surface); font-size: 16px; font-weight: 700; text-decoration: none;
+}
+.shell-coach .hr-list { display: flex; flex-direction: column; }
+.shell-coach .hr-row, .shell-coach .hr-row:hover {
+  display: flex; align-items: center; gap: 12px; min-height: 66px; border-bottom: 1px solid var(--ab-line);
+  text-decoration: none; color: var(--ab-ink);
+}
+.shell-coach .hr-len {
+  width: 64px; height: 48px; flex-shrink: 0; box-sizing: border-box; padding: 4px 6px; border-radius: 12px;
+  display: flex; align-items: flex-end; justify-content: flex-end; background: var(--ab-video); color: var(--ab-surface);
+  font-size: 11px; font-weight: 700;
+}
+.shell-coach .hr-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.shell-coach .hr-name { font-weight: 600; font-size: 15px; }
+.shell-coach .hr-when { font-size: 13px; color: var(--ab-text-2); }
+.shell-coach .hr-when--note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-coach .hr-row svg { flex-shrink: 0; color: var(--ab-muted); }
+.shell-coach .hr-day { flex-shrink: 0; padding: 4px 8px; border-radius: 9px; background: var(--ab-green-light); color: var(--ab-green-dark); font-size: 12px; font-weight: 700; }
+.shell-coach .hr-empty { margin: 24px 4px; font-size: 15px; color: var(--ab-text-2); text-align: center; }
+.shell-coach .hr-filter { margin: 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; }
+.shell-coach .hr-filter a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ab-green-dark); }
+.shell-coach .hr-more {
+  min-height: var(--tap); margin-top: 8px; border: 0; border-radius: 14px; background: var(--ab-bg); color: var(--ab-ink);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+/* одно видео и проверка подряд: без нижнего меню, тёмная шапка с плеером */
+.shell-coach.hw-focus .ab-nav { display: none; }
+.shell-coach.hw-focus .coach-main { padding: 0 0 16px; gap: 0; }
+.shell-coach .hv { flex: 1; display: flex; flex-direction: column; }
+.shell-coach .hv-top { padding-bottom: 12px; background: var(--ab-ink); color: var(--ab-surface); }
+.shell-coach .hv-head { min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.shell-coach .hv-btn, .shell-coach .hv-btn:hover {
+  width: var(--tap); height: var(--tap); flex-shrink: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ab-on-dark-soft); color: var(--ab-surface);
+}
+.shell-coach .hv-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.shell-coach .hv-who b { font-weight: 700; font-size: 16px; }
+.shell-coach .hv-who span { font-size: 12px; color: var(--ab-dash); }
+.shell-coach .hv-card, .shell-coach .hv-card:hover {
+  min-height: var(--tap); padding: 0 12px; border-radius: 12px; display: flex; align-items: center;
+  background: var(--ab-on-dark-soft); color: var(--ab-surface); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.shell-coach .hv-counter { flex: 1; text-align: center; font-weight: 700; font-size: 15px; }
+.shell-coach .hv-skip, .shell-coach .hv-skip:hover {
+  min-height: var(--tap); padding: 0 10px; display: flex; align-items: center; color: var(--ab-yellow);
+  font-weight: 600; font-size: 14px; text-decoration: none;
+}
+.shell-coach .hv-segs { display: flex; gap: 4px; padding: 0 16px 12px; }
+.shell-coach .hv-seg { flex: 1; height: 4px; border-radius: 2px; background: var(--ab-on-dark-soft); }
+.shell-coach .hv-seg--done { background: var(--ab-yellow); }
+.shell-coach .hv-seg--skip { background: var(--ab-on-dark-edge); }
+.shell-coach .hv-seg--cur { background: var(--ab-surface); }
+.shell-coach .hv-player { position: relative; margin: 0 12px; border-radius: 20px; overflow: hidden; background: var(--ab-video); }
+.shell-coach .hv-video { display: block; width: 100%; height: 236px; background: var(--ab-video); object-fit: contain; }
+.shell-coach .hv-len { position: absolute; right: 12px; top: 10px; font-size: 12px; font-weight: 700; pointer-events: none; }
+.shell-coach .hv-form { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 0; }
+.shell-coach .hv-prev { padding: 10px 14px; border-radius: 16px; background: var(--ab-peach); color: var(--ab-peach-dark); font-size: 13px; line-height: 1.45; }
+.shell-coach .hv-person { display: flex; align-items: center; gap: 10px; }
+.shell-coach .hv-ini { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ab-training); color: var(--ab-training-text); font-weight: 700; font-size: 14px; }
+.shell-coach .hv-person__text { display: flex; flex-direction: column; gap: 1px; }
+.shell-coach .hv-person__text b { font-size: 16px; }
+.shell-coach .hv-person__text span { font-size: 13px; color: var(--ab-text-2); }
+.shell-coach .hv-label { font-size: 14px; font-weight: 600; }
+.shell-coach .hv-note {
+  resize: none; border-radius: 16px; border: 2px solid var(--ab-green); padding: 12px 14px; font: inherit;
+  font-size: 15px; line-height: 1.45; color: var(--ab-ink); background: var(--ab-surface);
+}
+.shell-coach .hv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.shell-coach .hv-chip {
+  min-height: var(--tap); padding: 0 12px; border: 0; border-radius: 12px; background: var(--ab-bg); color: var(--ab-ink);
+  font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+}
+.shell-coach .hv-chip--dark { background: var(--ab-ink); color: var(--ab-surface); font-weight: 700; }
+.shell-coach .hv-actions { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 8px; display: flex; flex-direction: column; gap: 6px; background: var(--ab-surface); }
+.shell-coach .hv-submit {
+  min-height: 58px; border: 0; border-radius: 18px; background: var(--ab-green); color: var(--ab-surface);
+  font: inherit; font-weight: 700; font-size: 17px; cursor: pointer;
+}
+.shell-coach .hv-hint { text-align: center; font-size: 13px; color: var(--ab-text-2); }
+
+/* финал «Проверять подряд» */
+.shell-coach .hv-finish { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 32px; text-align: center; }
+.shell-coach .hv-finish__mark { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: var(--ab-green); color: var(--ab-surface); }
+.shell-coach .hv-finish__title { margin: 0; font-family: var(--ab-display); font-weight: 700; font-size: 24px; line-height: 1.2; }
+.shell-coach .hv-finish__text { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ab-text-4); }
+.shell-coach .hv-finish__btn, .shell-coach .hv-finish__btn:hover {
+  margin-top: 8px; min-height: 56px; padding: 0 28px; border-radius: 18px; display: flex; align-items: center;
+  background: var(--ab-yellow); color: var(--ab-ink); font-weight: 700; font-size: 16px; text-decoration: none;
+}
+.shell-coach .hv-finish__again { min-height: var(--tap); display: flex; align-items: center; color: var(--ab-green-dark); font-weight: 600; font-size: 14px; }

@@ -1,5 +1,4 @@
-"""Таск 04: «Проверка ДЗ» — очередь, «Проверено» → checked + notify(hw_checked), следующее видео, счётчик."""
-import json
+"""Таск 04: «Проверка ДЗ» — «Проверено» → checked + notify(hw_checked), очередь. Экраны — tests/test_hw_review_t06.py."""
 from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
@@ -71,47 +70,6 @@ def test_check_without_note_and_no_double_notify(three):
     services.check_homework(three[1].pk, "")
     services.check_homework(three[1].pk, "ещё раз")
     assert list(Notification.objects.values_list("text", flat=True)) == ["Домашка за 9 ноября проверена."]
-
-
-def test_review_page_queue_and_player(coach, three):
-    html = coach.get(reverse("coach_review")).content.decode()
-    assert "Ждут проверки: 3" in html
-    # старые сверху: Бекова (8 ноября) → Петрова → Нургалиев
-    assert html.index("Асель Бекова") < html.index("Ольга Петрова") < html.index("Тимур Нургалиев")
-    assert "3:12 · сегодня, 14:05" in html and "вчера, 22:15" in html
-    assert reverse("homework_video", args=[three[0].pk]) in html  # выбран самый старый
-    for text in ("+ Отметка", "Всё правильно, молодец!", "Следи за дыханием", "Заметки для клиента", "Проверено",
-                 "Клиент получит уведомление вместе с заметками"):
-        assert text in html
-    assert 'aria-label="Проверка ДЗ, 3 видео" aria-current="page"' in html
-    assert '<span class="ab-nav__badge" aria-hidden="true">3</span>' in html
-
-    html = coach.get(reverse("coach_review") + f"?hw={three[2].pk}").content.decode()
-    assert reverse("homework_video", args=[three[2].pk]) in html
-
-
-def test_check_via_htmx_opens_next_with_toast_and_badge(coach, three):
-    r = coach.post(reverse("coach_review_check"), {"hw": three[0].pk, "note": "Отлично"}, **HX)
-    assert r.status_code == 200
-    assert json.loads(r["HX-Trigger"]) == {"toast": "Проверено — клиент получит уведомление"}
-    html = r.content.decode()
-    assert reverse("homework_video", args=[three[1].pk]) in html
-    assert "Ждут проверки: 2" in html
-    assert 'id="review-badge"' in html and 'hx-swap-oob="true"' in html and ">2<" in html
-    assert r["HX-Push-Url"].endswith(f"?hw={three[1].pk}")
-
-
-def test_empty_queue(coach, three):
-    for h in three:
-        services.check_homework(h.pk, "")
-    html = coach.get(reverse("coach_review")).content.decode()
-    assert "Все домашки проверены" in html
-    assert 'aria-label="Проверка ДЗ" aria-current="page"' in html and "ab-nav__badge" not in html
-
-
-def test_check_without_htmx_redirects_to_next(coach, three):
-    r = coach.post(reverse("coach_review_check"), {"hw": three[0].pk, "note": ""})
-    assert r.status_code == 302 and r.url.endswith(f"?hw={three[1].pk}")
 
 
 def test_client_cannot_check(client, three):
