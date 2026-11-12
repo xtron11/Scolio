@@ -27,8 +27,9 @@ ASC_FIRST = ("name", "type")  # у остальных колонок первы�
 class _Days:
     """Дни одного клиента: даты ДЗ и тренировок в памяти, статус считается без запросов."""
 
-    def __init__(self, joined: date, hw: set, training: set, today: date):
-        self.joined, self.hw, self.training, self.today = joined, hw, training, today
+    def __init__(self, joined: date, hw: set, training: set, today: date, waived: frozenset = frozenset()):
+        # waived — дни, отменённые инструктором без ДЗ (Booking.hw_waived): не пропуск, как в homework_required
+        self.joined, self.hw, self.training, self.today, self.waived = joined, hw, training, today, waived
 
     def status(self, d: date) -> str:
         if d < self.joined:
@@ -39,6 +40,8 @@ class _Days:
             return TRAINING
         if d in self.hw:
             return HW_DONE
+        if d in self.waived:
+            return NONE
         return TODAY if d == self.today else MISSED
 
     def done(self, d: date) -> bool:
@@ -47,17 +50,28 @@ class _Days:
     def streak(self) -> int:
         d = self.today if self.done(self.today) else self.today - timedelta(days=1)
         n = 0
-        while d >= self.joined and self.done(d):
-            n += 1
+        while d >= self.joined:
+            if self.done(d):
+                n += 1
+            elif d not in self.waived:  # день без ДЗ серию не рвёт и не продлевает
+                break
             d -= timedelta(days=1)
         return n
+
+    def _waived_between(self, a: date, b: date) -> bool:
+        d = a + timedelta(days=1)
+        while d < b:
+            if d not in self.waived:
+                return False
+            d += timedelta(days=1)
+        return True
 
     def best_streak(self) -> int:
         days = sorted(d for d in (self.hw | self.training) if self.joined <= d <= self.today)
         best = run = 0
         prev = None
         for d in days:
-            run = run + 1 if prev is not None and d - prev == timedelta(days=1) else 1
+            run = run + 1 if prev is not None and self._waived_between(prev, d) else 1
             best = max(best, run)
             prev = d
         return best
@@ -90,18 +104,22 @@ def _joined(client) -> date:
 
 
 def _load(clients) -> dict:
-    """{client_id: _Days} двумя запросами на всех клиентов."""
+    """{client_id: _Days} тремя запросами на всех клиентов (ДЗ, тренировки, дни без ДЗ — hw_waived)."""
     clients = list(clients)
     ids = [c.pk for c in clients]
     today = timeutil.today()
     hw: dict = {i: set() for i in ids}
     training: dict = {i: set() for i in ids}
+    waived: dict = {i: set() for i in ids}
     for cid, d in Homework.objects.filter(client_id__in=ids).values_list("client_id", "date"):
         hw[cid].add(d)
     for cid, d in (Booking.objects.filter(client_id__in=ids, status=Booking.Status.ACTIVE)
                    .values_list("client_id", "date")):
         training[cid].add(d)
-    return {c.pk: _Days(_joined(c), hw[c.pk], training[c.pk], today) for c in clients}
+    for cid, d in (Booking.objects.filter(client_id__in=ids, status=Booking.Status.CANCELLED_BY_COACH, hw_waived=True)
+                   .values_list("client_id", "date")):
+        waived[cid].add(d)
+    return {c.pk: _Days(_joined(c), hw[c.pk], training[c.pk], today, frozenset(waived[c.pk])) for c in clients}
 
 
 def _days(client) -> _Days:
