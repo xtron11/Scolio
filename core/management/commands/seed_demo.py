@@ -107,7 +107,7 @@ class Command(BaseCommand):
         for user, kind, weekdays, _ in clients:
             trainings[user.pk] = self._bookings(user, kind, weekdays, slots, load, today)
         self._homework(clients, trainings, today, rng)
-        self._extras(clients, slots, load, today)
+        self._extras(coach, clients, slots, load, today)
         return passwords
 
     def _slots(self, today):
@@ -178,7 +178,7 @@ class Command(BaseCommand):
                     created_at=checked_at, read_at=checked_at + timedelta(hours=3) if back > 3 else None))
         Notification.objects.bulk_create(notifications)
 
-    def _extras(self, clients, slots, load, today):
+    def _extras(self, coach, clients, slots, load, today):
         """Пропуск, отмены и уведомления остальных видов (у первой клиентки — все 8 видов)."""
         now = timeutil.now_local()
         first, second = clients[0][0], clients[1][0]
@@ -212,8 +212,31 @@ class Command(BaseCommand):
         add(first, K.LESSON_REMINDER, "Завтра тренировка — не забудьте", "/booking/", timedelta(hours=20), False)
         add(first, K.HW_REMINDER, "Не забудьте загрузить видео ДЗ за сегодня", "/homework/",
             timedelta(minutes=40), False)
+        self._coach_feed(coach, clients, now, today)
         for user, *_ in clients[1:]:
             add(user, K.SLOTS_OPENED, f"Открыта запись на {dates_list([today + timedelta(days=2)])}", "/booking/",
                 timedelta(days=2), True)
             add(user, K.HW_REMINDER, "Не забудьте загрузить видео ДЗ за сегодня", "/homework/",
                 timedelta(hours=2), False)
+
+    def _coach_feed(self, coach, clients, now, today):
+        """Лента инструктора: события клиентов, её действия («Мои действия»), утренняя сводка."""
+        names = [c[0].display_name for c in clients]
+
+        def add(kind, actor, text, link, ago, read):
+            at = now - ago
+            Notification.objects.create(user=coach, kind=kind, actor=actor, text=text, link=link, created_at=at,
+                                        read_at=at + timedelta(minutes=30) if read else None)
+
+        add(K.MORNING_SUMMARY, "", "Сегодня окна и ДЗ на проверку — загляните в «Сегодня»", "/coach/",
+            timedelta(hours=1), False)
+        add(K.HW_UPLOADED, names[1], "загрузил(а) видео ДЗ", "/coach/review/", timedelta(minutes=50), False)
+        add(K.CLIENT_BOOKED, names[3], "записался(ась) на тренировку", "/coach/",
+            timedelta(hours=3), False)
+        add(K.CLIENT_CANCELLED, names[4], "отменил(а) запись", "/coach/", timedelta(hours=6), True)
+        add(K.HW_UPLOADED, names[0], "загрузил(а) видео ДЗ", "/coach/review/",
+            timedelta(days=1, hours=2), True)
+        add(K.COACH_ACTION, "Вы", f"проверили ДЗ клиента {names[0]}", "/coach/review/?tab=checked",
+            timedelta(days=1), True)
+        add(K.COACH_ACTION, "Вы", f"записали клиента {names[2]} на тренировку", "/coach/",
+            timedelta(days=2), True)

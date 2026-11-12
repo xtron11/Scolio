@@ -343,3 +343,18 @@ def test_progress_period_sheet_picks_range(app, her, people):
     expect(page.locator("#progress-view")).to_contain_text("Итого за ноябрь")
     expect(page.locator("#period-sheet")).to_be_hidden()
     assert "from=2026-11" in page.url and "to=2026-11" in page.url
+
+
+def test_day_with_own_booking_shows_it_as_mine_and_not_pickable(app, her, people):
+    from schedule import services
+
+    mon = date(2026, 11, 9)
+    mine = make_slot(mon, 12)
+    other = make_slot(mon, 15)
+    services.book(people["me"], mine.pk)
+    page = her
+    app.go("/booking/")
+    expect(page.locator(".bk-slot--mine")).to_have_count(1)
+    expect(page.locator(".bk-slot--mine")).to_contain_text("12:00")
+    expect(page.locator(f'[data-pick-slot="{mine.pk}"]')).to_have_count(0)
+    expect(page.locator(f'[data-pick-slot="{other.pk}"]')).to_have_count(0)  # второе окно в тот же день нельзя

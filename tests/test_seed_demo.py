@@ -82,3 +82,22 @@ def test_reset_keeps_slots_created_by_coach(capsys):
     _seed(capsys, "--reset")
     assert Slot.objects.filter(pk__in=[own.pk, past.pk]).count() == 2
     assert Slot.objects.count() == demo_slots + 2
+
+
+@pytest.mark.django_db
+def test_seed_feeds_every_coach_screen(client, capsys):
+    from datetime import timedelta
+
+    from core import timeutil
+    _seed(capsys)
+    today = timeutil.today()
+    coach = User.objects.get(phone=COACH_PHONE)
+    assert Slot.objects.filter(date=today).exists() and Booking.objects.filter(date=today, status="active").exists()
+    assert Slot.objects.filter(date=today + timedelta(days=3)).exists()  # окна на неделе
+    kinds = set(Notification.objects.filter(user=coach).values_list("kind", flat=True))
+    assert {"client_booked", "client_cancelled", "hw_uploaded", "coach_action", "morning_summary"} <= kinds
+    client.force_login(coach)
+    for url in [reverse("coach_notifications"), reverse("coach_notifications") + "?f=mine",
+                reverse("coach_review") + "?tab=checked", reverse("coach_week")]:
+        assert client.get(url).status_code == 200, url
+    assert "Вы" in client.get(reverse("coach_notifications") + "?f=mine").content.decode()
