@@ -1,0 +1,21 @@
+- homework/storage.py — докачка на Google Диске не проверена вживую (CORS заголовка Range)
+- static/js/homework.js:352 — 308 без Range после куска считается принятым целиком (должно быть offset=0)
+- static/js/homework.js:333 — 5xx при докачке показывается как «Нет интернета»
+- schedule/views.py _decorate_rows — вызывает приватный stats_services._load
+- schedule/views.py coach_booking_action/coach_slot_delete — прошедший день «только просмотр» держится только на разметке, сервер принимает POST
+- «Все записи»: строки недель до текущего понедельника без ссылки — coach_today?day= не открывает такие дни
+- schedule/services.move_days — только дни, где созданы окна, а не 6 календарных
+- accounts/services.change_lesson_type — уведомление о смене типа идёт видом SLOTS_OPENED, отдельного вида нет
+- accounts/views.py:203 _remember_access — пароль открытым текстом в сессии, пока не показан; нет срока годности
+- accounts/forms.py:21 — пароль, который ставит инструктор: ≥6 без цифры, у клиентки 8+цифра (ADR 0020)
+- stats/views.py:647 — HX-Request вручную вместо core.htmx.is_htmx; пустые строки между функциями
+- accounts/views.py:500 coach_client_reset_password — на маршрут никто не ссылается
+- homework/views.py — «Заметка для <Тимура>» через приватную accounts.views._genitive_name (нужен core.grammar.genitive_name)
+- static/js/slots.js — циферблат окна продублирован с clock.js
+- Миграция 0005 при откате теряет типы окон в наборе (вперёд без потерь)
+- schedule/migrations/0005:25-29 — forward не пересчитывает start_time/end_time по окнам: 09:30–12:00 подписан «09:30–12:00», а окна до 11:30
+- schedule/migrations/0005:32-37 — круг вперёд-назад для некратного интервала возвращает другой end_time
+- schedule/migrations/0005:24-29 — шаблон с end<=start переезжает с windows=[] и может открыть форму пустой; тест миграции без некратных/дубликатов
+- notifications/display.coach_row — старые строки ДЗ без даты показывают «Видео, 3:12.» вместо «Видео за сегодня, 3:12.»
+- notifications/services.py:16-22 — ключи bookings/homework в COACH_FILTERS остались без интерфейса
+- notifications/display.py:71-91 — заголовки строятся регулярками по текстам; нет тестов, привязанных к текстам notify_coach
