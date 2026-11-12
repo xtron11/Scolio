@@ -1,4 +1,4 @@
-"""Статистика: статусы дней, серия, «ДЗ X из Y», таблица клиентов, плитки «Сегодня».
+"""Статистика: статусы дней, серия, «ДЗ X из Y», плитки «Сегодня», плитки и карточка клиента у инструктора.
 
 Правила дня (истории 68–70): до создания аккаунта — «none»; после сегодняшнего — «future»; активная запись
 (пришёл или нет) — «training» (даже если ДЗ тоже есть); иначе есть Homework — «hw_done»; иначе сегодня — «today»,
@@ -11,17 +11,15 @@ from django.utils import timezone
 
 from accounts.models import LessonType, User
 from core import timeutil
+from core.grammar import verb
 from homework.models import Homework
 from schedule import services as schedule_services
-from schedule.dates import MONTHS_GEN, plural
+from schedule.dates import MONTHS_GEN, MONTHS_NOM, WEEKDAYS_SHORT, plural
 from schedule.models import Booking, Slot
 
 HW_DONE, TRAINING, MISSED, TODAY, FUTURE, NONE = "hw_done", "training", "missed", "today", "future", "none"
 DONE_STATUSES = (HW_DONE, TRAINING)
 LOW_PERCENT = 50
-SORT_KEYS = ("name", "type", "hw", "streak", "trainings", "last")
-DEFAULT_SORT = "hw"
-ASC_FIRST = ("name", "type")  # у остальных колонок первый клик — по убыванию
 
 
 class _Days:
@@ -190,19 +188,10 @@ def coach_today_kpis() -> dict:
     }
 
 
-# ---------- таблица клиентов ----------
+# ---------- клиенты инструктора: плитки (K3-grid) и карточка (K-profile) ----------
 
-def last_hw_label(last, today: date) -> str:
-    if last is None:
-        return "—"
-    n = (today - last).days
-    if n <= 0:
-        return "сегодня"
-    if n == 1:
-        return "вчера"
-    if n > 30:
-        return f"{last.day} {MONTHS_GEN[last.month - 1]}"
-    return f"{n} {plural(n, 'день', 'дня', 'дней')} назад"
+BOOKED = "booked"  # будущая активная запись — только в карточке клиента
+RECENT_HW = 7
 
 
 def lesson_type_of(client) -> str:
@@ -211,6 +200,7 @@ def lesson_type_of(client) -> str:
 
 
 def _matches(client, q: str) -> bool:
+    """Поиск по имени и фамилии в любом порядке или по цифрам телефона (8… = +7…)."""
     q = q.strip().lower()
     if not q:
         return True
@@ -222,47 +212,132 @@ def _matches(client, q: str) -> bool:
     return bool(digits) and digits in "".join(ch for ch in client.phone if ch.isdigit())
 
 
-def clients_table(period_days: int = 30, kind: str = "all", laggards: bool = False, q: str = "",
-                  sort: str = DEFAULT_SORT, desc: bool = True) -> list:
-    """Строки таблицы: фильтры по типу, «отстающим» (< 50% ДЗ) и поиску, сортировка по любой колонке."""
-    period_days = 7 if period_days == 7 else 30
+def client_tiles(order: str = "laggards", kind: str | None = None, q: str = "") -> list:
+    """Плитки «Клиенты» (K3-grid): активные клиенты, сдача ДЗ за неделю «X из Y» и статусы 7 последних дней.
+    order: «laggards» — сначала меньшая доля сдачи (без данных — в конце), иначе по имени;
+    kind: «individual» / «group» / None — все; q — поиск по имени или телефону.
+    → [{client, name, initials, kind, hw_x, hw_y, low (< LOW_PERCENT), days: [status × 7]}]."""
     today = timeutil.today()
-    start = today - timedelta(days=period_days - 1)
-    clients = [c for c in _active_clients() if _matches(c, q)]
+    start = today - timedelta(days=6)
+    clients = [c for c in _active_clients() if _matches(c, q or "")]
     if kind in (LessonType.INDIVIDUAL, LessonType.GROUP):
         clients = [c for c in clients if lesson_type_of(c) == kind]
     days = _load(clients)
-    last_hw: dict = {}
-    for cid, d in (Homework.objects.filter(client_id__in=days.keys()).order_by("date")
-                   .values_list("client_id", "date")):
-        last_hw[cid] = d
-    rows = []
+    tiles = []
     for c in clients:
         dd = days[c.pk]
         x, y = dd.hw_ratio(start, today)
-        low = bool(y) and x * 100 < LOW_PERCENT * y
-        if laggards and not low:
-            continue
-        last = last_hw.get(c.pk)
-        rows.append({
-            "client": c, "pk": c.pk, "name": c.full_name, "phone": c.phone, "lesson_type": lesson_type_of(c),
-            "hw_x": x, "hw_y": y, "pct": round(100 * x / y) if y else 0, "low": low, "streak": dd.streak(),
-            "trainings": sum(1 for s in dd.statuses(max(start, dd.joined), today).values() if s == TRAINING),
-            "last": last, "last_label": last_hw_label(last, today),
-        })
-    if sort not in SORT_KEYS:
-        sort = DEFAULT_SORT
-    keys = {
-        "name": lambda r: r["name"].lower(),
-        "type": lambda r: r["lesson_type"],
-        "hw": lambda r: (r["pct"] if r["hw_y"] else -1, r["hw_x"]),
-        "streak": lambda r: r["streak"],
-        "trainings": lambda r: r["trainings"],
-        "last": lambda r: r["last"] or date.min,
+        tiles.append({"client": c, "name": c.display_name, "initials": c.initials, "kind": lesson_type_of(c),
+                      "hw_x": x, "hw_y": y, "low": bool(y) and x * 100 < LOW_PERCENT * y,
+                      "days": list(dd.statuses(start, today).values())})
+    tiles.sort(key=lambda t: t["name"].lower())
+    if order != "name":
+        tiles.sort(key=lambda t: t["hw_x"] / t["hw_y"] if t["hw_y"] else 2)
+    return tiles
+
+
+def _month_end(month: date) -> date:
+    return _shift_month(month, 1) - timedelta(days=1)
+
+
+def _shift_month(month: date, delta: int) -> date:
+    index = month.year * 12 + month.month - 1 + delta
+    return date(index // 12, index % 12 + 1, 1)
+
+
+def card_months(client) -> tuple:
+    """(первый, последний) месяц карточки: с месяца создания аккаунта до месяца конца горизонта записи."""
+    last = max(schedule_services.booking_horizon_end(), timeutil.today()).replace(day=1)
+    return min(_joined(client).replace(day=1), last), last
+
+
+def _day_title(d: date) -> str:
+    """«Вс, 8 ноября»."""
+    return f"{WEEKDAYS_SHORT[d.weekday()]}, {d.day} {MONTHS_GEN[d.month - 1]}"
+
+
+def _training_title(booking) -> str:
+    kind = "групповая" if booking.slot.kind == LessonType.GROUP else "индивидуальная"
+    return f"Тренировка в {booking.slot.start_time:%H:%M}, {kind}"
+
+
+def _day_text(client, d, status, booking, work, waived) -> tuple:
+    """Подробности дня под календарём: (заголовок, подпись) — как на доске K-profile."""
+    from homework.services import duration_mss
+
+    if status == TRAINING:
+        return _training_title(booking), verb(client, "пришёл", "пришла")
+    if status == TODAY and booking is not None:
+        return _training_title(booking), "сегодня · " + verb(client, "ещё не отмечен", "ещё не отмечена")
+    if status == TODAY:
+        return "ДЗ ещё не сдано", "сегодня · можно сдать до 23:59"
+    if status == BOOKED:
+        return _training_title(booking), verb(client, "записан", "записана") + " · отменить может до 23:59 накануне"
+    if status == HW_DONE:
+        state = "ждёт проверки" if work.status == Homework.Status.PENDING else "проверено"
+        return "ДЗ сдано", f"видео {duration_mss(work.duration_sec)} · {state}"
+    if status == MISSED:
+        return "Пропуск", "не было ни домашки, ни тренировки"
+    if status == FUTURE:
+        return "Записи нет", f"в этот день {client.first_name} пока " + verb(client, "не записан", "не записана")
+    if waived:
+        return "Тренировка отменена", "домашка за этот день не нужна"
+    return "Нет данных", ""
+
+
+def client_card(client, month: date) -> dict:
+    """Карточка клиента (K-profile) за месяц month (любой его день).
+    Плитки — по месяцу до сегодня: «X из Y» ДЗ сдано, серия, тренировки. cells — календарь: None — пустая клетка
+    до 1-го числа; клетка {date, n, status, title, sub, selected}; status — hw_done / training / missed /
+    booked (будущая запись) / today (сегодня: запись ещё не началась или ДЗ ещё нет) / future / none.
+    selected — клетка сегодня (или 1-е число). recent — последние 7 ДЗ: {hw, label «Вс, 8 ноября · 3:05», pending}."""
+    from homework.services import duration_mss
+
+    today = timeutil.today()
+    month = month.replace(day=1)
+    end = _month_end(month)
+    dd = _days(client)
+    bookings = {b.date: b for b in Booking.objects.filter(
+        client=client, status=Booking.Status.ACTIVE, date__range=(month, end)).select_related("slot")}
+    homework = {h.date: h for h in Homework.objects.filter(client=client, date__range=(month, end))}
+    now = timeutil.now_local()
+    cells: list = [None] * month.weekday()
+    trainings = 0
+    d = month
+    while d <= end:
+        status, booking = dd.status(d), bookings.get(d)
+        if booking is not None and d == today:
+            started = schedule_services.attendance(booking, now) in ("auto", "marked")
+            status = TRAINING if started else TODAY
+        elif booking is not None and d > today:
+            status = BOOKED
+        if status == TRAINING:
+            trainings += 1
+        title, sub = _day_text(client, d, status, booking, homework.get(d), d in dd.waived)
+        cells.append({"date": d, "n": d.day, "status": status, "title": f"{_day_title(d)} — {title}", "sub": sub,
+                      "selected": False})
+        d += timedelta(days=1)
+    days = [c for c in cells if c]
+    selected = next((c for c in days if c["date"] == today), days[0])
+    selected["selected"] = True
+    x, y = dd.hw_ratio(month, min(end, today))
+    streak = dd.streak()
+    first, last = card_months(client)
+    joined = _joined(client)
+    since = f"с {joined.day} {MONTHS_GEN[joined.month - 1]}" + (f" {joined.year}" if joined.year != today.year else "")
+    recent = [{"hw": h, "pending": h.status == Homework.Status.PENDING,
+               "label": f"{_day_title(h.date)} · {duration_mss(h.duration_sec)}"}
+              for h in Homework.objects.filter(client=client).order_by("-date")[:RECENT_HW]]
+    return {
+        "hw": f"{x} из {y}",
+        "streak": streak, "streak_label": plural(streak, "день", "дня", "дней") + " подряд",
+        "trainings": trainings, "trainings_label": plural(trainings, "тренировка", "тренировки", "тренировок"),
+        "since": since, "month": month,
+        "month_title": MONTHS_NOM[month.month - 1] + (f" {month.year}" if month.year != today.year else ""),
+        "prev_month": _shift_month(month, -1) if month > first else None,
+        "next_month": _shift_month(month, 1) if month < last else None,
+        "cells": cells, "selected": selected, "recent": recent,
     }
-    rows.sort(key=lambda r: r["name"].lower())  # при равенстве ключа — по имени
-    rows.sort(key=keys[sort], reverse=desc)
-    return rows
 
 
 def streak_caption(count: int, best: int) -> str:

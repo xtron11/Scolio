@@ -88,6 +88,8 @@ def coach_pages(d):
         reverse("coach_notifications"),
         reverse("coach_clients"),
         reverse("coach_client_edit", args=[d["me"].pk]),
+        reverse("coach_client_card", args=[d["me"].pk]),
+        reverse("coach_client_create"),
         reverse("coach_settings_page"),
     ]
 
@@ -183,7 +185,8 @@ def test_coach_htmx_fragments(client, data):
     client.force_login(data["coach"])
     for url in [reverse("coach_today") + f"?day={THU.isoformat()}",
                 reverse("coach_review") + f"?hw={data['pending'].pk}",
-                reverse("coach_clients_table"),
+                reverse("coach_clients") + "?q=сап",
+                reverse("coach_client_book", args=[data["me"].pk]),
                 reverse("coach_slots_preview") + f"?sent=1&days={THU.isoformat()}&tpl=custom&start=12:00&end=14:00",
                 reverse("coach_move_targets", args=[data["future"].pk]) + f"?day={FRI.isoformat()}",
                 reverse("coach_notifications")]:

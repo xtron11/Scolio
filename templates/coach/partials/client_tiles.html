@@ -1,0 +1,17 @@
+{% comment %}Плитки клиентов (K3-grid): инициалы, «инд.»/«группа», имя, «X из Y — ДЗ сдано за неделю», 7 квадратов
+последних дней (сдано / тренировка / пропуск / нет данных); отстающие (< 50%) — тёплым фоном. Ссылка — карточка.{% endcomment %}
+<div class="kc-tiles" id="client-tiles">
+  {% for t in tiles %}
+    <a class="kc-tile{% if t.low %} kc-tile--low{% endif %}" href="{% url 'coach_client_card' t.client.pk %}">
+      <span class="kc-tile__top">
+        <span class="kc-tile__av{% if t.kind == 'group' %} kc-tile__av--group{% endif %}" aria-hidden="true">{{ t.initials }}</span>
+        <span class="kc-tile__tag{% if t.kind == 'group' %} kc-tile__tag--group{% endif %}">{% if t.kind == "group" %}группа{% else %}инд.{% endif %}</span>
+      </span>
+      <span class="kc-tile__name">{{ t.name }}</span>
+      <span class="kc-tile__score"><span class="kc-tile__num">{{ t.hw_x }} из {{ t.hw_y }}</span><span class="kc-tile__cap">ДЗ сдано за неделю</span></span>
+      <span class="kc-tile__week" aria-hidden="true">{% for s in t.days %}<span class="kc-sq kc-sq--{{ s }}"></span>{% endfor %}</span>
+    </a>
+  {% empty %}
+    <p class="kc-empty">{% if f.q or f.kind %}Никого не нашли — измените поиск или фильтр.{% else %}Клиентов пока нет. Нажмите «+», чтобы добавить первого.{% endif %}</p>
+  {% endfor %}
+</div>

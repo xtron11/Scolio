@@ -4,10 +4,11 @@ from urllib.parse import quote
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 
 from core.phone import format_phone, normalize_phone, wa_digits
 
-from .models import ClientProfile, User
+from .models import ClientProfile, LessonType, User
 
 # 8 символов без похожих 0/O/l/1 (и без i/I/o — их тоже путают на слух и на экране)
 PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -29,9 +30,13 @@ def create_client(first_name, last_name, phone, lesson_type, password) -> User:
     return user
 
 
-def credentials_text(user, password) -> str:
-    return (f"Здравствуйте, {user.first_name}! Ваш доступ к Scolio: сайт {settings.SITE_URL}, "
-            f"логин {format_phone(user.phone)}, пароль {password}")
+def credentials_text(user, password, reset: bool = False) -> str:
+    """Готовое сообщение клиенту (доска K-added): приветствие, сайт, логин, пароль — построчно.
+    reset=True — после смены пароля инструктором («Ваш новый пароль в Scolio.»)."""
+    intro = ("Ваш новый пароль в Scolio." if reset
+             else "Вы добавлены в Scolio — здесь запись на тренировки и домашки.")
+    return (f"Здравствуйте, {user.first_name}! {intro}\n"
+            f"Сайт: {settings.SITE_URL}\nЛогин: {format_phone(user.phone)}\nПароль: {password}")
 
 
 def whatsapp_link(phone, text) -> str:
@@ -48,6 +53,30 @@ def set_new_password(user) -> str:
     user.set_password(password)
     user.save(update_fields=["password"])
     return password
+
+
+LESSON_TYPE_TEXTS = {
+    LessonType.GROUP: "Инструктор перевёл вас в группу (до 2 человек). Теперь вам видны групповые окна.",
+    LessonType.INDIVIDUAL: "Инструктор перевёл вас на индивидуальные занятия. Теперь вам видны индивидуальные окна.",
+}
+
+
+def change_lesson_type(client, new_type) -> bool:
+    """Тип занятий клиента (K-edit). Сменился — уведомление клиенту и True; тот же — False.
+    Будущие записи не трогаются. Неизвестный тип — ValueError."""
+    from notifications.models import Notification
+    from notifications.services import notify
+
+    if new_type not in LESSON_TYPE_TEXTS:
+        raise ValueError("Неизвестный тип занятий")
+    profile, _ = ClientProfile.objects.get_or_create(user=client)
+    if profile.lesson_type == new_type:
+        return False
+    profile.lesson_type = new_type
+    profile.save(update_fields=["lesson_type"])
+    # отдельного вида «смена типа» нет: «Открыта запись» ведёт клиента к окнам его нового типа
+    notify(client, Notification.Kind.SLOTS_OPENED, LESSON_TYPE_TEXTS[new_type], reverse("client_booking"))
+    return True
 
 
 def coach_settings(user):

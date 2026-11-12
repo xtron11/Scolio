@@ -68,8 +68,22 @@ class ClientDataForm(forms.Form):
         return phone
 
 
+CLIENT_PASSWORD_MIN = 6
+CLIENT_PASSWORD_ERRORS = {"min_length": "Не меньше 6 символов", "max_length": "Не больше 64 символов"}
+
+
 class NewClientForm(ClientDataForm):
-    password = forms.CharField(label="Пароль", min_length=6, max_length=64)
+    """«Новый клиент» (K-add): пароль генерирует сайт, поле только для чтения."""
+
+    password = forms.CharField(label="Пароль", min_length=CLIENT_PASSWORD_MIN, max_length=64,
+                               error_messages=CLIENT_PASSWORD_ERRORS)
+
+
+class ClientEditForm(ClientDataForm):
+    """«Данные клиента» (K-edit): «Новый пароль» — пусто, если пароль менять не нужно."""
+
+    new_password = forms.CharField(label="Новый пароль", required=False, min_length=CLIENT_PASSWORD_MIN,
+                                   max_length=64, error_messages=CLIENT_PASSWORD_ERRORS)
 
 
 class AvatarForm(forms.Form):

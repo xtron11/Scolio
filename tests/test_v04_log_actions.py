@@ -68,22 +68,35 @@ def test_edit_client(coach, coach_user, client_user):
     coach.post(reverse("coach_client_edit", args=[client_user.pk]),
                {"last_name": "Сапарова", "first_name": "Айгерим", "phone": "+77011112233",
                 "lesson_type": LessonType.GROUP})
-    assert actions(coach_user) == ["изменили данные клиента Айгерим Сапарова"]
+    assert actions(coach_user) == ["изменили данные клиента Айгерим Сапарова",
+                                   "перевели клиента Айгерим Сапарова в группу"]
 
 
 def test_reset_client_password(coach, coach_user, client_user):
     resp = coach.post(reverse("coach_client_reset_password", args=[client_user.pk]), **HX)
     assert actions(coach_user) == ["сбросили пароль клиенту Айгерим Сапарова"]
-    password = resp.context["password"]
+    password = coach.get(resp["Location"]).context["credentials"].rsplit("Пароль: ", 1)[1]
     no_secret(coach_user, password)
 
 
-def test_toggle_lesson_type(coach, coach_user, client_user):
-    url = reverse("coach_client_toggle_type", args=[client_user.pk])
-    coach.post(url, **HX)
-    coach.post(url, **HX)
-    assert actions(coach_user) == ["перевели клиента Айгерим Сапарова в группу",
+def test_change_lesson_type_in_edit(coach, coach_user, client_user):
+    url = reverse("coach_client_edit", args=[client_user.pk])
+    data = {"last_name": "Сапарова", "first_name": "Айгерим", "phone": "+77011112233", "new_password": ""}
+    coach.post(url, {**data, "lesson_type": LessonType.GROUP})
+    coach.post(url, {**data, "lesson_type": LessonType.INDIVIDUAL})
+    assert actions(coach_user) == ["изменили данные клиента Айгерим Сапарова",
+                                   "перевели клиента Айгерим Сапарова в группу",
+                                   "изменили данные клиента Айгерим Сапарова",
                                    "перевели клиента Айгерим Сапарова на индивидуальные"]
+
+
+def test_new_password_in_edit(coach, coach_user, client_user):
+    coach.post(reverse("coach_client_edit", args=[client_user.pk]),
+               {"last_name": "Сапарова", "first_name": "Айгерим", "phone": "+77011112233",
+                "lesson_type": LessonType.INDIVIDUAL, "new_password": "Secret-pass-2"})
+    assert actions(coach_user) == ["изменили данные клиента Айгерим Сапарова",
+                                   "сменили пароль клиенту Айгерим Сапарова"]
+    no_secret(coach_user, "Secret-pass-2")
 
 
 # ---------- проверка ДЗ ----------

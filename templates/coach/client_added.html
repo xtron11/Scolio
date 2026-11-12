@@ -1,0 +1,26 @@
+{% extends "coach/base.html" %}
+{% load ui %}
+{% block title %}{{ title }} · Scolio{% endblock %}
+{% block topbar %}
+<header class="ab-topbar kc-added__top">
+  <a href="{% url 'coach_clients' %}" class="ab-round" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+</header>
+{% endblock %}
+{% block content %}
+{% comment %}«<Асель> добавлена» (доска K-added) и новый пароль: готовое сообщение, «Отправить в WhatsApp», «Скопировать текст».
+Пароль показывается один раз — страница не кэшируется, повторный заход уводит в карточку.{% endcomment %}
+<div class="kc kc-added">
+  <span class="ct-done__mark kc-added__mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>
+  <div class="kc-added__head">
+    <h1 class="kc-added__title">{{ title }}</h1>
+    <p class="kc-added__lead">{{ lead }}</p>
+  </div>
+  <div class="kc-added__text" id="access-text">{{ credentials }}</div>
+  <div class="kc-added__actions">
+    <a class="ct-cta" href="{{ wa_link }}" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>Отправить в WhatsApp</a>
+    <button type="button" class="kc-copy" data-copy="access-text" data-copied-label="✓ Скопировано">Скопировать текст</button>
+  </div>
+  <a class="kc-added__card" href="{% url 'coach_client_card' client.pk %}">Открыть карточку {{ card_name }}</a>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>{% endblock %}

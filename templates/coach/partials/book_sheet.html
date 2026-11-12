@@ -1,0 +1,45 @@
+{% comment %}«Записать <Ержана>» (доска K-book): день и время сеткой — только окна типа клиента, кнопка «Записать на …».
+Содержимое #book-body в шторке #book-sheet (coach/client_card.html). Выбор дня/времени — запрос этого же адреса с ?day=&slot=.
+Контекст — accounts.views._book_ctx.{% endcomment %}
+<div class="ct-move__head">
+  <button type="button" class="ct-back" data-sheet-close aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="ct-move__titles">
+    <h2 class="ct-move__title" id="book-title">Записать {{ name_acc }}</h2>
+    <span class="ct-move__sub">{{ sub }}</span>
+  </div>
+</div>
+{% if error %}<p class="kc-error" role="alert">{{ error }}</p>{% endif %}
+{% if days %}
+  <div class="ct-move__label"><span class="ct-move__h">День</span><span class="ct-move__hint">{{ hint }}</span></div>
+  <div class="ct-move__days" role="radiogroup" aria-label="День">
+    {% for d in days %}
+      <button type="button" role="radio" class="ct-day" aria-checked="{% if d.selected %}true{% else %}false{% endif %}" aria-label="{{ d.aria }}"
+              {% if d.off %}disabled{% else %}hx-get="{% url 'coach_client_book' client.pk %}?day={{ d.iso }}" hx-target="#book-body" hx-swap="innerHTML"{% endif %}>
+        <span class="ct-day__wd">{{ d.wd }}</span><span class="ct-day__n">{{ d.n }}</span><span class="ct-day__cnt">{{ d.count }}</span>
+      </button>
+    {% endfor %}
+  </div>
+  {% if times %}
+    <span class="ct-move__h">Время</span>
+    <div class="ct-move__times" role="radiogroup" aria-label="Время">
+      {% for s in times %}
+        <button type="button" role="radio" class="ct-time" aria-checked="{% if s.selected %}true{% else %}false{% endif %}"
+                hx-get="{% url 'coach_client_book' client.pk %}?day={{ s.slot.date|date:'Y-m-d' }}&slot={{ s.pk }}" hx-target="#book-body" hx-swap="innerHTML">
+          <span class="ct-time__t">{{ s.time }}</span><span class="ct-time__free">{{ s.free }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if cta %}
+    <form method="post" action="{% url 'coach_client_book' client.pk %}" hx-post="{% url 'coach_client_book' client.pk %}" hx-target="#book-body" hx-swap="innerHTML">
+      {% csrf_token %}
+      <input type="hidden" name="slot" value="{{ slot.pk }}">
+      <button type="submit" class="ct-cta">{{ cta }}</button>
+    </form>
+    <span class="ct-move__note">{{ client.first_name }} получит уведомление о записи</span>
+  {% else %}
+    <p class="ct-sheet__empty">Свободных окон этого типа на ближайшие дни нет.</p>
+  {% endif %}
+{% else %}
+  <p class="ct-sheet__empty">Ближайших дней с окнами пока нет. Создайте время — и здесь появятся дни для записи.</p>
+{% endif %}

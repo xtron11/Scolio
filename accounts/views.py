@@ -1,17 +1,18 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core import timeutil
-from core.grammar import dative_name, pronoun
+from core.grammar import accusative_name, dative_name, is_female, pronoun, verb
 from core.htmx import hx_toast, is_htmx
 from core.phone import format_phone, wa_digits
 from homework import services as homework_services
@@ -19,13 +20,14 @@ from homework.models import Homework
 from notifications.services import log_action
 from schedule import dates
 from schedule import services as schedule_services
+from schedule.models import Booking, Slot
 from schedule import views as schedule_views
 from stats import services as stats_services
 
 from . import services
 from .avatar import delete_avatar, save_avatar
 from .decorators import client_required, coach_required, role_home
-from .forms import AvatarForm, ClientDataForm, ClientPasswordForm, CoachPasswordForm, CoachProfileForm, LoginForm, NewClientForm
+from .forms import AvatarForm, ClientEditForm, ClientPasswordForm, CoachPasswordForm, CoachProfileForm, LoginForm, NewClientForm
 from .models import ClientProfile, LessonType, User
 
 NOTIFY_TOGGLES = [
@@ -263,83 +265,244 @@ def client_password(request):
                   status=400 if form.is_bound else 200)
 
 
-# ---------- клиенты у инструктора ----------
+# ---------- клиенты у инструктора: карточка, правка, добавление, текст доступа, «Записать» ----------
+
+ACCESS_KEY = "client_access"  # пароль ждёт одного показа на экране «Клиент добавлен» (только в сессии)
+BOOK_DAYS = 6
+DONE_TOAST = "Готово — клиент получит уведомление"
+
 
 def lesson_word(lesson_type) -> str:
     """Тип занятий в строке «Мои действия»: «индивидуальные» / «группа»."""
     return "группа" if lesson_type == LessonType.GROUP else "индивидуальные"
 
 
-def _client_form_ctx(form):
-    return {"form": form, "lesson_types": LessonType.choices, "password_alphabet": services.PASSWORD_ALPHABET}
-
-
-def _credentials_ctx(user, password, title):
-    text = services.credentials_text(user, password)
-    return {"client": user, "password": password, "credentials": text,
-            "wa_link": services.whatsapp_link(user.phone, text), "done_title": title}
-
-
-@coach_required
-@require_POST
-def coach_client_create(request):
-    """HTMX-фрагмент внутри шторки «Добавить клиента»: форма с ошибками или текст доступа."""
-    form = NewClientForm(request.POST)
-    if not form.is_valid():
-        return render(request, "coach/partials/client_form.html", _client_form_ctx(form))
-    data = form.cleaned_data
-    user = services.create_client(data["first_name"], data["last_name"], data["phone"],
-                                  data["lesson_type"], data["password"])
-    log_action(f"добавили клиента {user.display_name} ({lesson_word(data['lesson_type'])})",
-               reverse("coach_client_edit", args=[user.pk]))
-    return render(request, "coach/partials/credentials.html",
-                  _credentials_ctx(user, data["password"], "Аккаунт создан — отправьте данные клиенту"))
-
-
 def _client_or_404(pk):
-    user = get_object_or_404(User, pk=pk)
+    user = get_object_or_404(User.objects.select_related("profile"), pk=pk)
     if not user.is_client:
         raise Http404
     return user
 
 
+def _genitive_name(user) -> str:
+    """«Открыть карточку Ержана / Алии / Ольги / Асель»: у мужских — как винительный, у женских на -а/-я — -ы/-и."""
+    name = (user.first_name or "").strip()
+    if not is_female(user):
+        return accusative_name(user)
+    low = name.lower()
+    if low.endswith("я") or (low.endswith("а") and len(low) > 1 and low[-2] in "гкхжшщч"):
+        return name[:-1] + "и"
+    if low.endswith("а"):
+        return name[:-1] + "ы"
+    return name
+
+
+def _remember_access(request, user, password, reset):
+    """Пароль — в сессию до первого показа: в адрес, ленту и логи он не попадает."""
+    request.session[ACCESS_KEY] = {"pk": user.pk, "password": password, "reset": reset}
+
+
+def _form_ctx(form, **extra):
+    return {"form": form, "lesson_types": [(LessonType.INDIVIDUAL, "Индивидуальные"), (LessonType.GROUP, "Группа (до 2)")],
+            "password_alphabet": services.PASSWORD_ALPHABET, "active_tab": "coach_clients", **extra}
+
+
 @coach_required
+@sensitive_post_parameters("password")
+@require_http_methods(["GET", "POST"])
+def coach_client_create(request):
+    """«Новый клиент» (K-add): пароль сгенерирован заранее; после создания — экран с готовым сообщением (K-added)."""
+    if request.method == "POST":
+        form = NewClientForm(request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            user = services.create_client(data["first_name"], data["last_name"], data["phone"],
+                                          data["lesson_type"], data["password"])
+            log_action(f"добавили клиента {user.display_name} ({lesson_word(data['lesson_type'])})",
+                       reverse("coach_client_card", args=[user.pk]))
+            _remember_access(request, user, data["password"], reset=False)
+            return redirect("coach_client_added", pk=user.pk)
+    else:
+        form = NewClientForm(initial={"password": services.generate_password(), "lesson_type": LessonType.INDIVIDUAL})
+    return render(request, "coach/client_add.html", _form_ctx(form))
+
+
+@coach_required
+@never_cache
+@require_GET
+def coach_client_added(request, pk):
+    """«<Асель> добавлена» (K-added) / новый пароль: текст доступа показывается один раз — сразу после
+    создания или смены пароля. Повторный заход по ссылке ведёт в карточку."""
+    user = _client_or_404(pk)
+    access = request.session.get(ACCESS_KEY)
+    if not access or access.get("pk") != user.pk:
+        return redirect("coach_client_card", pk=user.pk)
+    del request.session[ACCESS_KEY]
+    reset = bool(access.get("reset"))
+    text = services.credentials_text(user, access["password"], reset=reset)
+    title = "Пароль изменён" if reset else f"{user.first_name} {verb(user, 'добавлен', 'добавлена')}"
+    return render(request, "coach/client_added.html", {
+        "client": user, "title": title, "credentials": text,
+        "lead": f"Отправьте {verb(user, 'ему', 'ей')} логин и пароль — вот готовое сообщение.",
+        "wa_link": services.whatsapp_link(user.phone, text), "card_name": _genitive_name(user),
+        "active_tab": "coach_clients",
+    })
+
+
+def _month(raw, client) -> date:
+    first, last = stats_services.card_months(client)
+    try:
+        year, month = (int(part) for part in str(raw).split("-"))
+        chosen = date(year, month, 1)
+    except (TypeError, ValueError):
+        chosen = timeutil.today().replace(day=1)
+    return min(max(chosen, first), last)
+
+
+def _card_ctx(user, raw_month=None) -> dict:
+    card = stats_services.client_card(user, _month(raw_month, user))
+    return {"client": user, "card": card, "phone": format_phone(user.phone),
+            "wa_link": f"https://wa.me/{wa_digits(user.phone)}",
+            "prev_month": card["prev_month"] and f"{card['prev_month']:%Y-%m}",
+            "next_month": card["next_month"] and f"{card['next_month']:%Y-%m}",
+            "group": stats_services.lesson_type_of(user) == LessonType.GROUP, "active_tab": "coach_clients"}
+
+
+@coach_required
+@require_GET
+def coach_client_card(request, pk):
+    """Карточка клиента (K-profile): шапка, «Записать», «WhatsApp», плитки месяца, календарь ?month=YYYY-MM,
+    подробности выбранного дня, последние домашки."""
+    user = _client_or_404(pk)
+    return render(request, "coach/client_card.html", _card_ctx(user, request.GET.get("month")))
+
+
+def _next_booking_label(user, today) -> str:
+    booking = (Booking.objects.filter(client=user, status=Booking.Status.ACTIVE, date__gte=today)
+               .select_related("slot").order_by("date", "slot__start_time").first())
+    if booking is None:
+        return "записей нет"
+    t = dates.hm(booking.slot.start_time)
+    if booking.date == today:
+        return f"ближайшая запись — сегодня, {t}"
+    if booking.date == today + timedelta(days=1):
+        return f"ближайшая запись — завтра, {t}"
+    return f"ближайшая запись — {dates.slot_when(booking.slot)}"
+
+
+def _book_ctx(user, raw_day=None, raw_slot=None, error="") -> dict:
+    """Шторка «Записать <Ержана>» (K-book): ближайшие дни с окнами, время — только окна типа клиента."""
+    today = timeutil.today()
+    group = stats_services.lesson_type_of(user) == LessonType.GROUP
+    with_slots = sorted(set(Slot.objects.filter(
+        date__range=(today, today + timedelta(days=schedule_services.MOVE_DAYS_AHEAD))).values_list("date", flat=True)))
+    days = []
+    for d in with_slots[:BOOK_DAYS]:
+        slots = schedule_services.bookable_slots_for(user, d)
+        days.append({"date": d, "iso": d.isoformat(), "wd": dates.WEEKDAYS_SHORT[d.weekday()], "n": d.day,
+                     "slots": slots, "off": not slots, "count": f"{len(slots)} окн." if slots else "нет",
+                     "aria": dates.day_full(d).lower() + ("" if slots else ", нет свободных окон")})
+    try:
+        chosen = date.fromisoformat(raw_day or "")
+    except ValueError:
+        chosen = None
+    active = [d for d in days if not d["off"]]
+    selected = next((d for d in active if d["date"] == chosen), active[0] if active else None)
+    times, slot = [], None
+    if selected is not None:
+        for s in selected["slots"]:
+            free = ("свободно" if not group
+                    else f"{s.free_places} {dates.plural(s.free_places, 'место', 'места', 'мест')}")
+            times.append({"slot": s, "pk": s.pk, "time": dates.hm(s.start_time), "free": free})
+        slot = next((x for x in times if str(x["pk"]) == str(raw_slot)), times[0] if times else None)
+    for d in days:
+        d["selected"] = selected is not None and d["date"] == selected["date"]
+    for x in times:
+        x["selected"] = x is slot
+    cta = ""
+    if slot is not None:
+        cta = f"Записать на {dates.weekday_short_lower(selected['date'])} {selected['date'].day}, {slot['time']}"
+    return {"client": user, "name_acc": accusative_name(user),
+            "sub": f"{'Группа' if group else 'Индивидуальные'} · {_next_booking_label(user, today)}",
+            "hint": "только групповые окна" if group else "только индивидуальные окна",
+            "days": days, "times": times, "slot": slot, "cta": cta, "error": error}
+
+
+@coach_required
+@require_http_methods(["GET", "POST"])
+def coach_client_book(request, pk):
+    """«Записать» из карточки (K-book). GET ?day=&slot= — шторка (HTMX — только содержимое, иначе карточка с
+    открытой шторкой); POST slot — schedule.services.coach_book, затем в карточку."""
+    user = _client_or_404(pk)
+    if request.method == "POST":
+        try:
+            booking = schedule_services.coach_book(user.pk, request.POST.get("slot"))
+        except schedule_services.BookingError as e:
+            if is_htmx(request):
+                return render(request, "coach/partials/book_sheet.html", _book_ctx(user, error=e.message))
+            messages.error(request, e.message)
+            return redirect("coach_client_card", pk=user.pk)
+        log_action(f"записали клиента {user.display_name} на {dates.slot_when(booking.slot)}",
+                   f"{reverse('coach_today')}?day={booking.date.isoformat()}")
+        messages.success(request, DONE_TOAST)
+        if is_htmx(request):
+            response = HttpResponse(status=204)
+            response["HX-Redirect"] = reverse("coach_client_card", args=[user.pk])
+            return response
+        return redirect("coach_client_card", pk=user.pk)
+    ctx = _book_ctx(user, request.GET.get("day"), request.GET.get("slot"))
+    if is_htmx(request):
+        return render(request, "coach/partials/book_sheet.html", ctx)
+    return render(request, "coach/client_card.html", {**_card_ctx(user), **ctx, "book": True})
+
+
+@coach_required
+@sensitive_post_parameters("new_password")
+@require_http_methods(["GET", "POST"])
 def coach_client_edit(request, pk):
+    """«Данные клиента» (K-edit): ФИО, телефон, тип (смена — уведомление клиенту), новый пароль
+    (пусто — не менять; задан — экран с текстом доступа)."""
     user = _client_or_404(pk)
     profile = client_profile(user)
     if request.method == "POST":
-        form = ClientDataForm(request.POST, instance=user)
+        form = ClientEditForm(request.POST, instance=user)
         if form.is_valid():
             data = form.cleaned_data
             user.last_name = data["last_name"].strip()
             user.first_name = data["first_name"].strip()
             user.phone = data["phone"]
             user.save(update_fields=["last_name", "first_name", "phone"])
-            profile.lesson_type = data["lesson_type"]
-            profile.save(update_fields=["lesson_type"])
-            log_action(f"изменили данные клиента {user.display_name}", reverse("coach_client_edit", args=[user.pk]))
+            card = reverse("coach_client_card", args=[user.pk])
+            log_action(f"изменили данные клиента {user.display_name}", card)
+            if services.change_lesson_type(user, data["lesson_type"]):
+                log_action(f"перевели клиента {user.display_name} "
+                           + ("в группу" if data["lesson_type"] == LessonType.GROUP else "на индивидуальные"), card)
+            password = data["new_password"]
+            if password:
+                user.set_password(password)
+                user.save(update_fields=["password"])
+                log_action(f"сменили пароль клиенту {user.display_name}", card)
+                _remember_access(request, user, password, reset=True)
+                return redirect("coach_client_added", pk=user.pk)
             messages.success(request, "Данные клиента сохранены")
-            return redirect("coach_client_edit", pk=user.pk)
+            return redirect("coach_client_card", pk=user.pk)
     else:
-        form = ClientDataForm(instance=user, initial={
+        form = ClientEditForm(instance=user, initial={
             "last_name": user.last_name, "first_name": user.first_name,
-            "phone": user.phone, "lesson_type": profile.lesson_type,
+            "phone": format_phone(user.phone), "lesson_type": profile.lesson_type,
         })
-    ctx = _client_form_ctx(form)
-    ctx.update({"client": user, "profile": profile, "active_tab": "coach_clients"})
-    return render(request, "coach/client_edit.html", ctx)
+    return render(request, "coach/client_edit.html", _form_ctx(form, client=user))
 
 
 @coach_required
 @require_POST
 def coach_client_reset_password(request, pk):
+    """Прежний «Сбросить пароль»: новый случайный пароль и экран с текстом доступа (как «Новый пароль» в K-edit)."""
     user = _client_or_404(pk)
     password = services.set_new_password(user)
-    log_action(f"сбросили пароль клиенту {user.display_name}", reverse("coach_client_edit", args=[user.pk]))
-    return render(request, "coach/partials/credentials.html",
-                  _credentials_ctx(user, password, "Новый пароль — отправьте данные клиенту"))
-
-
+    log_action(f"сбросили пароль клиенту {user.display_name}", reverse("coach_client_card", args=[user.pk]))
+    _remember_access(request, user, password, reset=True)
+    return redirect("coach_client_added", pk=user.pk)
 
 
 # ---------- настройки инструктора ----------

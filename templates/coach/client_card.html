@@ -1,0 +1,93 @@
+{% extends "coach/base.html" %}
+{% load ui %}
+{% block title %}{{ client.display_name }} · Scolio{% endblock %}
+{% block topbar %}
+<header class="ab-topbar">
+  <a href="{% url 'coach_clients' %}" class="ab-round" aria-label="Назад к клиентам">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
+  <a href="{% url 'coach_client_edit' client.pk %}" class="ab-round" aria-label="Изменить данные клиента">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </a>
+</header>
+{% endblock %}
+{% block content %}
+{# Карточка клиента (доска K-profile). Контекст — accounts.views._card_ctx: client, card (stats.services.client_card), phone, wa_link, prev_month/next_month, book (шторка K-book при заходе без HTMX). #}
+<div class="kc kc-card">
+  <div class="kc-who">
+    <span class="kc-who__av{% if group %} kc-who__av--group{% endif %}" aria-hidden="true">{{ client.initials }}</span>
+    <div class="kc-who__text">
+      <h1 class="kc-who__name">{{ client.display_name }}</h1>
+      <span class="kc-who__sub">{{ phone }} · {{ card.since }}</span>
+    </div>
+  </div>
+
+  <div class="kc-actions">
+    <a class="kc-action kc-action--main" href="{% url 'coach_client_book' client.pk %}"
+       hx-get="{% url 'coach_client_book' client.pk %}" hx-target="#book-body" hx-swap="innerHTML">Записать</a>
+    <a class="kc-action" href="{{ wa_link }}" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+
+  <div class="kc-stats">
+    <div class="kc-stat kc-stat--hw"><span class="kc-stat__num">{{ card.hw }}</span><span class="kc-stat__cap">ДЗ сдано</span></div>
+    <div class="kc-stat kc-stat--streak"><span class="kc-stat__num">{{ card.streak }}</span><span class="kc-stat__cap">{{ card.streak_label }}</span></div>
+    <div class="kc-stat kc-stat--training"><span class="kc-stat__num">{{ card.trainings }}</span><span class="kc-stat__cap">{{ card.trainings_label }}</span></div>
+  </div>
+
+  <div class="kc-month">
+    {% if prev_month %}
+      <a class="kc-month__btn" href="?month={{ prev_month }}" aria-label="Предыдущий месяц"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    {% else %}
+      <span class="kc-month__btn kc-month__btn--off" aria-label="Предыдущий месяц" aria-disabled="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
+    {% endif %}
+    <h2 class="kc-month__title">{{ card.month_title }}</h2>
+    {% if next_month %}
+      <a class="kc-month__btn" href="?month={{ next_month }}" aria-label="Следующий месяц"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    {% else %}
+      <span class="kc-month__btn kc-month__btn--off" aria-label="Следующий месяц" aria-disabled="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+    {% endif %}
+  </div>
+  <div class="kc-cal kc-cal--wd" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+  <div class="kc-cal" data-cal>
+    {% for c in card.cells %}
+      {% if c %}
+        <button type="button" class="kc-cal__day kc-cal__day--{{ c.status }}" aria-pressed="{% if c.selected %}true{% else %}false{% endif %}"
+                aria-label="{{ c.title }}{% if c.sub %}, {{ c.sub }}{% endif %}" data-day-title="{{ c.title }}" data-day-sub="{{ c.sub }}" data-day-tone="{{ c.status }}">{{ c.n }}</button>
+      {% else %}
+        <span class="kc-cal__blank" aria-hidden="true"></span>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="kc-legend" aria-hidden="true">
+    <span class="kc-legend__item"><span class="kc-legend__dot kc-legend__dot--hw_done"></span>ДЗ сдано</span>
+    <span class="kc-legend__item"><span class="kc-legend__dot kc-legend__dot--training"></span>тренировка</span>
+    <span class="kc-legend__item"><span class="kc-legend__dot kc-legend__dot--missed"></span>пропуск</span>
+    <span class="kc-legend__item"><span class="kc-legend__dot kc-legend__dot--booked"></span>записан</span>
+  </div>
+  <div class="kc-info" role="status" id="day-info">
+    <span class="kc-info__dot kc-info__dot--{{ card.selected.status }}" data-day-dot></span>
+    <span class="kc-info__text"><span class="kc-info__title" data-day-title-out>{{ card.selected.title }}</span><span class="kc-info__sub" data-day-sub-out>{{ card.selected.sub }}</span></span>
+  </div>
+
+  <h2 class="kc-recent__head">Последние домашки <a href="{% url 'coach_review' %}?tab=checked&amp;client={{ client.pk }}">Все</a></h2>
+  <div class="kc-recent">
+    {% for r in card.recent %}
+      <a class="kc-recent__row" href="{% url 'coach_review' %}?hw={{ r.hw.pk }}">
+        <span class="kc-recent__label">{{ r.label }}</span>
+        {% if r.pending %}<span class="kc-recent__check">Проверить</span>{% endif %}
+      </a>
+    {% empty %}
+      <p class="kc-empty">Домашек пока нет.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{# «Записать» (K-book): содержимое подгружает HTMX; без HTMX страница приходит с открытой шторкой #}
+<div class="sheet-backdrop ct-sheet" id="book-sheet" hidden{% if book %} data-autoopen{% endif %}>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="book-title">
+    <span class="sheet__handle" aria-hidden="true"></span>
+    <div id="book-body" class="ct-move">{% if book %}{% include "coach/partials/book_sheet.html" %}{% endif %}</div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>{% endblock %}

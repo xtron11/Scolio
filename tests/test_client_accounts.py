@@ -34,8 +34,8 @@ def test_credentials_text_and_whatsapp_link(settings):
     settings.SITE_URL = "https://scolio.example"
     user = User(first_name="Дана", last_name="Касымова", phone="+77054568813")
     text = services.credentials_text(user, "abcd2345")
-    assert text == ("Здравствуйте, Дана! Ваш доступ к Scolio: сайт https://scolio.example, "
-                    "логин +7 705 456 88 13, пароль abcd2345")
+    assert text == ("Здравствуйте, Дана! Вы добавлены в Scolio — здесь запись на тренировки и домашки.\n"
+                    "Сайт: https://scolio.example\nЛогин: +7 705 456 88 13\nПароль: abcd2345")
     link = services.whatsapp_link(user.phone, text)
     parsed = urlparse(link)
     assert (parsed.scheme, parsed.netloc, parsed.path) == ("https", "wa.me", "/77054568813")
@@ -60,11 +60,11 @@ def _form(**over):
 def test_coach_creates_client_and_gets_wa_text(client, coach_user):
     client.force_login(coach_user)
     resp = client.post(reverse("coach_client_create"), _form())
-    assert resp.status_code == 200
-    html = resp.content.decode()
+    assert resp.status_code == 302
+    html = client.get(resp["Location"]).content.decode()
     user = User.objects.get(phone="+77054568813")
     assert user.profile.lesson_type == "group" and user.check_password("abcd2345")
-    assert "Аккаунт создан — отправьте данные клиенту" in html
+    assert "Дана добавлена" in html
     assert "https://wa.me/77054568813?text=" in html
     assert "Скопировать текст" in html and "abcd2345" in html
 
@@ -88,9 +88,9 @@ def test_client_cannot_create_clients(client, client_user):
 def test_coach_clients_lists_clients_with_add_button(client, coach_user, client_user):
     client.force_login(coach_user)
     html = client.get(reverse("coach_clients")).content.decode()
-    assert "Добавить клиента" in html and "Новый клиент" in html and "Сгенерировать" in html
-    assert "Сапарова Айгерим" in html
-    assert reverse("coach_client_edit", args=[client_user.pk]) in html
+    assert 'aria-label="Добавить клиента"' in html and reverse("coach_client_create") in html
+    assert "Айгерим Сапарова" in html
+    assert reverse("coach_client_card", args=[client_user.pk]) in html
 
 
 def test_coach_edits_client(client, coach_user, client_user):
@@ -123,11 +123,12 @@ def test_coach_cannot_edit_coach(client, coach_user):
 def test_reset_password_gives_new_password_and_wa_text(client, coach_user, client_user):
     client.force_login(coach_user)
     resp = client.post(reverse("coach_client_reset_password", args=[client_user.pk]))
-    assert resp.status_code == 200
-    html = resp.content.decode()
+    assert resp.status_code == 302
+    page = client.get(resp["Location"])
+    html = page.content.decode()
     client_user.refresh_from_db()
     assert not client_user.check_password("secret-pass")
-    new = resp.context["password"]
+    new = page.context["credentials"].rsplit("Пароль: ", 1)[1]
     assert len(new) == 8 and client_user.check_password(new)
     assert "https://wa.me/77011112233?text=" in html and new in html
 

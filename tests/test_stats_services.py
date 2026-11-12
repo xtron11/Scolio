@@ -1,4 +1,4 @@
-"""Таск 05: stats.services — статусы дней, серия, «ДЗ X из Y», сводка, таблица клиентов, плитки «Сегодня»."""
+"""Таск 05: stats.services — статусы дней, серия, «ДЗ X из Y», сводка, плитки «Сегодня» (плитки и карточка клиента — test_t05_clients_services.py)."""
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -177,7 +177,7 @@ def test_period_summary(me):
     assert summary == {"hw_done": 2, "training": 1, "missed": 1}
 
 
-# ---------- таблица клиентов ----------
+# ---------- клиенты для плиток «Сегодня» ----------
 
 @pytest.fixture
 def team(make_client):
@@ -191,68 +191,6 @@ def team(make_client):
         hw(b, day(n))
     train(c, day(1))       # Тулегенов: только тренировка, ДЗ нет — 0 из 5
     return a, b, c
-
-
-def names(rows):
-    return [r["name"] for r in rows]
-
-
-def test_table_row_numbers(team):
-    rows = {r["name"]: r for r in stats.clients_table(7)}
-    bek = rows["Бекова Асель"]
-    assert (bek["hw_x"], bek["hw_y"], bek["streak"], bek["trainings"], bek["last_label"]) == (6, 6, 7, 0, "вчера")
-    kas = rows["Касымова Дана"]
-    assert (kas["hw_x"], kas["hw_y"], kas["low"], kas["streak"]) == (2, 6, True, 2)
-    tul = rows["Тулегенов Ержан"]
-    assert (tul["hw_x"], tul["hw_y"], tul["trainings"], tul["last_label"]) == (0, 5, 1, "—")
-
-
-def test_table_default_sort_hw_descending(team):
-    assert names(stats.clients_table(7)) == ["Бекова Асель", "Касымова Дана", "Тулегенов Ержан"]
-
-
-def test_table_sort_by_every_column_and_reverse(team):
-    assert names(stats.clients_table(7, sort="name", desc=False)) == [
-        "Бекова Асель", "Касымова Дана", "Тулегенов Ержан"]
-    assert names(stats.clients_table(7, sort="name", desc=True))[0] == "Тулегенов Ержан"
-    assert names(stats.clients_table(7, sort="type", desc=True))[0] == "Касымова Дана"  # individual > group
-    assert names(stats.clients_table(7, sort="streak", desc=True))[0] == "Бекова Асель"
-    assert names(stats.clients_table(7, sort="trainings", desc=True))[0] == "Тулегенов Ержан"
-    assert names(stats.clients_table(7, sort="last", desc=False))[0] == "Тулегенов Ержан"
-    assert names(stats.clients_table(7, sort="hw", desc=False))[0] == "Тулегенов Ержан"
-
-
-def test_table_filters(team):
-    assert names(stats.clients_table(7, kind="group")) == ["Бекова Асель"]
-    assert names(stats.clients_table(7, kind="individual", sort="name", desc=False)) == [
-        "Касымова Дана", "Тулегенов Ержан"]
-    assert names(stats.clients_table(7, laggards=True, sort="name", desc=False)) == [
-        "Касымова Дана", "Тулегенов Ержан"]
-    assert names(stats.clients_table(7, q="касым")) == ["Касымова Дана"]
-    assert names(stats.clients_table(7, q="дана касымова")) == ["Касымова Дана"]
-    assert names(stats.clients_table(7, q="8 701 000 00 03")) == ["Тулегенов Ержан"]
-    assert stats.clients_table(7, q="нет такого") == []
-
-
-def test_table_new_client_without_data_is_not_laggard(make_client):
-    make_client()
-    assert stats.clients_table(30, laggards=True) == []
-
-
-def test_table_ignores_coach_and_inactive(team, coach_user, make_client):
-    ghost = make_client("+77010000009", first_name="Тень", last_name="Яя")
-    ghost.is_active = False
-    ghost.save()
-    assert len(stats.clients_table(30)) == 3
-
-
-def test_last_hw_label_forms():
-    assert stats.last_hw_label(None, TODAY) == "—"
-    assert stats.last_hw_label(TODAY, TODAY) == "сегодня"
-    assert stats.last_hw_label(day(1), TODAY) == "вчера"
-    assert stats.last_hw_label(day(3), TODAY) == "3 дня назад"
-    assert stats.last_hw_label(day(7), TODAY) == "7 дней назад"
-    assert stats.last_hw_label(day(21), TODAY) == "21 день назад"
 
 
 # ---------- плитки «Сегодня» ----------

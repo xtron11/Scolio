@@ -1,0 +1,27 @@
+{% extends "coach/base.html" %}
+{% load ui %}
+{% block title %}Новый клиент · Scolio{% endblock %}
+{% block topbar %}{% url 'coach_clients' as back %}{% include "components/back_header.html" with href=back label="Назад к клиентам" title="Новый клиент" %}{% endblock %}
+{% block content %}
+{# «Новый клиент» (доска K-add): поля, тип занятий, пароль сгенерирован и только для чтения + «Сгенерировать». #}
+<form class="kc-form" method="post" action="{% url 'coach_client_create' %}" novalidate>
+  {% csrf_token %}
+  {% include "coach/partials/client_fields.html" with phone_label="Телефон — он же логин" %}
+  <div class="kc-field">
+    <span class="kc-field__legend">Пароль</span>
+    <div class="kc-pass__row">
+      <label class="kc-pass__field"><span class="ct-search__label">Пароль</span>
+        <input class="kc-input kc-input--password" id="client-password" type="text" name="password" readonly autocomplete="off" spellcheck="false"
+               value="{{ form.password.value|default_if_none:'' }}"{% if form.password.errors %} aria-invalid="true"{% endif %}>
+      </label>
+      <button type="button" class="kc-gen kc-gen--tall" data-generate-password="client-password" data-alphabet="{{ password_alphabet }}">Сгенерировать</button>
+    </div>
+    {% for e in form.password.errors %}<span class="kc-field__error">{{ e }}</span>{% endfor %}
+    <span class="kc-field__hint">Клиент сможет сменить его в своих настройках</span>
+  </div>
+  <div class="kc-form__submit">
+    <button type="submit" class="ct-cta">Создать клиента</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>{% endblock %}

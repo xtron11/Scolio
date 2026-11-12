@@ -1,4 +1,4 @@
-/* Аккаунты: «Сгенерировать» пароль, «Скопировать» текст, автозагрузка аватара, страница «Сменить пароль» (чек-лист), глаз у пароля (вход, смена пароля). Делегирование — работает и для HTMX-фрагментов. */
+/* Аккаунты: «Сгенерировать» пароль, «Скопировать» текст (K-added: «✓ Скопировано»), «Поиск» у плиток клиентов, календарь карточки клиента, автозагрузка аватара, «Сменить пароль» (чек-лист), глаз у пароля. Делегирование — работает и для HTMX-фрагментов. */
 (function () {
   "use strict";
 
@@ -39,10 +39,44 @@
       var src = document.getElementById(copy.getAttribute("data-copy"));
       if (!src) return;
       copyText(src.textContent).then(
-        function () { window.showToast("Скопировано"); },
+        function () {
+          // «Скопировать текст» → «✓ Скопировано» (K-added); без подписи — тост
+          var done = copy.getAttribute("data-copied-label");
+          if (done) { copy.textContent = done; copy.classList.add("is-copied"); } else { window.showToast("Скопировано"); }
+        },
         function () { window.showToast("Не получилось скопировать — выделите текст вручную"); }
       );
+      return;
     }
+    // «Поиск» у плиток клиентов (K3-grid): показать/скрыть поле
+    var search = e.target.closest("[data-search-toggle]");
+    if (search) {
+      var form = document.getElementById(search.getAttribute("aria-controls"));
+      if (!form) return;
+      var open = form.hidden;
+      form.hidden = !open;
+      search.setAttribute("aria-expanded", String(open));
+      if (open) { var q = form.querySelector("input[type=search]"); if (q) q.focus(); }
+      return;
+    }
+    // календарь карточки клиента (K-profile): выбранный день и его подробности под календарём
+    var day = e.target.closest("[data-cal] [data-day-title]");
+    if (day) {
+      Array.prototype.forEach.call(day.parentNode.querySelectorAll("[data-day-title]"), function (el) {
+        el.setAttribute("aria-pressed", String(el === day));
+      });
+      var info = document.getElementById("day-info");
+      if (!info) return;
+      info.querySelector("[data-day-title-out]").textContent = day.getAttribute("data-day-title");
+      info.querySelector("[data-day-sub-out]").textContent = day.getAttribute("data-day-sub");
+      info.querySelector("[data-day-dot]").className = "kc-info__dot kc-info__dot--" + day.getAttribute("data-day-tone");
+    }
+  });
+
+  // шторка, пришедшая открытой с сервера («Записать» без HTMX)
+  document.addEventListener("DOMContentLoaded", function () {
+    var auto = document.querySelector(".sheet-backdrop[data-autoopen]");
+    if (auto && window.openSheet) window.openSheet(auto);
   });
 
   // Выбор файла аватара сразу отправляет форму

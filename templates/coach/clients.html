@@ -1,66 +1,38 @@
 {% extends "coach/base.html" %}
-{% load static ui %}
-{% block title %}Клиенты и статистика · Scolio{% endblock %}
+{% load ui %}
+{% block title %}Клиенты · Scolio{% endblock %}
 {% block content %}
-<div class="coach-head">
-  <div>
-    <h1 class="page-title page-title--lg">Клиенты и статистика</h1>
-    <p class="page-subtitle">{{ count_label }}</p>
+{# «Клиенты» (доска K3-grid): заголовок, «Поиск», «+», чипы порядка и типа, плитки. Контекст — stats.views.coach_clients. #}
+<div class="kc">
+  <div class="kc-head">
+    <h1 class="kc-head__title">Клиенты</h1>
+    <button type="button" class="ab-round" aria-label="Поиск" aria-controls="clients-search"
+            aria-expanded="{% if f.q %}true{% else %}false{% endif %}" data-search-toggle>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
+    <a href="{% url 'coach_client_create' %}" class="ab-round kc-head__add" aria-label="Добавить клиента">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </a>
   </div>
-  <button type="button" class="btn btn--primary btn--add" data-sheet-open="add-client">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    Добавить клиента
-  </button>
-</div>
 
-<form class="clients-filters" id="clients-filter" method="get" action="{% url 'coach_clients' %}"
-      hx-get="{% url 'coach_clients_table' %}" hx-trigger="change, input delay:300ms from:#clients-q, submit"
-      hx-target="#clients-table" hx-swap="innerHTML" hx-push-url="false">
-  <div class="segmented segmented--tabs" role="group" aria-label="Период">
-    {% for p in periods %}
-      <label class="segmented__item"><input type="radio" name="period" value="{{ p }}"{% if f.period == p %} checked{% endif %}>{{ p }} дней</label>
+  <form class="ct-search kc-search" id="clients-search" role="search" method="get" action="{% url 'coach_clients' %}"
+        hx-get="{% url 'coach_clients' %}" hx-target="#client-tiles" hx-swap="outerHTML"
+        hx-trigger="input changed delay:300ms from:#clients-q, submit"{% if not f.q %} hidden{% endif %}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <label class="ct-search__label" for="clients-q">Найти клиента</label>
+    <input class="ct-search__input" id="clients-q" type="search" name="q" value="{{ f.q }}" placeholder="Имя или телефон" autocomplete="off">
+    {% if f.order != "laggards" %}<input type="hidden" name="order" value="{{ f.order }}">{% endif %}
+    {% if f.kind %}<input type="hidden" name="kind" value="{{ f.kind }}">{% endif %}
+  </form>
+
+  <div class="kc-chips" role="group" aria-label="Порядок и тип">
+    {% for c in chips %}
+      <a class="kc-chip" href="{% url 'coach_clients' %}{% if c.query %}?{{ c.query }}{% endif %}" role="button"
+         aria-pressed="{% if c.pressed %}true{% else %}false{% endif %}">{{ c.label }}</a>
     {% endfor %}
   </div>
-  <div class="segmented segmented--tabs" role="group" aria-label="Фильтр по типу">
-    {% for value, label in kinds %}
-      <label class="segmented__item"><input type="radio" name="type" value="{{ value }}"{% if f.kind == value %} checked{% endif %}>{{ label }}</label>
-    {% endfor %}
-  </div>
-  <label class="chip chip--toggle"><input type="checkbox" name="low" value="1"{% if f.low %} checked{% endif %}>Только отстающие</label>
-  <label class="clients-search">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-    <input type="search" id="clients-q" name="q" value="{{ f.q }}" placeholder="Поиск по имени или телефону" aria-label="Поиск клиента" autocomplete="off">
-  </label>
-  <input type="hidden" name="sort" id="clients-sort" value="{{ f.sort }}">
-  <input type="hidden" name="dir" id="clients-dir" value="{{ dir }}">
-  <noscript><button type="submit" class="btn btn--outline">Показать</button></noscript>
-</form>
 
-<div class="card card--flush table-wrap" id="clients-table">
-  {% include "coach/partials/clients_table.html" %}
+  {% include "coach/partials/client_tiles.html" %}
 </div>
-<p class="tiny muted">ДЗ считается без дней тренировок · оранжевым отмечены те, кто сдаёт меньше половины · нажмите на заголовок колонки, чтобы отсортировать</p>
-
-{# Подтверждение смены типа занятий: текст и адрес подставляет stats.js #}
-<div class="sheet-backdrop" id="type-sheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="type-sheet-title">
-    <span class="sheet__handle" aria-hidden="true"></span>
-    <h2 class="sheet__title" id="type-sheet-title">Сменить тип занятий?</h2>
-    <div class="sheet__summary">
-      <span class="sheet__summary-label" data-type-name></span>
-      <span class="sheet__summary-value" data-type-change></span>
-    </div>
-    <p class="sheet__text">Уже сделанные записи на тренировки останутся как есть — изменятся только новые.</p>
-    <div class="sheet__actions">
-      <form method="post" action="" data-type-form hx-post="" hx-target="#clients-table" hx-swap="innerHTML" hx-include="#clients-filter">
-        {% csrf_token %}
-        <button type="submit" class="btn btn--lg btn--block btn--primary">Сменить тип</button>
-      </form>
-      <button type="button" class="btn btn--lg btn--block btn--ghost" data-sheet-close>Не менять</button>
-    </div>
-  </div>
-</div>
-
-{% include "components/sheet.html" with id="add-client" title="Новый клиент" body_template="coach/partials/client_form.html" cancel_label="Закрыть" %}
 {% endblock %}
-{% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script><script src="{% vstatic 'js/stats.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>{% endblock %}

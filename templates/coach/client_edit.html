@@ -1,54 +1,28 @@
 {% extends "coach/base.html" %}
-{% load static ui %}
-{% block title %}{{ client.full_name }} · Scolio{% endblock %}
+{% load ui %}
+{% block title %}Данные клиента · Scolio{% endblock %}
+{% block topbar %}{% url 'coach_client_card' client.pk as back %}{% include "components/back_header.html" with href=back label="Назад к карточке клиента" title="Данные клиента" %}{% endblock %}
 {% block content %}
-<div class="coach-head">
-  <div class="row">
-    <a href="{% url 'coach_clients' %}" class="icon-btn" aria-label="Назад">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-    </a>
-    <div>
-      <h1 class="page-title page-title--lg">{{ client.full_name }}</h1>
-      <p class="page-subtitle">{{ client.phone|phone }} · аккаунт создан {{ client.date_joined|date:"j E Y" }}</p>
+{# «Данные клиента» (доска K-edit): ФИО, телефон, тип с подсказкой, «Новый пароль» + «Сгенерировать» (пусто — не менять). #}
+<form class="kc-form" method="post" action="{% url 'coach_client_edit' client.pk %}" novalidate>
+  {% csrf_token %}
+  {% include "coach/partials/client_fields.html" with phone_label="Телефон (логин)" type_hint="Клиент видит и бронирует только окна своего типа" %}
+  <div class="kc-pass">
+    <span class="kc-pass__title" id="new-password-label">Новый пароль</span>
+    <div class="kc-pass__row">
+      <label class="kc-pass__field"><span class="ct-search__label">Новый пароль</span>
+        <input class="kc-input kc-input--white" id="new-password" type="text" name="new_password" autocomplete="off" spellcheck="false"
+               value="{{ form.new_password.value|default_if_none:'' }}"{% if form.new_password.errors %} aria-invalid="true"{% endif %}>
+      </label>
+      <button type="button" class="kc-gen" data-generate-password="new-password" data-alphabet="{{ password_alphabet }}">Сгенерировать</button>
     </div>
+    {% for e in form.new_password.errors %}<span class="kc-field__error">{{ e }}</span>{% endfor %}
+    <span class="kc-field__hint">Оставьте пустым, если пароль менять не нужно. После сохранения можно отправить логин и пароль в WhatsApp.</span>
   </div>
-</div>
-
-<div class="coach-grid">
-  <section class="card card--lg">
-    <form class="form" method="post" action="{% url 'coach_client_edit' client.pk %}" novalidate>
-      {% csrf_token %}
-      <h2 class="section-title">Данные клиента</h2>
-      {% include "coach/partials/client_fields.html" %}
-      <button type="submit" class="btn btn--primary btn--lg">Сохранить</button>
-    </form>
-  </section>
-
-  <section class="card card--lg stack" id="reset-password-box">
-    <h2 class="section-title">Пароль</h2>
-    <p class="small muted">Новый пароль создаётся автоматически. Старый перестанет работать — отправьте клиенту новый текст.</p>
-    <button type="button" class="btn btn--outline" data-sheet-open="reset-password">Сбросить пароль</button>
-  </section>
-</div>
-
-<div class="sheet-backdrop" id="reset-password" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
-    <span class="sheet__handle" aria-hidden="true"></span>
-    <h2 class="sheet__title" id="reset-password-title">Сбросить пароль?</h2>
-    <div class="sheet__body" id="reset-password-body">
-      <p class="sheet__text">{{ client.display_name }} больше не сможет войти со старым паролем.</p>
-      <div class="sheet__actions">
-        <form method="post" action="{% url 'coach_client_reset_password' client.pk %}"
-              hx-post="{% url 'coach_client_reset_password' client.pk %}" hx-target="#reset-password-body" hx-swap="innerHTML">
-          {% csrf_token %}
-          <button type="submit" class="btn btn--lg btn--block btn--primary">Сбросить пароль</button>
-        </form>
-      </div>
-    </div>
-    <div class="sheet__actions">
-      <button type="button" class="btn btn--lg btn--block btn--ghost" data-sheet-close>Закрыть</button>
-    </div>
+  <div class="kc-form__submit">
+    <button type="submit" class="ct-cta">Сохранить</button>
+    <span class="kc-form__note">{{ client.first_name }} получит уведомление, если сменится тип занятий</span>
   </div>
-</div>
+</form>
 {% endblock %}
 {% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>{% endblock %}

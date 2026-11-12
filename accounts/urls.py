@@ -20,6 +20,9 @@ urlpatterns = [
     path("coach/settings/notify/", views.coach_notify_settings, name="coach_notify_settings"),
     path("coach/clients/new/", views.coach_client_create, name="coach_client_create"),
     path("coach/clients/<int:pk>/", views.coach_client_edit, name="coach_client_edit"),
+    path("coach/clients/<int:pk>/card/", views.coach_client_card, name="coach_client_card"),
+    path("coach/clients/<int:pk>/book/", views.coach_client_book, name="coach_client_book"),
+    path("coach/clients/<int:pk>/added/", views.coach_client_added, name="coach_client_added"),
     path("coach/clients/<int:pk>/reset-password/", views.coach_client_reset_password,
          name="coach_client_reset_password"),
 ]
