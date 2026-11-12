@@ -311,3 +311,35 @@ def test_upload_pauses_offline_and_resumes_from_the_break(app, her, people, monk
     assert (Path(settings.MEDIA_ROOT) / hw.drive_file_id).read_bytes() == video
     # обрыв — ожидаемая часть сценария: «Failed to load resource» в консоли от прерванных кусков не ошибка сайта
     app.console.errors[:] = [e for e in app.console.errors if "ERR_INTERNET_DISCONNECTED" not in e]
+
+
+def test_empty_day_offers_nearest_free_day(app, her, people):
+    wed = date(2026, 11, 11)
+    free = make_slot(wed, 14)
+    page = her
+    app.go("/booking/")
+    expect(page.get_by_text("В этот день окон нет")).to_be_visible()
+    expect(page.get_by_text("Ближайшие свободные — в среду, 11 ноября")).to_be_visible()
+    page.get_by_role("link", name="Показать среду").click()
+    expect(page.locator(f'[data-pick-slot="{free.pk}"]')).to_be_visible()
+    expect(page.get_by_text("В этот день окон нет")).to_have_count(0)
+
+
+def test_progress_period_sheet_picks_range(app, her, people):
+    page = her
+    app.go("/progress/")
+    page.get_by_role("link", name="Выбрать период").click()
+    sheet = page.locator("#period-sheet")
+    expect(sheet.get_by_role("heading", name="Выбрать период")).to_be_visible()
+    expect(sheet.get_by_text("Данные есть с октября — с них вы в Scolio.")).to_be_visible()
+    expect(sheet.get_by_role("link", name="Показать октябрь — ноябрь")).to_be_visible()
+    expect(sheet.get_by_role("button", name="Сентябрь")).to_be_disabled()
+    expect(sheet.get_by_role("button", name="Декабрь")).to_be_disabled()
+    expect(sheet.get_by_role("button", name="Следующий год")).to_be_disabled()
+    sheet.get_by_role("button", name="Ноябрь").click()
+    expect(sheet.get_by_text("Теперь выберите последний месяц")).to_be_visible()
+    cta = sheet.get_by_role("link", name="Показать ноябрь")
+    cta.click()
+    expect(page.locator("#progress-view")).to_contain_text("Итого за ноябрь")
+    expect(page.locator("#period-sheet")).to_be_hidden()
+    assert "from=2026-11" in page.url and "to=2026-11" in page.url

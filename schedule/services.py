@@ -105,6 +105,27 @@ def client_slots(client, start: date, end: date) -> dict:
     return dict(result)
 
 
+BOOKING_WEEKS_AHEAD = 4  # горизонт записи клиентки: неделя Пн–Вс с сегодняшним днём и три следующие
+
+
+def booking_horizon_end() -> date:
+    """Последний день, на который клиентка может записаться (воскресенье 4-й недели)."""
+    today = timeutil.today()
+    return today - timedelta(days=today.weekday()) + timedelta(days=7 * BOOKING_WEEKS_AHEAD - 1)
+
+
+def nearest_free_day(client, after: date) -> date | None:
+    """Ближайший день после `after` со свободным окном типа клиента в горизонте записи; нет — None."""
+    start, end = after + timedelta(days=1), booking_horizon_end()
+    if start > end:
+        return None
+    by_day = client_slots(client, start, end)
+    for d in sorted(by_day):
+        if any(state == "free" for _, state in by_day[d]):
+            return d
+    return None
+
+
 # ---------- запись клиентом ----------
 
 def book(client, slot_id) -> Booking:

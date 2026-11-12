@@ -99,6 +99,9 @@
   --ab-amber-dark: #845508; /* T01: заголовок «Нет интернета» */
   --ab-amber-track: #F3DDB4; /* T01: дорожка прогресса на паузе */
   --ab-amber: #C79A3E; /* T01: заливка прогресса на паузе */
+  --ab-amber-light: #FDF1D6; /* T02: своё окно «Вы записаны», плашка «На пятницу вы уже записаны» */
+  --ab-amber-text: #6B5A2E; /* T02: пояснение на янтарной плашке */
+  --ab-disabled: #B7C1BD; /* T02: недоступные месяцы и стрелка года в шторке периода */
 }
 
 /* ---------- база ---------- */
@@ -1759,3 +1762,56 @@ body.sheet-open { overflow: hidden; }
 .shell-client .hw-alert__retry:focus-visible,
 .shell-client .hw-alert__cancel:focus-visible,
 .shell-client .hw-alert__pick:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }
+
+/* === T02: Запись (день с моей записью, день без окон), шторка «Выбрать период» === */
+.shell-client .bk-slots__note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ab-text-2); }
+.shell-client .bk-slot--mine { background: var(--ab-amber-light); border: 2px solid var(--ab-yellow); cursor: default; }
+.shell-client .bk-slot--mine .bk-slot__radio { accent-color: var(--ab-green); }
+.shell-client .booking-board--bar { padding-bottom: 96px; }
+.shell-client .unavail-bar {
+  position: fixed; z-index: 19; left: 12px; right: 12px; bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  max-width: 456px; margin: 0 auto; padding: 12px 12px 12px 18px; border-radius: 22px;
+  background: var(--ab-amber-light); color: var(--ab-ink); display: flex; align-items: center; gap: 12px;
+}
+.shell-client .unavail-bar__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.shell-client .unavail-bar__title { font-weight: 700; font-size: 15px; }
+.shell-client .unavail-bar__sub { font-size: 12px; color: var(--ab-amber-text); }
+.shell-client .unavail-bar__btn {
+  min-height: 48px; padding: 0 16px; border-radius: 16px; display: flex; align-items: center;
+  background: var(--ab-surface); color: var(--ab-ink); font-weight: 700; font-size: 14px; text-decoration: none;
+}
+.shell-client .bk-empty {
+  padding: 22px 16px; border: 1.5px dashed var(--ab-track); border-radius: 20px; text-align: center; color: var(--ab-muted);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.shell-client .bk-empty__title { font-weight: 700; font-size: 15px; color: var(--ab-ink); }
+.shell-client .bk-empty__text { font-size: 13px; line-height: 1.4; color: var(--ab-text-2); }
+.shell-client .bk-empty__btn {
+  min-height: var(--tap); padding: 0 16px; border-radius: 14px; display: flex; align-items: center;
+  background: var(--ab-green); color: var(--ab-surface); font-weight: 700; font-size: 14px; text-decoration: none;
+}
+.shell-client .period-sheet { border-radius: 30px 30px 0 0; padding: 12px 20px 26px; gap: 14px; }
+.shell-client .period-sheet .sheet__title { font-family: var(--ab-display); font-weight: 700; font-size: 20px; }
+.shell-client .period-sheet__hint { margin: -6px 0 0; font-size: 14px; color: var(--ab-text-2); }
+.shell-client .period-sheet__year { display: flex; align-items: center; justify-content: space-between; }
+.shell-client .period-sheet__year-num { font-family: var(--ab-display); font-weight: 500; font-size: 16px; }
+.shell-client .period-sheet__arrow {
+  width: 44px; height: 44px; border-radius: 22px; border: 0; cursor: pointer;
+  background: var(--ab-bg); color: var(--ab-ink); display: grid; place-items: center;
+}
+.shell-client .period-sheet__arrow:disabled { color: var(--ab-disabled); cursor: default; }
+.shell-client .period-sheet__months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.shell-client .period-sheet__month {
+  min-height: 48px; border: 0; border-radius: 14px; cursor: pointer; font: inherit; font-weight: 600; font-size: 14px;
+  background: var(--ab-bg); color: var(--ab-ink);
+}
+.shell-client .period-sheet__month.is-inside { background: var(--ab-green-light); color: var(--ab-green-dark); }
+.shell-client .period-sheet__month.is-edge { background: var(--ab-green); color: var(--ab-surface); font-weight: 700; }
+.shell-client .period-sheet__month:disabled { background: var(--ab-surface); color: var(--ab-disabled); cursor: default; }
+.shell-client .period-sheet__cta {
+  margin-top: 4px; min-height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  background: var(--ab-green); color: var(--ab-surface); font-weight: 700; font-size: 16px; text-decoration: none;
+}
+.shell-client .period-sheet__arrow:focus-visible,
+.shell-client .period-sheet__month:focus-visible,
+.shell-client .period-sheet__cta:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }

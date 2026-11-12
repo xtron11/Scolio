@@ -86,3 +86,8 @@
 - `accounts.forms.LOGIN_ERROR` = «Неверный телефон или пароль. Проверьте номер и попробуйте ещё раз.»; на входе — `#login-err.form-error` под паролем.
 - Карточка Домашек: `.hw-card[data-hw-state]` = `idle|checking|uploading|error|rejected|done|checked|training|unavailable` (JS дублирует `#hw-upload[data-state]`).
 - Докачка: `LocalStorage.receive_chunk` понимает запрос `Content-Range: bytes */N` (308 + `Range` / 201 `{id}`), как Диск.
+
+### 02 построил
+- `schedule.services.nearest_free_day(client, after: date) -> date | None`; `schedule.services.BOOKING_WEEKS_AHEAD = 4`, `booking_horizon_end() -> date` (горизонт записи клиентки; `views.WEEKS_AHEAD` берётся оттуда).
+- Доска записи: контекст `unavail` (`{title, sub}` | None), `empty_day` (`{nearest, iso, when, button}`); Прогресс: `period_first`, `period_last`, `period_default_from`, `period_hint`; шторка `#period-sheet` с `[data-period]`, `static/js/period.js`.
+- Классы `.unavail-bar*`, `.bk-empty*`, `.bk-slots__note`, `.period-sheet*`. Токены `--ab-amber-light` #FDF1D6, `--ab-amber-text` #6B5A2E, `--ab-disabled` #B7C1BD.

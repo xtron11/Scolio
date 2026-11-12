@@ -18,3 +18,5 @@
 
 {% include "stats/partials/progress_view.html" %}
 {% endblock %}
+{% block bottom %}{% include "stats/partials/period_sheet.html" %}{% endblock %}
+{% block scripts %}<script src="{% vstatic 'js/period.js' %}" defer></script>{% endblock %}

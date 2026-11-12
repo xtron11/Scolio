@@ -13,7 +13,7 @@ from accounts.views import client_profile
 from core import timeutil
 from core.htmx import hx_toast
 from notifications.services import log_action
-from schedule.dates import MONTHS_NOM, WEEKDAYS_SHORT, day_month, plural
+from schedule.dates import MONTHS_GEN, MONTHS_NOM, WEEKDAYS_SHORT, day_month, plural
 
 from . import services
 
@@ -131,8 +131,16 @@ def _progress_context(request, client) -> dict:
         period_start, period_end = this_month, today
         period_label = f"{MONTHS_NOM[this_month.month - 1]}, по сегодняшний день"
         from_value = to_value = ""
+    default_from = max(first, _shift_month(this_month, -2))
+    if joined_month == first:
+        period_hint = (f"Выберите первый и последний месяц. Данные есть с {MONTHS_GEN[first.month - 1]} — "
+                       "с них вы в Scolio.")
+    else:
+        period_hint = "Выберите первый и последний месяц. Показаны последние 12 месяцев."
     return {
         "range_mode": range_mode,
+        "period_first": _month_key(first), "period_last": _month_key(this_month),
+        "period_default_from": _month_key(default_from), "period_hint": period_hint,
         "current_month_label": MONTHS_NOM[this_month.month - 1],
         "month_options": options, "from_value": from_value, "to_value": to_value,
         "period_label": period_label,

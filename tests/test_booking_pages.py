@@ -87,7 +87,7 @@ def test_book_via_htmx_shows_toast_and_mine(logged, me):
     assert r.status_code == 200
     assert toast(r) == "Вы записаны: Чт, 12 ноября, 12:00. Напомним накануне."
     html = r.content.decode()
-    assert "Вы записаны" in html and "60 мин · ваша тренировка" in html
+    assert "Вы записаны" in html and "60 мин · ваша тренировка" not in html
     assert "Ваша ближайшая тренировка" in html and "Все записи (1)" in html
     assert "Четверг, 12 ноября" in html and "отменить можно до 23:59 11 ноября" in html
     assert Booking.objects.get(client=me).slot == s
@@ -98,7 +98,11 @@ def test_second_slot_same_day_blocked_with_hint(logged, me):
     services.book(me, a.pk)
     html = page(logged)
     assert "Недоступно" in html
-    assert "В этот день вы уже записаны на 12:00. На один день можно записаться только один раз." in html
+    assert "В один день можно записаться только на одну тренировку." in html
+    assert "На четверг вы уже записаны" in html
+    assert "Чтобы выбрать другое время, отмените запись на 12:00" in html
+    assert f'href="{reverse("client_bookings")}">Мои записи</a>' in html
+    assert 'data-pick-bar' in html  # плашка выбора остаётся скрытой — своя янтарная рядом
     r = logged.post(reverse("client_book", args=[b.pk]), **HX)
     assert Booking.objects.filter(client=me).count() == 1
     assert "только один раз" in toast(r)
@@ -154,7 +158,9 @@ def test_strip_marks_only_own_bookings_empty_day_and_weeks(logged, me):
     html = page(logged, day=MON)
     assert html.count("bk-day__dot") == 1 and 'aria-label="Вт 10, есть запись"' in html
     assert 'aria-label="Ср 11"' in html
-    assert "На этот день запись пока не открыта. Мы пришлём уведомление, как только инструктор её создаст." in html
+    assert "В этот день окон нет" in html
+    assert "Ближайшие свободные — в среду, 11 ноября" in html
+    assert "Показать среду" in html and "?day=2026-11-11" in html
     # листание: дальше 4 недель не уходит, в прошлое — тоже
     far = page(logged, day=date(2027, 1, 1))
     assert "Воскресенье, 6 декабря" in far  # последний день 4-й недели (Пн–Вс)
@@ -260,3 +266,24 @@ def test_templates_save_and_delete(coach, coach_user):
 def test_client_cannot_open_coach_slots(logged):
     assert logged.get(reverse("coach_create_slots")).status_code == 302
     assert logged.post(reverse("coach_template_create"), {"start": "09:00", "end": "12:00"}).status_code == 302
+
+
+def test_empty_day_without_any_free_window_has_no_button(logged):
+    html = page(logged, day=MON)
+    assert "В этот день окон нет" in html and "Свободных окон пока нет" in html
+    assert "Показать" not in html
+
+
+def test_unavail_bar_for_today_booking_says_cannot_cancel(logged, me, clock):
+    s = slot(d=MON, start=time(15), end=time(16))
+    services.book(me, s.pk)
+    html = page(logged, day=MON)
+    assert "На сегодня вы уже записаны" in html
+    assert "Тренировка сегодня — отменить её уже нельзя" in html
+    assert "отмените запись на" not in html
+
+
+def test_unavail_bar_absent_without_own_booking(logged):
+    slot()
+    html = page(logged)
+    assert "вы уже записаны" not in html and "В один день можно" not in html

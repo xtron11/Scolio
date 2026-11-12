@@ -44,7 +44,7 @@ def _parse_time(raw):
 
 # ---------- клиент: «Запись», «Вся неделя», «Мои записи» ----------
 
-WEEKS_AHEAD = 4  # неделя Пн–Вс: текущая и три следующие
+WEEKS_AHEAD = services.BOOKING_WEEKS_AHEAD  # неделя Пн–Вс: текущая и три следующие
 SOURCES = ("booking", "week", "mine", "home")
 HOME_WINDOWS = 8
 HOME_DAYS = 7
@@ -118,6 +118,29 @@ def _upcoming_item(booking, source, day=None):
     }
 
 
+ONE_PER_DAY_NOTE = "В один день можно записаться только на одну тренировку."
+
+
+def _unavail_bar(mine, day, today):
+    """Янтарная плашка вместо «Записаться», когда на выбранный день уже есть своя запись."""
+    when = "сегодня" if day == today else dates.weekday_acc(day).split(" ", 1)[1]
+    if day == today:
+        sub = "Тренировка сегодня — отменить её уже нельзя"
+    else:
+        sub = f"Чтобы выбрать другое время, отмените запись на {dates.hm(mine.start_time)}"
+    return {"title": f"На {when} вы уже записаны", "sub": sub}
+
+
+def _empty_day(client, day):
+    """День без окон: ближайший день со свободным окном (или None — свободных нет вовсе)."""
+    nearest = services.nearest_free_day(client, day)
+    if nearest is None:
+        return {"nearest": None}
+    return {"nearest": nearest, "iso": nearest.isoformat(),
+            "when": f"{dates.weekday_acc(nearest)}, {dates.day_month(nearest)}",
+            "button": f"Показать {dates.weekday_acc(nearest).split(' ', 1)[1]}"}
+
+
 def _board_context(client, raw_day):
     today = timeutil.today()
     first_monday = _monday(today)
@@ -148,7 +171,7 @@ def _board_context(client, raw_day):
         item = {
             "slot": slot, "state": state, "range": dates.time_range(slot.start_time, slot.end_time),
             "minutes": minutes,
-            "sub": f"{minutes} мин · ваша тренировка" if state == "mine" else f"{minutes} мин",
+            "sub": "Вы записаны" if state == "mine" else f"{minutes} мин",
         }
         if state == "free":
             item["pick_title"], item["pick_sub"] = _pick_texts(slot, today)
@@ -164,8 +187,9 @@ def _board_context(client, raw_day):
         "prev_day": (start - timedelta(days=7)).isoformat() if week > 0 else "",
         "next_day": (start + timedelta(days=7)).isoformat() if week < WEEKS_AHEAD - 1 else "",
         "day": day, "day_title": dates.day_full(day), "slots": slots,
-        "day_note": (f"В этот день вы уже записаны на {dates.hm(mine.start_time)}. "
-                     "На один день можно записаться только один раз.") if mine else "",
+        "day_note": ONE_PER_DAY_NOTE if mine else "",
+        "unavail": _unavail_bar(mine, day, today) if mine else None,
+        "empty_day": None if slots else _empty_day(client, day),
         "next_booking": upcoming[0] if upcoming else None, "upcoming_count": len(upcoming),
     }
 

@@ -1,5 +1,5 @@
 {# «Запись» клиентки: заголовок, неделя Пн–Вс, окна дня, ближайшая тренировка. HTMX меняет блок целиком. #}
-<div id="booking-board" class="booking-board" hx-target="#booking-board" hx-swap="outerHTML">
+<div id="booking-board" class="booking-board{% if unavail %} booking-board--bar{% endif %}" hx-target="#booking-board" hx-swap="outerHTML">
   {% url 'client_booking' as booking_url %}
   <div class="bk-head">
     <h1 class="bk-head__title">Запись</h1>
@@ -36,7 +36,7 @@
 
     <div class="bk-slots">
       <h2 class="bk-slots__title">{{ day_title }}</h2>
-      {% if day_note %}<p class="hint-box">{{ day_note }}</p>{% endif %}
+      {% if day_note %}<p class="bk-slots__note">{{ day_note }}</p>{% endif %}
       {% for s in slots %}
         {% if s.state == "free" %}
           <label class="bk-slot" data-pick-slot="{{ s.slot.pk }}" data-pick-title="{{ s.pick_title }}" data-pick-sub="{{ s.pick_sub }}">
@@ -47,13 +47,13 @@
             </span>
           </label>
         {% elif s.state == "mine" %}
-          <div class="bk-slot bk-slot--mine">
+          <label class="bk-slot bk-slot--mine">
+            <input class="bk-slot__radio" type="radio" checked disabled aria-hidden="true" tabindex="-1">
             <span class="bk-slot__body">
               <span class="bk-slot__time">{{ s.range }}</span>
               <span class="bk-slot__sub">{{ s.sub }}</span>
             </span>
-            <span class="bk-slot__badge">Вы записаны</span>
-          </div>
+          </label>
         {% else %}
           <div class="bk-slot bk-slot--busy" aria-disabled="true">
             <input class="bk-slot__radio" type="radio" disabled aria-hidden="true" tabindex="-1">
@@ -64,7 +64,16 @@
           </div>
         {% endif %}
       {% empty %}
-        <div class="empty">На этот день запись пока не открыта. Мы пришлём уведомление, как только инструктор её создаст.</div>
+        <div class="bk-empty">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4 M10 14l4 4 M14 14l-4 4"/></svg>
+          <span class="bk-empty__title">В этот день окон нет</span>
+          {% if empty_day.nearest %}
+            <span class="bk-empty__text">Ближайшие свободные — {{ empty_day.when }}</span>
+            <a class="bk-empty__btn" href="{{ booking_url }}?day={{ empty_day.iso }}" hx-get="{{ booking_url }}?day={{ empty_day.iso }}">{{ empty_day.button }}</a>
+          {% else %}
+            <span class="bk-empty__text">Свободных окон пока нет</span>
+          {% endif %}
+        </div>
       {% endfor %}
     </div>
   </div>
@@ -88,5 +97,14 @@
   {% endif %}{% endfor %}
   {% if next_booking.can_cancel %}
     {% include "components/sheet.html" with id=next_booking.sheet_id title="Отменить запись?" summary_label=next_booking.day_full summary_value=next_booking.range text="Время освободится для других клиентов. В этот день нужно будет прислать домашку." action=next_booking.action confirm_label="Да, отменить" cancel_label="Не отменять" danger=True hx=True hx_target="#booking-board" %}
+  {% endif %}
+  {% if unavail %}
+  <div class="unavail-bar" role="status">
+    <div class="unavail-bar__text">
+      <span class="unavail-bar__title">{{ unavail.title }}</span>
+      <span class="unavail-bar__sub">{{ unavail.sub }}</span>
+    </div>
+    <a class="unavail-bar__btn" href="{% url 'client_bookings' %}">Мои записи</a>
+  </div>
   {% endif %}
 </div>
