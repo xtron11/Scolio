@@ -1,6 +1,6 @@
 """Как показывать уведомления: заголовок, иконка, тон и подпись ссылки по виду; относительное время."""
 import re
-from datetime import timedelta
+from datetime import date, timedelta
 
 from core import timeutil
 
@@ -64,11 +64,44 @@ COACH_KIND_DISPLAY = {
     K.MORNING_SUMMARY: ("sun", "summary", "Расписание"),
     K.COACH_ACTION: ("pencil", "mine", ""),
 }
-_HW_UPLOADED = re.compile(r"^(загрузил\w*) ДЗ \((\d+:\d\d)\)$")
-_HW_REPLACED = re.compile(r"^(заменил\w*) видео ДЗ \((\d+:\d\d)\)$")
+_HW_UPLOADED = re.compile(r"^(загрузил\w*) ДЗ(?: за (.+?))? \((\d+:\d\d)\)$")
+_HW_REPLACED = re.compile(r"^(заменил\w*) видео ДЗ(?: за (.+?))? \((\d+:\d\d)\)$")
 _HW_DELETED = re.compile(r"^(удалил\w*) ДЗ за (.+)$")
 _BOOKED = re.compile(r"^(записал\w*) на (.+)$")
 _CANCELLED = re.compile(r"^(отменил\w*) запись на (.+)$")
+
+
+_WEEKDAY_ACC = ["понедельник", "вторник", "среду", "четверг", "пятницу", "субботу", "воскресенье"]
+_DAY_MONTH = re.compile(r"^(\d{1,2}) (\w+)$")
+
+
+def _relative_day(label, created, today) -> str:
+    """Абсолютный день из текста («12 ноября») → «сегодня» / «вчера» / «воскресенье» / «7 ноября» относительно дня показа."""
+    m = _DAY_MONTH.match(label)
+    if not m or m[2] not in MONTHS_GEN:
+        return label
+    try:
+        day = date(created.year, MONTHS_GEN.index(m[2]) + 1, int(m[1]))
+    except ValueError:
+        return label
+    if day > created:  # ДЗ за декабрь, загруженное в январе
+        day = day.replace(year=day.year - 1)
+    delta = (today - day).days
+    if delta == 0:
+        return "сегодня"
+    if delta == 1:
+        return "вчера"
+    if 1 < delta < 7:
+        return _WEEKDAY_ACC[day.weekday()]
+    return label
+
+
+def _video_line(day, duration, n) -> str:
+    """«Видео за воскресенье, 3:05.»; у старых строк без дня — «Видео, 3:05.»."""
+    if not day:
+        return f"Видео, {duration}."
+    created = n.created_at.astimezone(timeutil.now_local().tzinfo).date()
+    return f"Видео за {_relative_day(day, created, timeutil.now_local().date())}, {duration}."
 
 
 def _upper_first(text: str) -> str:
@@ -85,9 +118,9 @@ def _coach_sentence(n) -> tuple[str, str]:
     who = (n.actor or "").split(" ")[0]
     if n.kind == K.HW_UPLOADED:
         if m := _HW_UPLOADED.match(text):
-            return f"{who} {m[1]} домашку", f"Видео, {m[2]}."
+            return f"{who} {m[1]} домашку", _video_line(m[2], m[3], n)
         if m := _HW_REPLACED.match(text):
-            return f"{who} {m[1]} видео", f"Видео, {m[2]}."
+            return f"{who} {m[1]} видео", _video_line(m[2], m[3], n)
         if m := _HW_DELETED.match(text):
             return f"{who} {m[1]} домашку", f"За {m[2]}."
     elif n.kind == K.CLIENT_BOOKED and (m := _BOOKED.match(text)):

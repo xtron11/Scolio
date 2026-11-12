@@ -62,14 +62,27 @@ def day(make_client):
 
 
 def test_morning_text_lists_trainings_and_queue(day):
-    assert reminders.morning_text(MON) == (
-        "Сегодня 2 тренировки: 12:00 Айгерим Сапарова, 13:00 Дана Касымова, Мария Лим · ДЗ ждут проверки: 2")
+    # 3 человека: 12:00 (одна), 13:00 (две в группе); сданные/чужие дни и отменённые записи не считаются
+    assert reminders.morning_text(MON) == "Сегодня придут 3 человека: 12:00, 13:00 (группа)."
+
+
+def test_morning_text_pluralization_and_single(db, make_client):
+    from schedule.models import Slot
+    one = make_client(phone="+77010001001", first_name="Ая", last_name="Ли")
+    s = Slot.objects.create(date=TUE, start_time=time(9), end_time=time(10))
+    Booking.objects.create(client=one, slot=s, date=TUE)
+    assert reminders.morning_text(TUE) == "Сегодня придёт 1 человек: 09:00."
+    for i in range(4):
+        c = make_client(phone=f"+7701000200{i}", first_name="Б", last_name=f"Ф{i}")
+        sl = Slot.objects.create(date=TUE, start_time=time(11 + i), end_time=time(12 + i))
+        Booking.objects.create(client=c, slot=sl, date=TUE)
+    assert reminders.morning_text(TUE) == "Сегодня придут 5 человек: 09:00, 11:00, 12:00, 13:00, 14:00."
 
 
 def test_morning_text_without_trainings(db, make_client):
     c = make_client()
     Homework.objects.create(client=c, date=date(2026, 11, 8), drive_file_id="f")
-    assert reminders.morning_text(TUE) == "Сегодня тренировок нет · ДЗ ждут проверки: 1"
+    assert reminders.morning_text(TUE) == "Сегодня тренировок нет."
 
 
 def test_morning_summary_at_default_9_once_per_day(day, coach_user, clock, sent):
@@ -82,7 +95,7 @@ def test_morning_summary_at_default_9_once_per_day(day, coach_user, clock, sent)
     clock(MON, time(13, 0))
     reminders.run(timeutil.now_local())
     [s] = summaries(coach_user)
-    assert s.text.startswith("Сегодня 2 тренировки") and s.read_at is None
+    assert s.text.startswith("Сегодня придут 3 человека") and s.read_at is None
     assert sent == []  # Telegram не подключён
     clock(TUE, time(9, 0))
     assert reminders.run(timeutil.now_local())["morning"] == 1
@@ -108,7 +121,7 @@ def test_morning_summary_chosen_time_and_telegram(day, coach_user, clock, sent):
     assert reminders.run(timeutil.now_local())["morning"] == 0
     clock(MON, time(10, 5))
     assert reminders.run(timeutil.now_local())["morning"] == 1
-    assert len(sent) == 1 and sent[0][0] == 777 and "Сегодня 2 тренировки" in sent[0][1]
+    assert len(sent) == 1 and sent[0][0] == 777 and "Сегодня придут 3 человека" in sent[0][1]
 
 
 def test_morning_summary_without_coach(day, clock):

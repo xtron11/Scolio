@@ -191,15 +191,15 @@ def no_storage(monkeypatch):
     monkeypatch.setattr(storage_mod, "storage_for", lambda name: None)
 
 
-def test_upload_and_replace_notify_coach(coach_user, client_user, sent, no_storage):
+def test_upload_and_replace_notify_coach(coach_user, client_user, sent, no_storage, clock):
     hw = hw_services.save_homework(client_user, MON, "file-1", 192, "local")
     n = Notification.objects.get(user=coach_user)
     assert n.kind == K.HW_UPLOADED and n.actor == "Айгерим Сапарова" and n.read_at is None
-    assert n.text == "загрузила ДЗ (3:12)"
+    assert n.text == "загрузила ДЗ за 9 ноября (3:12)"
     assert n.link == reverse("coach_review") + f"?hw={hw.pk}"
     hw_services.save_homework(client_user, MON, "file-2", 238, "local")
     last = Notification.objects.filter(user=coach_user).order_by("-id").first()
-    assert last.text == "заменила видео ДЗ (3:58)" and last.link == reverse("coach_review") + f"?hw={hw.pk}"
+    assert last.text == "заменила видео ДЗ за 9 ноября (3:58)" and last.link == reverse("coach_review") + f"?hw={hw.pk}"
 
 
 def test_upload_link_opens_this_homework(client, coach_user, client_user, make_client, sent, no_storage):

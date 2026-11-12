@@ -34,6 +34,20 @@ def make(user, kind, text, actor="", d=MON, t=time(13, 8), link="", read=False):
 
 # ---------- coach_row: строка ленты по доске CN-notifications ----------
 
+def test_row_hw_day_is_relative_to_display_day(coach_user, monkeypatch):
+    """Текст хранит абсолютный день; «сегодня»/«вчера» считается при показе, а не при создании."""
+    n = make(coach_user, K.HW_UPLOADED, "загрузил ДЗ за 12 ноября (3:12)", "Тимур Нургалиев", d=date(2026, 11, 12))
+    for shown, line in ((date(2026, 11, 12), "Видео за сегодня, 3:12."), (date(2026, 11, 13), "Видео за вчера, 3:12."),
+                        (date(2026, 11, 16), "Видео за четверг, 3:12."), (date(2026, 11, 25), "Видео за 12 ноября, 3:12.")):
+        monkeypatch.setattr(timeutil, "now_local", lambda shown=shown: timeutil.local_dt(shown, time(15, 0)))
+        row = display.coach_row(n)
+        assert row["title"] == "Тимур загрузил домашку" and row["text"] == line
+    r = make(coach_user, K.HW_UPLOADED, "заменил видео ДЗ за 12 ноября (3:12)", "Тимур Нургалиев", d=date(2026, 11, 12))
+    monkeypatch.setattr(timeutil, "now_local", lambda: timeutil.local_dt(date(2026, 11, 12), time(15, 0)))
+    assert display.coach_row(r)["title"] == "Тимур заменил видео"
+    assert display.coach_row(r)["text"] == "Видео за сегодня, 3:12."
+
+
 def test_row_hw_uploaded(coach_user):
     n = make(coach_user, K.HW_UPLOADED, "загрузил ДЗ (3:12)", "Тимур Нургалиев", link="/coach/review/?hw=1")
     row = display.coach_row(n)

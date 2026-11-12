@@ -117,8 +117,25 @@ def test_seed_coach_feed_in_real_notify_coach_format(capsys):
     hw_rows = [r for r in rows if r["n"].kind == "hw_uploaded"]
     assert hw_rows
     for r in hw_rows:
-        assert re.fullmatch(r"Видео, \d+:\d\d\.", r["text"]), r["text"]
+        assert re.fullmatch(r"Видео за (сегодня|[а-я]+|\d+ [а-я]+), \d+:\d\d\.", r["text"]), r["text"]
         m = re.fullmatch(r"/coach/review/\?hw=(\d+)", r["n"].link)
         assert m and Homework.objects.filter(pk=int(m[1]), client__phone__isnull=False).exists(), r["n"].link
     booking_rows = [r for r in rows if r["n"].kind in ("client_booked", "client_cancelled")]
     assert booking_rows and all(re.search(r" на \w\w, \d+ \w+, \d\d:\d\d", r["n"].text) for r in booking_rows)
+
+
+@pytest.mark.django_db
+def test_seed_notification_texts_are_real_code_texts(capsys):
+    """Демо-уведомления написаны текстами настоящего кода и досок: сводка, напоминание, «Открыта запись на …»."""
+    import re
+    _seed(capsys)
+    coach = User.objects.get(phone=COACH_PHONE)
+    summary = Notification.objects.get(user=coach, kind="morning_summary").text
+    assert re.fullmatch(r"Сегодня (придут|придёт) \d+ человек(а)?: .+\.|Сегодня тренировок нет\.", summary), summary
+    assert "ДЗ ждут проверки" not in summary
+    client = User.objects.get(phone=CLIENT_PHONE)
+    mine = {n.kind: n.text for n in Notification.objects.filter(user=client)}
+    assert re.fullmatch(r"Открыта запись на .+\.", mine["slots_opened"]), mine["slots_opened"]
+    assert re.fullmatch(r"[А-Яа-я]+, пришлите|.*напоминаю: пришлите видео домашки за сегодня до 23:59\.", mine["hw_reminder"]), mine["hw_reminder"]
+    assert mine["cancelled_by_coach"].endswith("отменена — пришлите ДЗ за этот день")
+    assert mine["booked"].startswith("Инструктор записал вас на ")

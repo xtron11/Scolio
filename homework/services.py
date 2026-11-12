@@ -77,10 +77,11 @@ def save_homework(client, date, file_id, duration_sec, storage_name) -> Homework
         hw.save()
     if old and old[1] and old != (storage_name, file_id):
         _delete_file_on_commit(*old)
+    day_label = day_month(date)  # абсолютный день ДЗ; «сегодня»/«вчера» считает display при показе
     if old is None:
-        text = f"{verb(client, 'загрузил', 'загрузила')} ДЗ ({duration_mss(duration_sec)})"
+        text = f"{verb(client, 'загрузил', 'загрузила')} ДЗ за {day_label} ({duration_mss(duration_sec)})"
     else:
-        text = f"{verb(client, 'заменил', 'заменила')} видео ДЗ ({duration_mss(duration_sec)})"
+        text = f"{verb(client, 'заменил', 'заменила')} видео ДЗ за {day_label} ({duration_mss(duration_sec)})"
     notify_coach(Notification.Kind.HW_UPLOADED, client, text, link=f"{reverse('coach_review')}?hw={hw.pk}")
     return hw
 

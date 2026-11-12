@@ -4,7 +4,7 @@ from datetime import datetime, time, timedelta
 
 from django.urls import reverse
 
-from accounts.models import User
+from accounts.models import LessonType, User
 from accounts.services import coach_settings, get_coach
 from core import timeutil
 from homework.models import Homework
@@ -106,20 +106,19 @@ def _run_lessons(now) -> int:
 # ---------- утренняя сводка инструктора ----------
 
 def morning_text(today) -> str:
-    """«Сегодня 2 тренировки: 12:00 Айгерим Сапарова, 13:00 Дана Касымова, Мария Лим · ДЗ ждут проверки: 7».
-    Тренировка — окно с активными записями; люди группы — через запятую после времени окна."""
+    """«Сегодня придут 5 человек: 12:00, 13:00 (группа), 15:00, 16:00.» (доска CN-notifications);
+    без записей — «Сегодня тренировок нет.». Окно — по времени начала, групповое помечено."""
     bookings = (Booking.objects.filter(date=today, status=Booking.Status.ACTIVE)
-                .select_related("slot", "client").order_by("slot__start_time", "created_at", "pk"))
-    by_slot = {}
+                .select_related("slot").order_by("slot__start_time", "pk"))
+    people = len(bookings)
+    if not people:
+        return "Сегодня тренировок нет."
+    slots = {}
     for b in bookings:
-        by_slot.setdefault(b.slot_id, (b.slot, []))[1].append(b.client.display_name)
-    pending = Homework.objects.filter(status=Homework.Status.PENDING).count()
-    queue = f"ДЗ ждут проверки: {pending}"
-    if not by_slot:
-        return f"Сегодня тренировок нет · {queue}"
-    n = len(by_slot)
-    parts = [f"{dates.hm(slot.start_time)} {', '.join(names)}" for slot, names in by_slot.values()]
-    return f"Сегодня {n} {dates.plural(n, 'тренировка', 'тренировки', 'тренировок')}: {', '.join(parts)} · {queue}"
+        slots[b.slot_id] = b.slot
+    times = [dates.hm(s.start_time) + (" (группа)" if s.kind == LessonType.GROUP else "") for s in slots.values()]
+    verb_ = "придёт" if people % 10 == 1 and people % 100 != 11 else "придут"
+    return f"Сегодня {verb_} {people} {dates.plural(people, 'человек', 'человека', 'человек')}: {', '.join(times)}."
 
 
 def _morning_time(raw):

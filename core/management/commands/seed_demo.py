@@ -1,5 +1,6 @@
 """python manage.py seed_demo [--reset] — демо-данные для проверки всех экранов (инструктор, 6 клиентов, окна, ДЗ, уведомления)."""
 import random
+from types import SimpleNamespace
 from datetime import time, timedelta
 
 from django.db import transaction
@@ -12,12 +13,13 @@ from core import timeutil
 from core.grammar import verb
 from core.phone import format_phone
 from homework.models import Homework
+from bot.reminders import hw_reminder_text, morning_text
 from homework.services import checked_text, duration_mss
 from homework.storage import LocalStorage
 from notifications.models import Notification
-from schedule.dates import dates_list, hm, slot_when
+from schedule.dates import dates_span, day_month, hm, slot_when
 from schedule.models import Booking, Slot, TimeTemplate
-from schedule.services import capacity_for
+from schedule.services import capacity_for, moved_text
 
 K = Notification.Kind
 
@@ -202,24 +204,35 @@ class Command(BaseCommand):
             Notification.objects.create(user=user, kind=kind, text=text, link=link, created_at=at,
                                         read_at=at + timedelta(hours=1) if read else None)
 
-        upcoming = Booking.objects.filter(client=first, status=Booking.Status.ACTIVE, date__gt=today).first()
-        when = dates_list([upcoming.date]) if upcoming else "ближайшие дни"
-        add(first, K.SLOTS_OPENED, f"Открыта запись на {dates_list([today + timedelta(days=3)])}", "/booking/",
-            timedelta(days=6), True)
-        add(first, K.BOOKED, f"Инструктор записал вас на {when}", "/booking/", timedelta(days=5), True)
-        add(first, K.MOVED, f"Тренировка перенесена на {when}", "/booking/", timedelta(days=3), True)
-        add(first, K.CANCELLED_BY_COACH, "Тренировка отменена, загрузите видео ДЗ за этот день", "/homework/",
-            timedelta(days=2), False)
-        add(first, K.REMOVED, f"Вас убрали с тренировки {when}", "/booking/", timedelta(days=1, hours=3), False)
-        add(first, K.LESSON_REMINDER, "Завтра тренировка — не забудьте", "/booking/", timedelta(hours=20), False)
-        add(first, K.HW_REMINDER, "Не забудьте загрузить видео ДЗ за сегодня", "/homework/",
+        upcoming = Booking.objects.filter(client=first, status=Booking.Status.ACTIVE, date__gt=today
+                                          ).select_related("slot").first()
+        when = slot_when(upcoming.slot) if upcoming else "ближайшие дни"
+        # Тексты — те же, что пишет настоящий код (schedule.services, bot.reminders), по доске AB-notifications.
+        add(first, K.SLOTS_OPENED, f"Открыта запись на {dates_span([today + timedelta(days=3)])}.",
+            reverse("client_booking"), timedelta(days=6), True)
+        add(first, K.BOOKED, f"Инструктор записал вас на {when}", reverse("client_bookings"),
+            timedelta(days=5), True)
+        if upcoming:
+            earlier = SimpleNamespace(date=upcoming.slot.date,
+                                      start_time=time(max(upcoming.slot.start_time.hour - 2, 8), 0))
+            moved = moved_text(earlier, upcoming.slot)
+        else:
+            moved = "Тренировка перенесена."
+        add(first, K.MOVED, moved, reverse("client_bookings"), timedelta(days=3), True)
+        add(first, K.CANCELLED_BY_COACH, f"Тренировка {when} отменена — пришлите ДЗ за этот день",
+            reverse("client_homework"), timedelta(days=2), False)
+        add(first, K.REMOVED, f"Вас убрали с тренировки {when}", reverse("client_bookings"),
+            timedelta(days=1, hours=3), False)
+        add(first, K.LESSON_REMINDER,
+            f"Завтра тренировка в {hm(upcoming.slot.start_time)}" if upcoming else "Завтра тренировка",
+            reverse("client_bookings"), timedelta(hours=20), False)
+        add(first, K.HW_REMINDER, hw_reminder_text(first), reverse("client_homework"),
             timedelta(minutes=40), False)
         self._coach_feed(coach, clients, now, today)
         for user, *_ in clients[1:]:
-            add(user, K.SLOTS_OPENED, f"Открыта запись на {dates_list([today + timedelta(days=2)])}", "/booking/",
-                timedelta(days=2), True)
-            add(user, K.HW_REMINDER, "Не забудьте загрузить видео ДЗ за сегодня", "/homework/",
-                timedelta(hours=2), False)
+            add(user, K.SLOTS_OPENED, f"Открыта запись на {dates_span([today + timedelta(days=2)])}.",
+                reverse("client_booking"), timedelta(days=2), True)
+            add(user, K.HW_REMINDER, hw_reminder_text(user), reverse("client_homework"), timedelta(hours=2), False)
 
     def _coach_feed(self, coach, clients, now, today):
         """Лента инструктора: события клиентов, её действия («Мои действия»), утренняя сводка."""
@@ -234,13 +247,14 @@ class Command(BaseCommand):
         def hw_text(user):  # как homework.services.submit_homework → notify_coach
             mine = Homework.objects.filter(client=user).order_by("-date")
             hw = mine.filter(status=Homework.Status.PENDING).first() or mine.first()
-            return (f"{verb(user, 'загрузил', 'загрузила')} ДЗ ({duration_mss(hw.duration_sec)})",
+            return (f"{verb(user, 'загрузил', 'загрузила')} ДЗ за {day_month(hw.date)} "
+                    f"({duration_mss(hw.duration_sec)})",
                     f"{reverse('coach_review')}?hw={hw.pk}")
 
         def day_link(d):
             return f"{reverse('coach_today')}?day={d.isoformat()}"
 
-        add(K.MORNING_SUMMARY, "", "Сегодня окна и ДЗ на проверку — загляните в «Сегодня»", "/coach/",
+        add(K.MORNING_SUMMARY, "", morning_text(today), f"{reverse('coach_today')}?day={today.isoformat()}",
             timedelta(hours=1), False)
         booked = (Booking.objects.filter(client=users[3], status=Booking.Status.ACTIVE, date__gte=today)
                   .select_related("slot").order_by("date").first())
