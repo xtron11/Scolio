@@ -10,12 +10,12 @@ def test_coach_settings_page_skeleton(client, coach_user, settings):
     resp = client.get(reverse("coach_settings_page"))
     html = resp.content.decode()
     assert resp.status_code == 200
-    assert '<h1 class="page-title page-title--lg">Настройки</h1>' in html
+    assert '<h1 class="set-title">Настройки</h1>' in html
     assert ">Google Диск<" in html
     assert f'href="{reverse("drive_connect")}"' in html and "Подключить Google Диск" in html
     assert "Выйти из аккаунта" in html and 'data-sheet-open="logout-sheet"' in html
     assert f'action="{reverse("logout")}"' in html
-    assert ">Пароль<" in html and "Сменить пароль" in html  # таск 04 добавил профиль, пароль, уведомления
+    assert "Сменить пароль" in html and f'href="{reverse("coach_password")}"' in html  # T08: пароль — отдельный экран
 
 
 def test_coach_settings_drive_connected(client, coach_user, monkeypatch):

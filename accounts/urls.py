@@ -14,6 +14,7 @@ urlpatterns = [
     path("settings/password/", views.client_password, name="client_password"),
     path("coach/settings/", views.coach_settings_page, name="coach_settings_page"),
     path("coach/settings/profile/", views.coach_profile_save, name="coach_profile_save"),
+    path("coach/settings/profile/edit/", views.coach_profile_edit, name="coach_profile_edit"),
     path("coach/settings/avatar/", views.coach_avatar, name="coach_avatar"),
     path("coach/settings/avatar/delete/", views.coach_avatar_delete, name="coach_avatar_delete"),
     path("coach/settings/password/", views.coach_password, name="coach_password"),

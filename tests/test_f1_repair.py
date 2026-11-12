@@ -171,7 +171,7 @@ def test_coach_telegram_buttons_outside_toggle_form(coach, coach_user, bot, link
         cs = coach_settings(coach_user)
         cs.telegram_chat_id = 1
         cs.save()
-    label, url = ("Отключить Telegram", "telegram_unlink") if linked else ("Подключить Telegram", "telegram_link")
+    label, url = ("Отключить", "telegram_unlink") if linked else ("Подключить", "telegram_link")
     html = coach.get(reverse("coach_settings_page")).content.decode()
     for b in telegram_buttons(html, label):
         assert b["forms"] == [reverse(url)] and not b["formaction"]

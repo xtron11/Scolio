@@ -159,13 +159,13 @@ def test_clock_dialog_client_texts(logged):
     assert 'name="remind_custom"' in dialog and 'hx-target="#remind-times"' in dialog
 
 
-def test_clock_dialog_coach_unchanged(client, coach_user):
+def test_clock_dialog_coach_same_as_client(client, coach_user):
+    # T08: «Своё» у инструктора — тот же циферблат, что у клиентки (CS-settings, «Своё» с циферблатом)
     client.force_login(coach_user)
     html = page(client, "coach_settings_page")
     dialog = html[html.index('id="clock-dialog"'):]
     assert re.search(r'clock__title">\s*Утренняя сводка в', dialog)
-    assert 'aria-label="Ввести цифрами"' in dialog and re.search(r'type="submit"[^>]*>\s*ОК\s*<', dialog)
-    assert "Сохранить" not in dialog
+    assert 'aria-label="Ввести время с клавиатуры"' in dialog and re.search(r'type="submit"[^>]*>\s*Сохранить\s*<', dialog)
 
 
 def test_telegram_row_states(logged, client_user, settings):

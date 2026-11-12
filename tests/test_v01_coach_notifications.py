@@ -31,7 +31,6 @@ def make(user, kind, text, actor="", d=MON, t=time(13, 8), link="", read=False):
 def test_empty_state(coach):
     html = coach.get(reverse("coach_notifications")).content.decode()
     assert "Уведомления" in html
-    assert "Записи и отмены клиентов, загруженные ДЗ и все ваши изменения" in html
     assert "Пока уведомлений нет" in html
 
 
@@ -43,15 +42,16 @@ def test_rows_groups_and_actions(coach, coach_user):
          d=MON - timedelta(days=1), t=time(22, 15), link="/coach/?day=2026-11-11")
     make(coach_user, K.COACH_ACTION, "создали 4 окна", "Вы", d=date(2026, 11, 6), t=time(9, 30), read=True)
     html = coach.get(reverse("coach_notifications")).content.decode()
-    assert "<b>Тимур Нургалиев</b> загрузил ДЗ (3:12)" in html
-    assert "13:08 · домашка" in html and "13:05 · запись" in html
-    assert "22:15 · отмена" in html and "09:30 · ваше действие" in html
-    assert "Проверить" in html and "Расписание" in html
-    assert html.index("Сегодня") < html.index("Вчера, 8 ноября") < html.index("6 ноября")
+    assert "Тимур загрузил домашку" in html and "Видео, 3:12." in html
+    assert "Тимур записался" in html and "Мария отменила запись" in html
+    assert ">13:08<" in html and ">13:05<" in html and ">22:15<" in html
+    assert "Проверить" in html and "Открыть день" in html
+    assert "создали 4 окна" not in html  # свои действия — только в «Мои действия»
+    assert html.index("Сегодня") < html.index("Вчера, 8 ноября")
     assert "Новых: 3" in html
-    assert "Прочитать все" in html
-    for label in ("Все", "Записи и отмены", "Домашки", "Мои действия"):
-        assert f">{label}<" in html
+    assert "Прочитать все" in html and "Мои действия" in html
+    mine = coach.get(reverse("coach_notifications"), {"f": "mine"}).content.decode()
+    assert "Вы создали 4 окна" in mine and ">09:30<" in mine and "6 ноября" in mine
 
 
 def test_filters_pick_kinds(coach, coach_user):
@@ -61,26 +61,28 @@ def test_filters_pick_kinds(coach, coach_user):
     make(coach_user, K.COACH_ACTION, "удалили окно 16:00", "Вы", read=True)
     url = reverse("coach_notifications")
     hw = coach.get(url, {"f": "homework"}).content.decode()
-    assert "Ольга Петрова" in hw and "Жанар Омарова" not in hw and "удалили окно" not in hw
+    assert "Ольга загрузила" in hw and "Жанар" not in hw and "удалили окно" not in hw
     bookings = coach.get(url, {"f": "bookings"}).content.decode()
-    assert "Жанар Омарова" in bookings and "Мария Лим" in bookings and "Ольга Петрова" not in bookings
+    assert "Жанар" in bookings and "Мария" in bookings and "Ольга" not in bookings
     mine = coach.get(url, {"f": "mine"}).content.decode()
-    assert "удалили окно" in mine and "Мария Лим" not in mine
+    assert "удалили окно" in mine and "Мария" not in mine
     everything = coach.get(url, {"f": "bogus"}).content.decode()
-    assert all(x in everything for x in ("Ольга Петрова", "Жанар Омарова", "Мария Лим", "удалили окно"))
+    assert all(x in everything for x in ("Ольга", "Жанар", "Мария")) and "удалили окно" not in everything
 
 
 def test_filter_empty_section(coach, coach_user):
     make(coach_user, K.HW_UPLOADED, "загрузила ДЗ (4:44)", "Ольга Петрова")
-    html = coach.get(reverse("coach_notifications"), {"f": "mine"}).content.decode()
+    html = coach.get(reverse("coach_notifications"), {"f": "bookings"}).content.decode()
     assert "В этом разделе пока пусто" in html
+    mine = coach.get(reverse("coach_notifications"), {"f": "mine"}).content.decode()
+    assert "Своих действий пока нет" in mine
 
 
 def test_htmx_filter_returns_feed_only(coach, coach_user):
     make(coach_user, K.HW_UPLOADED, "загрузила ДЗ (4:44)", "Ольга Петрова")
     resp = coach.get(reverse("coach_notifications"), {"f": "homework"}, HTTP_HX_REQUEST="true")
     html = resp.content.decode()
-    assert resp.status_code == 200 and "Ольга Петрова" in html
+    assert resp.status_code == 200 and "Ольга загрузила" in html
     assert "sidenav" not in html
 
 

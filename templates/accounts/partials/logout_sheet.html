@@ -1,6 +1,7 @@
 {% load ui %}{% comment %}
 Шторка «Выйти из аккаунта?» клиентки (макет v3/05): номер телефона для входа, «Выйти» — POST logout, «Остаться» закрывает.
-Открывается кнопкой data-sheet-open="logout-sheet" (static/js/app.js). Инструктор — своя шторка components/sheet.html.
+Открывается кнопкой data-sheet-open="logout-sheet" (static/js/app.js). Инструктор (coach_sheet=True) — та же шторка по доске
+CS-logout, другой текст: «Клиенты, расписание и домашки сохранятся …».
 {% endcomment %}
 <div class="sheet-backdrop" id="logout-sheet" hidden>
   <div class="sheet out-sheet" role="alertdialog" aria-modal="true" aria-labelledby="logout-sheet-title" aria-describedby="logout-sheet-text">
@@ -9,7 +10,7 @@
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
     </span>
     <h2 class="out-sheet__title" id="logout-sheet-title">Выйти из аккаунта?</h2>
-    <p class="out-sheet__text" id="logout-sheet-text">Записи, домашки и прогресс сохранятся. Чтобы вернуться, войдите по номеру {{ request.user.phone|phone }} и паролю.</p>
+    <p class="out-sheet__text" id="logout-sheet-text">{% if coach_sheet %}Клиенты, расписание и домашки сохранятся.{% else %}Записи, домашки и прогресс сохранятся.{% endif %} Чтобы вернуться, войдите по номеру {{ request.user.phone|phone }} и паролю.</p>
     <div class="out-sheet__actions">
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}

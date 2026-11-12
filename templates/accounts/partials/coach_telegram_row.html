@@ -1,0 +1,37 @@
+{% load bot_tags %}{% comment %}
+Строка «Дублировать в Telegram» в Настройках инструктора (CS-settings): подпись с доски, состояние («Не подключён» / «Telegram подключён»),
+«Подключить» / «Отключить» — свои формы (POST telegram_link / telegram_unlink), не внутри формы переключателя.
+При подключённом боте рядом переключатель дубля (field=notify_telegram): ответ не вставляется (hx-swap="none"),
+вид уже показан самим переключателем. Контекст: t {field,title,sub,on}; profile — CoachSettings.
+{% endcomment %}
+<div class="settings-row set-tg">
+  <div class="settings-row__text">
+    <span class="settings-row__title" id="toggle-{{ t.field }}">{{ t.title }}</span>
+    <span class="settings-row__sub">{{ t.sub }}</span>
+    {% bot_configured as bot_ready %}
+    <span class="settings-row__sub set-tg__state">{% if profile.telegram_chat_id %}Telegram подключён{% elif bot_ready %}Не подключён{% else %}Не подключён · Бот не настроен{% endif %}</span>
+  </div>
+  {% if profile.telegram_chat_id %}
+    <form method="post" action="{% url 'telegram_unlink' %}">
+      {% csrf_token %}
+      <button type="submit" class="set-tg__btn set-tg__btn--quiet">Отключить</button>
+    </form>
+    <form class="settings-row__toggle" method="post" action="{% url 'coach_notify_settings' %}"
+          hx-post="{% url 'coach_notify_settings' %}" hx-trigger="change" hx-swap="none">
+      {% csrf_token %}
+      <input type="hidden" name="field" value="{{ t.field }}">
+      <label class="switch">
+        <input type="checkbox" name="on" value="1" aria-labelledby="toggle-{{ t.field }}"{% if t.on %} checked{% endif %}>
+        <span class="switch__track" aria-hidden="true"></span>
+      </label>
+      <noscript><button type="submit" class="btn btn--sm btn--secondary">Сохранить</button></noscript>
+    </form>
+  {% elif bot_ready %}
+    <form method="post" action="{% url 'telegram_link' %}">
+      {% csrf_token %}
+      <button type="submit" class="set-tg__btn">Подключить</button>
+    </form>
+  {% else %}
+    <button type="button" class="set-tg__btn" disabled>Подключить</button>
+  {% endif %}
+</div>

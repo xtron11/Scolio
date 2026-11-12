@@ -1,121 +1,102 @@
 {% extends "coach/base.html" %}
 {% load static ui homework_tags %}
+{% comment %}
+«Настройки» инструктора (доска CS-settings): профиль, уведомления (4 переключателя, утренняя сводка пилюлями + «Своё»),
+Google Диск, «Сменить пароль», «Выйти из аккаунта». Своё время — шторка-циферблат (clock_dialog.html), выход — шторка logout_sheet.html.
+Профиль и пароль — отдельные экраны (coach_profile_edit, coach_password).
+{% endcomment %}
 {% block title %}Настройки · Scolio{% endblock %}
 {% block content %}
-<h1 class="page-title page-title--lg">Настройки</h1>
+<h1 class="set-title">Настройки</h1>
 
-<div class="coach-grid">
-  <div class="stack coach-settings__col">
-    {% with u=request.user %}
-    <section class="card card--lg stack coach-settings__card">
-      <h2 class="coach-settings__title">Профиль</h2>
-      <div class="row coach-settings__avatar-row">
-        <span class="avatar avatar--xl"{% if u.avatar %} role="img" aria-label="Фото профиля"{% endif %}>{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="">{% else %}{{ u.initials }}{% endif %}</span>
-        <div class="stack coach-settings__avatar-body">
-          <div class="row row--wrap">
-            <form method="post" action="{% url 'coach_avatar' %}" enctype="multipart/form-data">
-              {% csrf_token %}
-              <label class="btn btn--outline btn--sm file-btn">
-                {% if u.avatar %}Сменить фото{% else %}Загрузить фото{% endif %}
-                <input type="file" name="avatar" accept="image/jpeg,image/png" class="visually-hidden" data-autosubmit>
-              </label>
-              <noscript><button type="submit" class="btn btn--sm btn--secondary">Отправить</button></noscript>
-            </form>
-            {% if u.avatar %}
-              <form method="post" action="{% url 'coach_avatar_delete' %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn--sm btn--ghost">Удалить</button>
-              </form>
-            {% endif %}
-          </div>
-          <span class="tiny muted">Фото видят клиенты в своих настройках</span>
-          {% if avatar_error %}<span class="field__error" role="alert">{{ avatar_error }}</span>{% endif %}
-        </div>
-      </div>
-      {% include "accounts/partials/coach_profile_form.html" %}
-    </section>
-    {% endwith %}
-
-    <section class="card card--lg stack coach-settings__card">
-      <h2 class="coach-settings__title">Пароль</h2>
-      {% include "accounts/partials/coach_password_form.html" %}
-    </section>
+{% with u=request.user %}
+<section class="set-profile" aria-labelledby="s-profile">
+  <h2 class="set-profile__heading" id="s-profile">Профиль</h2>
+  <div class="set-profile__row">
+    <a class="set-avatar" href="{% url 'coach_profile_edit' %}" aria-label="Сменить фото">
+      <span class="set-avatar__img">{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="">{% else %}{{ u.initials }}{% endif %}</span>
+      <span class="set-avatar__plus" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+    </a>
+    <div class="set-profile__body">
+      <span class="set-profile__name">{{ u.full_name }}</span>
+      <span class="set-profile__phone">{{ u.phone|phone }}</span>
+      <span class="set-profile__since">{{ joined }}</span>
+    </div>
+    <a class="set-profile__edit" href="{% url 'coach_profile_edit' %}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Изменить
+    </a>
   </div>
+</section>
+{% endwith %}
 
-  <div class="stack coach-settings__col">
-    <section class="card card--lg stack coach-settings__card coach-settings__notify">
-      <h2 class="coach-settings__title">Уведомления</h2>
-      <div class="settings-list coach-settings__list">
-        {% url 'coach_notify_settings' as coach_toggle_action %}
-        {% for t in toggles %}{% include "accounts/partials/notify_toggle.html" with profile=coach_settings toggle_action=coach_toggle_action %}{% endfor %}
-        <div class="settings-row settings-row--column">
-          <div class="settings-row__text">
-            <span class="settings-row__title">Утренняя сводка в</span>
-            <span class="settings-row__sub">Кто сегодня придёт и сколько ДЗ ждёт проверки</span>
-          </div>
-          {% include "accounts/partials/morning_times.html" %}
-          <button type="button" class="btn btn--outline remind-custom" data-clock-open aria-haspopup="dialog" hidden>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            Выбрать своё время
-          </button>
-          <noscript>
-            <form class="row remind-noscript" method="post" action="{% url 'coach_notify_settings' %}">
-              {% csrf_token %}
-              <label class="visually-hidden" for="morning-custom-time">Своё время</label>
-              <input class="input" id="morning-custom-time" type="time" name="morning_custom" step="300" required>
-              <button type="submit" class="btn btn--secondary">Добавить</button>
-            </form>
-          </noscript>
-          <span class="tiny muted">Можно держать до 3 вариантов — новое время заменит самое старое из них</span>
-        </div>
-      </div>
-    </section>
-
-    {# Google Диск — те же действия, что в боковой панели (homework/partials/drive_status.html) #}
-    <section class="card card--lg stack coach-settings__card">
-      <h2 class="coach-settings__title">Google Диск</h2>
-      {% if drive_status.mode == "drive" %}
-        <span class="coach-settings__status"><span class="drive-status__dot"></span>Подключён</span>
-        <span class="small muted">Видео сохраняются в папку «Scolio» — по папке на клиента</span>
-        {% if drive_status.total %}
-          <div class="stack coach-settings__quota">
-            <div class="bar"><div class="bar__fill" style="width: {{ drive_status.used|percent_of:drive_status.total }}%"></div></div>
-            <span class="small muted">Занято {{ drive_status.used|gb_short }} из {{ drive_status.total|gb_short }} ГБ</span>
-          </div>
-        {% endif %}
-        <div class="row row--wrap">
-          <button type="button" class="btn btn--danger" data-sheet-open="settings-drive-sheet">Отключить</button>
-        </div>
-      {% else %}
-        {% if drive_status.mode == "local" %}
-          <span class="coach-settings__status"><span class="drive-status__dot drive-status__dot--local"></span>Локальное хранилище (разработка)</span>
-          <span class="small muted">Видео сохраняются в папку media/</span>
-        {% else %}
-          <span class="coach-settings__text">Диск не подключён — клиенты не смогут загружать видео.</span>
-        {% endif %}
-        {% if drive_status.configured %}
-          <a class="btn btn--primary coach-settings__btn" href="{% url 'drive_connect' %}">Подключить Google Диск</a>
-        {% else %}
-          <span class="small drive-status__text--warn">Диск не настроен: заполните GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET в .env</span>
-        {% endif %}
-      {% endif %}
-    </section>
-
-    <button type="button" class="btn btn--danger btn--lg coach-settings__logout" data-sheet-open="logout-sheet">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
-      Выйти из аккаунта
-    </button>
+<h2 class="set-heading">Уведомления</h2>
+<div class="set-list">
+  {% url 'coach_notify_settings' as coach_toggle_action %}
+  {% for t in toggles %}
+    {% if t.field == "notify_telegram" %}
+      {% include "accounts/partials/coach_telegram_row.html" with profile=coach_settings %}
+    {% else %}
+      {% include "accounts/partials/notify_toggle.html" with profile=coach_settings toggle_action=coach_toggle_action %}
+    {% endif %}
+  {% endfor %}
+  <div class="settings-row settings-row--column set-remind">
+    <div class="settings-row__text">
+      <span class="settings-row__title">Утренняя сводка в</span>
+      <span class="settings-row__sub">Кто сегодня придёт</span>
+    </div>
+    {% include "accounts/partials/morning_times.html" %}
+    <noscript>
+      <form class="row remind-noscript" method="post" action="{% url 'coach_notify_settings' %}">
+        {% csrf_token %}
+        <label class="visually-hidden" for="morning-custom-time">Своё время</label>
+        <input class="input" id="morning-custom-time" type="time" name="morning_custom" step="300" required>
+        <button type="submit" class="btn btn--secondary">Добавить</button>
+      </form>
+    </noscript>
   </div>
+</div>
+
+<section class="set-card" aria-labelledby="s-drive">
+  <h2 class="set-card__title" id="s-drive">Google Диск</h2>
+  {% if drive_status.mode == "drive" %}
+    <span class="set-card__status"><span class="set-card__dot"></span>Подключён</span>
+    <span class="set-card__note">Видео сохраняются в папку «Scolio» — по папке на клиента</span>
+    {% if drive_status.total %}
+      <div class="set-card__bar" role="progressbar" aria-label="Заполненность Диска" aria-valuenow="{{ drive_status.used|percent_of:drive_status.total }}" aria-valuemin="0" aria-valuemax="100"><div class="set-card__fill" style="width: {{ drive_status.used|percent_of:drive_status.total }}%"></div></div>
+      <span class="set-card__note">Занято {{ drive_status.used|gb_short }} из {{ drive_status.total|gb_short }} ГБ</span>
+    {% endif %}
+    <button type="button" class="set-card__btn set-card__btn--danger" data-sheet-open="settings-drive-sheet" aria-haspopup="dialog">Отключить</button>
+  {% else %}
+    {% if drive_status.mode == "local" %}
+      <span class="set-card__status"><span class="set-card__dot set-card__dot--local"></span>Локальное хранилище (разработка)</span>
+      <span class="set-card__note">Видео сохраняются в папку media/</span>
+    {% else %}
+      <span class="set-card__note">Диск не подключён — клиенты не смогут загружать видео.</span>
+    {% endif %}
+    {% if drive_status.configured %}
+      <a class="set-card__btn" href="{% url 'drive_connect' %}">Подключить Google Диск</a>
+    {% else %}
+      <span class="set-card__note set-card__note--warn">Диск не настроен: заполните GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET в .env</span>
+    {% endif %}
+  {% endif %}
+</section>
+
+<div class="set-list set-list--links">
+  <a class="set-link set-link--split" href="{% url 'coach_password' %}">Сменить пароль
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </a>
+  <button type="button" class="set-link set-link--danger" data-sheet-open="logout-sheet" aria-haspopup="dialog">Выйти из аккаунта</button>
 </div>
 
 {% if drive_status.mode == "drive" %}
   {% url 'drive_disconnect' as disconnect_url %}
   {% include "components/sheet.html" with id="settings-drive-sheet" title="Отключить Google Диск?" text="Новые видео перестанут загружаться на Диск. Уже загруженные файлы останутся на Диске; чтобы снова их смотреть, подключите тот же аккаунт." action=disconnect_url confirm_label="Отключить" danger=True %}
 {% endif %}
-{% url 'logout' as logout_url %}
-{% include "components/sheet.html" with id="logout-sheet" title="Точно выйти?" action=logout_url confirm_label="Выйти" cancel_label="Остаться" danger=True %}
+{% include "accounts/partials/logout_sheet.html" with coach_sheet=True %}
 {% url 'coach_notify_settings' as morning_action %}
-{% include "accounts/partials/clock_dialog.html" with clock_action=morning_action clock_field="morning_custom" clock_target="#morning-times" clock_title="Утренняя сводка в" clock_label="Выбор времени утренней сводки" clock_hh="09" %}
+{% include "accounts/partials/clock_dialog.html" with clock_action=morning_action clock_field="morning_custom" clock_target="#morning-times" clock_title="Утренняя сводка в" clock_label="Выбор времени утренней сводки" clock_hh="09" clock_submit="Сохранить" clock_kbd_label="Ввести время с клавиатуры" %}
 {% endblock %}
 {% block scripts %}<script src="{% vstatic 'js/accounts.js' %}" defer></script>
 <script src="{% vstatic 'js/clock.js' %}" defer></script>{% endblock %}

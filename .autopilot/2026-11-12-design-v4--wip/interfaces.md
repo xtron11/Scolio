@@ -125,3 +125,9 @@
 - `services.save_template(coach, windows: list[Window]) -> TimeTemplate` (`BookingError` `NO_WINDOWS` / `END_BEFORE_START`); `template_windows(t) -> list[Window]`; `window_dicts(windows)`; `new_slots_audience(kinds) -> QuerySet`.
 - Форма: `days`*, `tpl`, `loaded`, `windows=1`, `win_start/win_end/win_kind`*, `notify`, `sent=1` (поля длительности удалены). `coach_create_slots?day=ISO` — день предвыбран; POST → 302 `coach_slots_done` `/coach/slots/done/?n=&days=&span=&sent=`. `coach_slots_preview`, шаблоны и HTMX-ветка `coach_slot_delete` (без `from=today`) отдают `#slots-form` (`partials/slots_preview.html`); `template_chips.html` удалён.
 - CSS `.sf-*` под `.shell-coach`; body `sf-focus` скрывает меню; токены `--ab-divider` #EEF2F0, `--ab-dark-off` #3A4E49; шторка `#win-sheet` (циферблат — свой в `slots.js`, `clock.js` не тронут).
+
+### 08 построил
+- `notifications.display.coach_row(n) -> {n, icon, tone, title, text, action_label, action_url, time, unread}`; `coach_groups(notifications, now) -> [{title, items:[coach_row]}]`; `COACH_FILTERS["all"]` — события клиентов + сводка; свои действия — только `?f=mine`.
+- Маршруты: `coach_profile_edit` `/coach/settings/profile/edit/` (GET); `coach_password` GET+POST (экран CS-password); `coach_profile_save` POST → 302 в настройки / 400 на экране профиля; `coach_avatar(_delete)` → 302 на `coach_profile_edit`.
+- `accounts.forms.CoachPasswordForm(ClientPasswordForm)` — правила наследуются. Шаблоны `coach_profile_edit.html`, `coach_password.html`, `partials/coach_telegram_row.html`; удалены `coach_profile_form.html`, `coach_password_form.html`, `tests/test_p2_daystrip_notif.py`.
+- Классы `.cn-*`, `.set-card*`, `.pe-*`, `body.cs-focus`; остальное — клиентские `.set-*`, `.pwd-*`, `.out-sheet`, `.clock` под `.shell-coach`.

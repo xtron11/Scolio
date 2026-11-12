@@ -128,7 +128,7 @@ def test_story_29_windows_booking_homework_review_progress(her, coach, me, clock
     mine = page(her, "client_bookings")
     assert "14:00" in mine and "Предстоящих записей нет" not in mine
     feed = page(coach, "coach_notifications")
-    assert "Сапарова" in feed
+    assert "Айгерим записалась" in feed  # T08: заголовок-предложение с именем
 
     # 4. Сегодня (понедельник) тренировки нет — нужна домашка; клиентка загружает видео в локальное хранилище.
     home = page(her, "client_home")

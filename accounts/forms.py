@@ -110,23 +110,11 @@ class AvatarForm(forms.Form):
 
 
 class CoachProfileForm(forms.Form):
-    """Профиль инструктора (макет 11). Телефон проверяет accounts.services.update_coach_profile."""
+    """Профиль инструктора (CS-profile-edit). Телефон проверяет accounts.services.update_coach_profile."""
 
     last_name = forms.CharField(label="Фамилия", max_length=150)
     first_name = forms.CharField(label="Имя", max_length=150)
     phone = forms.CharField(label="Телефон (логин)", max_length=32)
-
-
-class CoachPasswordForm(PasswordChangeForm):
-    """Смена пароля инструктора: «Текущий» и «Новый» без повтора (макет 11); валидаторы паролей Django — те же."""
-
-    def __init__(self, user, *args, **kwargs):
-        super().__init__(user, *args, **kwargs)
-        self.fields.pop("new_password2")
-
-    def clean(self):
-        self.validate_password_for_user(self.user, "new_password1")
-        return forms.Form.clean(self)
 
 
 PASSWORD_MIN_LENGTH = 8
@@ -165,3 +153,8 @@ class ClientPasswordForm(PasswordChangeForm):
         if not self.has_error("new_password1"):  # общие валидаторы Django — только для пароля по нашим правилам
             self.validate_password_for_user(self.user, "new_password2")
         return forms.Form.clean(self)
+
+
+class CoachPasswordForm(ClientPasswordForm):
+    """Смена пароля инструктором (CS-password): текущий, новый, повтор. Правила — ровно те же, что у клиентки
+    (8 символов и цифра, ADR 0020): не дублируются, наследуются от ClientPasswordForm."""

@@ -1,66 +1,58 @@
 {% comment %}
-Лента «Уведомления» инструктора (макеты 10, 16). Шапка и фильтры стоят на месте, прокручивается .notif-scroll.
-HTMX: фильтр, «Прочитать все» и «Очистить» (то, что показано фильтром) заменяют этот блок; при oob — и счётчики в меню.
+Лента «Уведомления» инструктора (доска CN-notifications): строка — цветная иконка, заголовок-предложение, описание, действие и время;
+непрочитанные — с фоном и жёлтой полосой. «Мои действия» — ссылка в шапке, тот же вид (?f=mine) с «Очистить».
+HTMX: «Прочитать все» и «Очистить» заменяют этот блок; при oob — ещё и счётчик в меню. Строки приходят из display.coach_row.
 {% endcomment %}
-<div class="stack coach-notif" id="coach-notif">
-  <div class="coach-head coach-notif__head">
-    <div class="coach-notif__titles">
-      <h1 class="page-title page-title--lg">Уведомления</h1>
-      <p class="page-subtitle coach-notif__subtitle">Записи и отмены клиентов, загруженные ДЗ и все ваши изменения</p>
-      <p class="coach-notif__count">{% if unread_total %}Новых: {{ unread_total }}{% else %}Всё прочитано{% endif %}</p>
-    </div>
-    <div class="notif-head__actions">
-      {% if unread_total %}
-        <form method="post" action="{% url 'coach_notifications_read_all' %}"
-              hx-post="{% url 'coach_notifications_read_all' %}" hx-target="#coach-notif" hx-swap="outerHTML">
-          {% csrf_token %}
-          <input type="hidden" name="f" value="{{ filter }}">
-          <button type="submit" class="btn btn--secondary notif-read-all">Прочитать все</button>
-        </form>
-      {% endif %}
-      {% if groups %}
-        <button type="button" class="btn btn--secondary notif-clear" data-sheet-open="notif-clear-sheet">Очистить</button>
-      {% endif %}
-    </div>
+<div class="cn" id="coach-notif">
+  <div class="cn-head">
+    <h1 class="cn-head__title">{% if mine %}Мои действия{% else %}Уведомления{% endif %}</h1>
+    <p class="visually-hidden" role="status">{% if unread_total %}Новых: {{ unread_total }}{% else %}Всё прочитано{% endif %}</p>
+    {% if unread_total and not mine %}
+      <form method="post" action="{% url 'coach_notifications_read_all' %}"
+            hx-post="{% url 'coach_notifications_read_all' %}" hx-target="#coach-notif" hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="hidden" name="f" value="{{ filter }}">
+        <button type="submit" class="cn-link">Прочитать все</button>
+      </form>
+    {% endif %}
+  </div>
+  <div class="cn-sub">
+    {% if mine %}
+      <a class="cn-link" href="{% url 'coach_notifications' %}">‹ Уведомления</a>
+    {% else %}
+      <a class="cn-link" href="{% url 'coach_notifications' %}?f=mine">Мои действия</a>
+    {% endif %}
+    {% if groups %}<button type="button" class="cn-link cn-link--quiet" data-sheet-open="notif-clear-sheet">Очистить</button>{% endif %}
   </div>
 
-  <form class="segmented segmented--tabs coach-notif__filters" role="group" aria-label="Фильтр"
-        method="get" action="{% url 'coach_notifications' %}"
-        hx-get="{% url 'coach_notifications' %}" hx-target="#coach-notif" hx-swap="outerHTML" hx-push-url="true">
-    {% for value, label, short in filters %}
-      <button type="submit" name="f" value="{{ value }}" class="segmented__item"
-              aria-pressed="{% if value == filter %}true{% else %}false{% endif %}">{% if short == label %}{{ label }}{% else %}<span class="seg-label--long">{{ label }}</span><span class="seg-label--short">{{ short }}</span>{% endif %}</button>
-    {% endfor %}
-  </form>
-
-  <div class="notif-scroll">
+  <div class="cn-list">
   {% for g in groups %}
-    <section class="notif-day">
-      <h2 class="notif-day__title">{{ g.title }}</h2>
-      <div class="notif-day__list">
-        {% for item in g.items %}
-          <div class="feed-row{% if item.unread %} feed-row--unread{% endif %}">
-            <span class="feed-row__icon feed-row__icon--{{ item.tone }}" aria-hidden="true">
-              {% if item.icon == "calendar" %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-              {% elif item.icon == "cancelled" %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
-              {% elif item.icon == "video" %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>
-              {% elif item.icon == "pencil" %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
-              {% else %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{% endif %}
-            </span>
-            <div class="feed-row__body">
-              <span class="feed-row__text">{% if item.n.actor %}<b>{{ item.n.actor }}</b> {% endif %}{{ item.n.text }}</span>
-              <span class="feed-row__meta">{{ item.time }} · {{ item.tag }}</span>
-            </div>
-            {% if item.n.link and item.n.kind != "coach_action" %}
-              <a class="feed-row__action" href="{% url 'notification_open' item.n.pk %}">{{ item.action }}</a>
-            {% endif %}
-            {% if item.unread %}<span class="notif__dot feed-row__dot" aria-label="Не прочитано"></span>{% endif %}
+    <h2 class="cn-day">{{ g.title }}</h2>
+    {% for row in g.items %}
+      <div class="cn-row{% if row.unread %} cn-row--unread{% endif %}">
+        <span class="cn-icon cn-icon--{{ row.tone }}" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            {% if row.icon == "video" %}<path d="M5 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M16 10l6-3v10l-6-3"/>
+            {% elif row.icon == "calendar" %}<path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4"/>
+            {% elif row.icon == "cancel" %}<path d="M18 6L6 18 M6 6l12 12"/>
+            {% elif row.icon == "sun" %}<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4"/>
+            {% elif row.icon == "pencil" %}<path d="M4 20h4L19 9l-4-4L4 16z"/>
+            {% else %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>{% endif %}
+          </svg>
+        </span>
+        <div class="cn-row__body">
+          <span class="cn-row__title">{{ row.title }}</span>
+          {% if row.text %}<span class="cn-row__text">{{ row.text }}</span>{% endif %}
+          <div class="cn-row__foot">
+            {% if row.action_url %}<a class="cn-row__action" href="{{ row.action_url }}">{{ row.action_label }}</a>{% else %}<span></span>{% endif %}
+            <span class="cn-row__time">{{ row.time }}</span>
           </div>
-        {% endfor %}
+          {% if row.unread %}<span class="visually-hidden">Не прочитано</span>{% endif %}
+        </div>
       </div>
-    </section>
+    {% endfor %}
   {% empty %}
-    <p class="feed-empty">{% if filter == "all" %}Пока уведомлений нет{% else %}В этом разделе пока пусто{% endif %}</p>
+    <p class="cn-empty">{% if mine %}Своих действий пока нет{% elif filter == "all" %}Пока уведомлений нет{% else %}В этом разделе пока пусто{% endif %}</p>
   {% endfor %}
   </div>
   {% if groups %}
@@ -71,6 +63,5 @@ HTMX: фильтр, «Прочитать все» и «Очистить» (то,
   {% endif %}
 </div>
 {% if oob %}
-  {% include "notifications/partials/coach_unread_badge.html" with place="nav" unread_count=unread_total %}
-  {% include "notifications/partials/coach_unread_badge.html" with place="bell" unread_count=unread_total %}
+  {% include "notifications/partials/coach_unread_badge.html" with unread_count=unread_total %}
 {% endif %}

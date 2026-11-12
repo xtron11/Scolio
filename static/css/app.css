@@ -492,55 +492,7 @@ body.sheet-open { overflow: hidden; }
 
 /* === T06: «Сегодня» инструктора, Telegram === */
 
-/* === V01: меню инструктора (6 пунктов, телефон), лента уведомлений инструктора, каркас настроек === */
-/* лента «Уведомления» инструктора (макеты 10, 16) */
-.coach-notif { gap: 20px; max-width: 980px; }
-.coach-notif__count { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--text-2); }
-.coach-notif__filters { align-self: flex-start; flex-wrap: wrap; max-width: 100%; }
-.coach-notif__filters .segmented__item { flex: 0 1 auto; }
-.notif-day { display: flex; flex-direction: column; gap: 8px; }
-.notif-day__title { margin: 4px 0 0 4px; font-size: 13px; font-weight: 800; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
-.notif-day__list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card-lg); overflow: hidden; }
-.feed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 18px; }
-.feed-row + .feed-row { border-top: 1px solid var(--divider); }
-.feed-row--unread { background: var(--unread-bg); }
-.feed-row__icon {
-  width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-btn);
-  display: flex; align-items: center; justify-content: center;
-}
-.feed-row__icon--hw { background: var(--training); color: var(--training-text); }
-.feed-row__icon--booking { background: var(--primary-light); color: var(--primary-dark); }
-.feed-row__icon--cancel { background: var(--cancel-bg); color: var(--cancel-text); }
-.feed-row__icon--mine { background: var(--divider); color: var(--text-3); }
-.feed-row__body { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.feed-row__text { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
-.feed-row__meta { font-size: 12px; color: var(--text-2); }
-.feed-row__action {
-  min-height: var(--tap); padding: 0 12px; display: flex; align-items: center;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-field);
-  color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
-}
-.feed-row__action:hover { border-color: var(--primary); color: var(--text); }
-.feed-row__dot { margin-top: 0; }
-.feed-empty {
-  padding: 32px; text-align: center; font-size: 14px; color: var(--text-2);
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card-lg);
-}
-@media (max-width: 899px) {
-  .feed-row { padding: 12px 14px; }
-  .feed-row__action { margin-left: 54px; }
-  .coach-notif__filters .segmented__item { padding: 0 10px; font-size: 13px; }
-}
-
-/* «Настройки» инструктора (макет 11) */
-.coach-settings__col { gap: 16px; }
-.coach-settings__card { gap: 12px; }
-.coach-settings__title { font-size: 18px; font-weight: 800; }
-.coach-settings__status { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
-.coach-settings__text { font-size: 14px; color: var(--text-3); }
-.coach-settings__quota { gap: 6px; }
-.coach-settings__btn, .coach-settings__logout { align-self: flex-start; }
-
+/* === V01: (лента уведомлений и каркас настроек инструктора перенесены в T08) === */
 /* === V03: своё время напоминания (циферблат), карточка «Ваш инструктор», замена и удаление ДЗ === */
 .remind-times {
   --seg-on-shadow: inset 0 0 0 1px var(--primary);
@@ -609,18 +561,6 @@ body.sheet-open { overflow: hidden; }
 .clock__kbd[aria-pressed="false"] .clock__kbd-icon--dial,
 .clock__kbd[aria-pressed="true"] .clock__kbd-icon--keys { display: none; }
 
-/* === V04: «Настройки» инструктора — профиль, пароль, уведомления, утренняя сводка (макеты 11, 17) === */
-.coach-settings__avatar-row { align-items: center; gap: 16px; }
-.coach-settings__avatar-body { gap: 6px; min-width: 0; }
-.coach-settings__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.coach-settings__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.coach-profile, .coach-password { gap: 12px; }
-.coach-settings__notify { gap: 4px; }
-.coach-settings__list { border: 0; padding: 0; }
-@media (max-width: 480px) {
-  .coach-settings__pair { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* === P1: доводка уведомлений и настроек === */
 
 /* шапка уведомлений: «Прочитать все» и «Очистить» рядом */
@@ -633,8 +573,6 @@ body.sheet-open { overflow: hidden; }
   padding-bottom: calc(var(--tabbar-h) + 12px);
 }
 .page-notif .notif-list { flex: 1; min-height: 0; }
-.page-notif .coach-main { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
-.page-notif .coach-notif { flex: 1; min-height: 0; width: 100%; }
 .notif-scroll {
   flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px;
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
@@ -643,32 +581,6 @@ body.sheet-open { overflow: hidden; }
 }
 .notif-scroll::-webkit-scrollbar { display: none; }
 .notif-scroll > * { flex-shrink: 0; }
-.coach-notif .notif-scroll { gap: 20px; }
-.page-notif .coach-main { padding-bottom: calc(var(--tabbar-h) + 12px); }
-
-/* === P2: полоса дней и компактная шапка уведомлений === */
-/* «Уведомления» инструктора: короткие подписи фильтров — только на телефоне (макет 16) */
-.seg-label--short { display: none; }
-@media (max-width: 899px) {
-  .seg-label--long { display: none; }
-  .seg-label--short { display: inline; }
-  .coach-notif { gap: 12px; }
-  .coach-notif__head {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px;
-  }
-  .coach-notif__titles { display: contents; }
-  .coach-notif__head .page-title { grid-column: 1 / -1; font-size: 24px; }
-  .coach-notif__subtitle { display: none; }
-  .coach-notif__count { margin-top: 0; white-space: nowrap; }
-  .coach-notif__head .notif-head__actions { flex-wrap: nowrap; gap: 6px; }
-  .coach-notif__head .notif-head__actions .btn { min-height: var(--tap); padding: 0 12px; font-size: 13px; white-space: nowrap; }
-  .coach-notif__filters {
-    flex-wrap: nowrap; flex-shrink: 0; overflow-x: auto;
-    scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;
-  }
-  .coach-notif__filters::-webkit-scrollbar { display: none; }
-  .coach-notif__filters .segmented__item { flex: 0 0 auto; }
-}
 
 /* === C01: оболочка клиентки (шапка, нижнее меню, колонка 480), карточка дня, вход === */
 .shell-client, .page-auth { --font: var(--ab-text); }
@@ -2311,3 +2223,266 @@ body.sheet-open { overflow: hidden; }
   min-height: 52px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
   color: var(--ab-ink); font-weight: 600; font-size: 15px; text-decoration: none;
 }
+
+/* === T08: уведомления и настройки инструктора — CN-notifications, CS-settings, CS-profile-edit, CS-password, CS-logout === */
+/* лента «Уведомления» (CN-notifications) */
+.shell-coach .cn { display: flex; flex-direction: column; gap: 4px; }
+.shell-coach .cn-head { margin: 4px 4px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.shell-coach .cn-head__title { margin: 0; font-family: var(--ab-display); font-weight: 700; font-size: 24px; letter-spacing: -0.01em; line-height: 1.2; }
+.shell-coach .cn-head form { display: contents; }
+.shell-coach .cn-sub { margin: 0 4px 4px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.shell-coach .cn-link {
+  min-height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; font: inherit; font-size: 14px; font-weight: 600;
+  color: var(--ab-green-dark); text-decoration: none;
+}
+.shell-coach .cn-link:hover { color: var(--ab-ink); }
+.shell-coach .cn-link--quiet { color: var(--ab-text-2); font-weight: 500; }
+.shell-coach .cn-list { display: flex; flex-direction: column; gap: 4px; }
+.shell-coach .cn-day { margin: 10px 8px 4px; font-size: 14px; font-weight: 600; color: var(--ab-text-2); }
+.shell-coach .cn-row { display: flex; gap: 12px; padding: 12px; border-radius: 20px; }
+.shell-coach .cn-row--unread { background: var(--ab-bg); box-shadow: inset 4px 0 0 var(--ab-yellow); }
+.shell-coach .cn-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; }
+.shell-coach .cn-icon--hw { background: var(--ab-amber-pale); color: var(--ab-amber-dark); }
+.shell-coach .cn-icon--booking { background: var(--ab-training); color: var(--ab-training-text); }
+.shell-coach .cn-icon--cancel { background: var(--ab-peach); color: var(--ab-group); }
+.shell-coach .cn-icon--summary { background: var(--ab-green-light); color: var(--ab-green-dark); }
+.shell-coach .cn-icon--mine { background: var(--ab-bg); color: var(--ab-text-2); }
+.shell-coach .cn-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.shell-coach .cn-row__title { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.shell-coach .cn-row--unread .cn-row__title { font-weight: 700; }
+.shell-coach .cn-row__text { font-size: 14px; line-height: 1.4; color: var(--ab-text-4); overflow-wrap: anywhere; }
+.shell-coach .cn-row__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.shell-coach .cn-row__action {
+  min-height: var(--tap); display: flex; align-items: center;
+  font-size: 14px; font-weight: 700; color: var(--ab-green-dark); text-decoration: none;
+}
+.shell-coach .cn-row__action:hover { color: var(--ab-ink); }
+.shell-coach .cn-row__time { font-size: 12px; color: var(--ab-text-2); }
+.shell-coach .cn-empty { margin: 24px 0; text-align: center; font-size: 14px; color: var(--ab-text-2); }
+
+/* профиль на экране «Настройки» */
+.shell-coach .set-profile { margin: 0 -4px; padding: 16px; border-radius: 24px; background: var(--ab-bg); display: flex; flex-direction: column; gap: 14px; }
+.shell-coach .set-profile__heading { margin: 0; font-size: 15px; font-weight: 700; }
+.shell-coach .set-profile__row { display: flex; align-items: center; gap: 14px; }
+.shell-coach .set-profile__body { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.shell-coach .set-profile__edit {
+  min-height: var(--tap); padding: 0 12px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--ab-surface); color: var(--ab-green-dark); font-size: 13px; font-weight: 700;
+}
+.shell-coach .set-profile__edit:hover { color: var(--ab-ink); }
+.shell-coach .set-list--links { margin-top: -4px; }
+.shell-coach .set-tg__state { margin-top: 2px; }
+
+/* Google Диск */
+.shell-coach .set-card { margin: 0 -4px; padding: 16px; border-radius: 24px; background: var(--ab-bg); display: flex; flex-direction: column; gap: 10px; }
+.shell-coach .set-card__title { margin: 0; font-size: 15px; font-weight: 700; }
+.shell-coach .set-card__status { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.shell-coach .set-card__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ab-green); }
+.shell-coach .set-card__dot--local { background: var(--ab-yellow); }
+.shell-coach .set-card__note { font-size: 13px; color: var(--ab-text-2); }
+.shell-coach .set-card__note--warn { color: var(--danger); }
+.shell-coach .set-card__bar { height: 10px; border-radius: 5px; background: var(--ab-track); overflow: hidden; }
+.shell-coach .set-card__fill { height: 100%; border-radius: 5px; background: var(--ab-green); }
+.shell-coach .set-card__btn {
+  align-self: flex-start; min-height: var(--tap); padding: 0 16px; border-radius: 12px; cursor: pointer;
+  display: inline-flex; align-items: center; text-decoration: none;
+  border: 0; background: var(--ab-green); color: var(--ab-surface); font: inherit; font-size: 14px; font-weight: 700;
+}
+.shell-coach .set-card__btn:hover { color: var(--ab-surface); background: var(--ab-green-dark); }
+.shell-coach .set-card__btn--danger, .shell-coach .set-card__btn--danger:hover {
+  border: 1.5px solid var(--ab-cancel-line); background: var(--ab-surface); color: var(--ab-cancel-text);
+}
+
+/* «Профиль» (CS-profile-edit) и «Сменить пароль» (CS-password): без нижнего меню, кнопки у нижнего края */
+.shell-coach.cs-focus .ab-nav { display: none; }
+.shell-coach.cs-focus .coach-main { padding-bottom: 28px; }
+.shell-coach .pe-photo { padding: 8px 4px 18px; display: flex; align-items: center; gap: 14px; }
+.shell-coach .pe-photo__img {
+  width: 72px; height: 72px; flex-shrink: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: var(--ab-peach); color: var(--ab-group); font-family: var(--ab-display); font-weight: 700; font-size: 20px;
+}
+.shell-coach .pe-photo__img img { width: 100%; height: 100%; object-fit: cover; }
+.shell-coach .pe-photo__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.shell-coach .pe-photo__buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.shell-coach .pe-photo__btn {
+  min-height: var(--tap); padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer;
+  display: inline-flex; align-items: center; background: var(--ab-bg); color: var(--ab-ink);
+  font: inherit; font-size: 13px; font-weight: 700;
+}
+.shell-coach .pe-photo__btn:focus-within { outline: 2px solid var(--ab-green); outline-offset: 2px; }
+.shell-coach .pe-photo__btn--quiet { padding: 0 12px; background: transparent; color: var(--ab-cancel-text); font-weight: 600; }
+.shell-coach .pe-photo__note { font-size: 12px; color: var(--ab-text-2); }
+.shell-coach .pe-form { margin: 0 4px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.shell-coach .pe-actions { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.shell-coach .pe-actions__cancel {
+  min-height: 48px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  color: var(--ab-ink); font-size: 15px; font-weight: 600; text-decoration: none;
+}
+.shell-coach .pwd-page--coach { flex: 1; margin: 0 4px; }
+.shell-coach .pwd-page--coach .pwd-page__actions { margin-top: auto; padding-top: 16px; }
+
+/* «Настройки» (CS-settings) — те же правила, что у клиентки (C04), под .shell-coach */
+.shell-coach .set-title {
+  margin: 4px 0 -2px; font-family: var(--ab-display); font-weight: 700; font-size: 24px;
+  letter-spacing: -0.01em; line-height: 1.2;
+}
+.shell-coach .set-avatar { position: relative; display: block; width: 64px; height: 64px; cursor: pointer; }
+.shell-coach .set-avatar:focus-within { outline: 2px solid var(--ab-green); outline-offset: 3px; border-radius: 50%; }
+.shell-coach .set-avatar__img {
+  width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--ab-peach); color: var(--ab-group);
+  font-family: var(--ab-display); font-weight: 700; font-size: 18px;
+}
+.shell-coach .set-avatar__img img { width: 100%; height: 100%; object-fit: cover; }
+.shell-coach .set-avatar__plus {
+  position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--ab-ink); color: var(--ab-surface); border: 2px solid var(--ab-bg);
+}
+.shell-coach .set-profile__name { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+.shell-coach .set-profile__phone { font-size: 14px; color: var(--ab-text-4); }
+.shell-coach .set-profile__since { font-size: 13px; color: var(--ab-text-2); }
+
+.shell-coach .set-heading { margin: 4px 0 -12px; font-size: 15px; font-weight: 700; }
+.shell-coach .set-list { display: flex; flex-direction: column; }
+.shell-coach .set-list > * { border-bottom: 1px solid var(--ab-line); }
+.shell-coach .set-list > :last-child { border-bottom: 0; }
+.shell-coach .set-list .settings-row { min-height: 56px; padding: 8px 0; gap: 12px; }
+.shell-coach .set-list .settings-row__title { font-size: 15px; font-weight: 600; color: var(--ab-ink); }
+.shell-coach .set-list .settings-row__sub { font-size: 13px; color: var(--ab-text-2); }
+.shell-coach .set-list .switch__track { background: var(--ab-line-2); }
+.shell-coach .set-list .switch input:checked + .switch__track { background: var(--ab-green); }
+.shell-coach .set-list .switch input:focus-visible + .switch__track { outline-color: var(--ab-green); }
+
+.shell-coach .set-tg__btn {
+  min-height: var(--tap); padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--ab-green); color: var(--ab-surface); font: inherit; font-weight: 700; font-size: 14px;
+}
+.shell-coach .set-tg__btn:hover { background: var(--ab-green-dark); }
+.shell-coach .set-tg__btn:disabled { background: var(--ab-line-2); color: var(--ab-text-3); cursor: not-allowed; }
+.shell-coach .set-tg__btn--quiet,
+.shell-coach .set-tg__btn--quiet:hover { background: var(--ab-bg); color: var(--ab-ink); }
+
+.shell-coach .set-remind { padding: 14px 0; gap: 10px; }
+.shell-coach .remind-times {
+  --seg-on-bg: var(--ab-ink); --seg-on-text: var(--ab-surface); --seg-on-shadow: none;
+  display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: 6px; padding: 0; border: 0; background: transparent;
+}
+.shell-coach .remind-opt {
+  min-height: var(--tap); padding: 0 2px; border: 0; border-radius: 14px; box-shadow: none; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--ab-bg); color: var(--ab-ink); font: inherit; font-weight: 700; font-size: 14px;
+}
+.shell-coach .remind-opt--custom { background: var(--ab-surface); color: var(--ab-green-dark); border: 1.5px dashed var(--ab-green); }
+.shell-coach .remind-opt[hidden] { display: none; }
+.shell-coach .remind-opt:focus-visible { outline: 2px solid var(--ab-green); outline-offset: 2px; }
+
+.shell-coach .set-link {
+  width: 100%; min-height: 52px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px; text-align: left;
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--ab-ink); text-decoration: none;
+}
+.shell-coach .set-link:hover { color: var(--ab-green-dark); }
+.shell-coach .set-link--split { justify-content: space-between; color: var(--ab-ink); }
+.shell-coach .set-link--split svg { color: var(--ab-muted); }
+.shell-coach .set-link--danger, .shell-coach .set-link--danger:hover { color: var(--danger); }
+
+/* «Своё время» (циферблат клиентки): циферблат — шторкой снизу, зелёная шапка */
+.shell-coach .clock-backdrop { align-items: flex-end; padding: 0; background: var(--ab-overlay); }
+.shell-coach .clock {
+  max-width: 480px; border-radius: 30px 30px 0 0; box-shadow: none;
+  animation: sheetUp 0.28s ease-out both;
+}
+.shell-coach .clock__head { gap: 6px; padding: 12px 20px 18px; background: var(--ab-green); color: var(--ab-surface); }
+.shell-coach .clock__head::before {
+  content: ""; align-self: center; width: 44px; height: 5px; margin-bottom: 6px; border-radius: 3px;
+  background: var(--ab-on-dark-handle);
+}
+.shell-coach .clock__title { font-size: 15px; font-weight: 600; color: var(--ab-green-soft); opacity: 1; }
+.shell-coach .clock__time {
+  justify-content: flex-start; align-items: baseline;
+  font-family: var(--ab-display); font-size: 56px; letter-spacing: -0.02em;
+}
+.shell-coach .clock__colon { opacity: 0.6; }
+.shell-coach .clock__part { padding: 4px 10px; border-radius: 16px; opacity: 0.65; }
+.shell-coach .clock__part[aria-pressed="true"] { background: var(--ab-on-dark-soft); opacity: 1; }
+.shell-coach .clock__body { padding: 20px 20px 0; }
+.shell-coach .clock__dial-view { gap: 18px; }
+.shell-coach .clock__hint { font-size: 14px; font-weight: 400; color: var(--ab-text-2); }
+.shell-coach .clock__dial { width: 264px; background: var(--ab-bg); }
+.shell-coach .clock__hand { width: 2.5px; background: var(--ab-green); }
+.shell-coach .clock__center { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--ab-green); }
+.shell-coach .clock__num { color: var(--ab-ink); font-size: 16px; font-weight: 600; }
+.shell-coach .clock__num--inner { color: var(--ab-text-3); font-size: 13px; font-weight: 500; }
+.shell-coach .clock__num[aria-pressed="true"] {
+  z-index: 1; background: var(--ab-green); color: var(--ab-surface); font-size: 16px; font-weight: 700;
+}
+.shell-coach .clock__num:focus-visible { outline-color: var(--ab-green); }
+.shell-coach .clock__input { border-radius: 16px; border-color: var(--ab-line-2); font-family: var(--ab-display); }
+.shell-coach .clock__field-label, .shell-coach .clock__colon--input, .shell-coach .clock__note { color: var(--ab-text-2); }
+.shell-coach .clock__actions { padding: 18px 20px 24px; }
+.shell-coach .clock__kbd { width: var(--tap); height: var(--tap); border-radius: 14px; background: var(--ab-bg); color: var(--ab-ink); }
+.shell-coach .clock__btn { min-height: 50px; padding: 0 18px; border: 0; border-radius: 16px; text-transform: none; font-size: 16px; }
+.shell-coach .clock__btn.btn--ghost { background: transparent; color: var(--ab-ink); font-weight: 600; }
+.shell-coach .clock__btn.btn--primary { padding: 0 22px; background: var(--ab-green); color: var(--ab-surface); font-weight: 700; }
+.shell-coach .clock__btn.btn--primary:hover { background: var(--ab-green-dark); }
+
+/* «Сменить пароль» (CS-password) */
+.shell-coach .pwd-page { display: flex; flex-direction: column; gap: 16px; padding-top: 10px; }
+.shell-coach .pwd-field { display: flex; flex-direction: column; gap: 8px; }
+.shell-coach .pwd-field__label { font-size: 14px; font-weight: 600; color: var(--ab-ink); }
+.shell-coach .pwd-field__wrap { position: relative; display: block; }
+.shell-coach .pwd-field__input {
+  width: 100%; min-height: 54px; padding: 0 16px; border-radius: 16px;
+  border: 1.5px solid var(--ab-line); background: var(--ab-bg); color: var(--ab-ink);
+  font: inherit; font-size: 17px;
+}
+.shell-coach .pwd-field__input[type="password"] { letter-spacing: 0.1em; }
+.shell-coach .pwd-field__input:focus { outline: none; border: 2px solid var(--ab-green); background: var(--ab-surface); }
+.shell-coach .pwd-field__input--eye { padding-right: 56px; }
+.shell-coach .pwd-field--invalid .pwd-field__input { border: 2px solid var(--missed); background: var(--ab-surface); }
+.shell-coach .pwd-field__error, .shell-coach .pwd-page__error { font-size: 13px; font-weight: 600; color: var(--cancel-text); }
+.shell-coach .pwd-field__error[hidden] { display: none; }
+.shell-coach .pwd-page__error { margin: 0; }
+.shell-coach .pwd-field__eye {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  width: var(--tap); height: var(--tap); border: 0; border-radius: 12px; cursor: pointer;
+  display: grid; place-items: center; background: transparent; color: var(--ab-text-2);
+}
+.shell-coach .pwd-field__eye:focus-visible { outline: 2px solid var(--ab-green); }
+.shell-coach .pwd-field__eye[data-shown="false"] .pwd-eye--hide,
+.shell-coach .pwd-field__eye[data-shown="true"] .pwd-eye--show { display: none; }
+.shell-coach .pwd-rules { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.shell-coach .pwd-rule { display: flex; align-items: center; gap: 8px; color: var(--ab-text-3); }
+.shell-coach .pwd-rule[data-ok="true"] { color: var(--ab-green-dark); }
+.shell-coach .pwd-rule[data-ok="true"] .pwd-rule__icon--no,
+.shell-coach .pwd-rule[data-ok="false"] .pwd-rule__icon--ok { display: none; }
+.shell-coach .pwd-page__actions { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.shell-coach .pwd-page__save {
+  min-height: 56px; border: 0; border-radius: 18px; cursor: pointer;
+  background: var(--ab-green); color: var(--ab-surface); font: inherit; font-weight: 700; font-size: 17px;
+}
+.shell-coach .pwd-page__save:hover { background: var(--ab-green-dark); }
+.shell-coach .pwd-page__save:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 2px; }
+
+/* «Выйти из аккаунта?» (CS-logout) */
+.shell-coach .out-sheet { border-radius: 30px 30px 0 0; padding: 12px 20px 28px; gap: 16px; }
+.shell-coach .out-sheet__icon {
+  width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center;
+  background: var(--cancel-bg); color: var(--cancel-text);
+}
+.shell-coach .out-sheet__title { margin: 0; font-family: var(--ab-display); font-weight: 700; font-size: 22px; line-height: 1.2; }
+.shell-coach .out-sheet__text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ab-text-4); }
+.shell-coach .out-sheet__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.shell-coach .out-sheet__actions form { display: contents; }
+.shell-coach .out-sheet__btn {
+  width: 100%; min-height: 52px; border: 0; border-radius: 18px; cursor: pointer;
+  background: transparent; color: var(--ab-ink); font: inherit; font-weight: 600; font-size: 16px;
+}
+.shell-coach .out-sheet__btn--danger { min-height: 56px; background: var(--danger); color: var(--ab-surface); font-weight: 700; font-size: 17px; }
+.shell-coach .out-sheet__btn:focus-visible { outline: 2px solid var(--ab-green); outline-offset: 2px; }
+

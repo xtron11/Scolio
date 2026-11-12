@@ -34,31 +34,39 @@ def _image():
 
 def _profile(coach, **data):
     payload = {"last_name": "Иванова", "first_name": "Алия", "phone": "+77019998877", **data}
-    return coach.post(reverse("coach_profile_save"), payload, **HX)
+    return coach.post(reverse("coach_profile_save"), payload)
 
 
 # ---------- страница ----------
 
-def test_settings_page_has_profile_password_notifications(coach, coach_user):
+def test_settings_page_has_profile_notifications_drive(coach, coach_user):
+    # T08: профиль и пароль — отдельные экраны (test_t08_coach_notif_settings); здесь — подписи с доски CS-settings
     html = coach.get(reverse("coach_settings_page")).content.decode()
-    for text in ("Профиль", "Загрузить фото", "Фото видят клиенты в своих настройках", "Фамилия", "Имя",
-                 "Телефон (логин)", "Аккаунт создан", "Сохранить", ">Пароль<", "Текущий", "Новый",
-                 "Сменить пароль", "Уведомления", "Дублировать в Telegram", "Все уведомления придут и в бот",
+    for text in ("Профиль", "Уведомления", "Дублировать в Telegram", "Все уведомления придут и в бот",
                  "Клиент записался", "Сразу, как только кто-то занял окно",
                  "Клиент отменил запись", "Чтобы успеть предложить время другому",
                  "Клиент загрузил ДЗ", "По каждому видео (иначе — только в сводке)",
-                 "Утренняя сводка в", "Кто сегодня придёт и сколько ДЗ ждёт проверки",
-                 ">08:00<", ">09:00<", ">10:00<", ">Выкл.<", "Google Диск", "Выйти из аккаунта"):
+                 "Утренняя сводка в", "Кто сегодня придёт",
+                 ">08:00<", ">09:00<", ">10:00<", ">Выкл.<", "Google Диск", "Сменить пароль", "Выйти из аккаунта"):
+        assert text in html, text
+    assert f'action="{reverse("coach_notify_settings")}"' in html
+
+
+# ---------- экран профиля ----------
+
+def test_profile_edit_screen_fields(coach, coach_user):
+    html = coach.get(reverse("coach_profile_edit")).content.decode()
+    for text in ("Профиль", "Загрузить фото", "Фото видят клиенты в своих настройках", "Фамилия", "Имя",
+                 "Телефон", "Сохранить", "Отмена"):
         assert text in html, text
     assert 'value="Иванова"' in html and 'value="Алия"' in html
-    assert f'action="{reverse("coach_notify_settings")}"' in html
 
 
 # ---------- профиль ----------
 
 def test_profile_save_changes_names_and_phone_login(coach, coach_user, client):
     resp = _profile(coach, last_name="Петрова", first_name="Дина", phone="8 701 555 44 33")
-    assert resp.status_code == 200
+    assert resp.status_code == 302 and resp.url == reverse("coach_settings_page")
     coach_user.refresh_from_db()
     assert (coach_user.last_name, coach_user.first_name, coach_user.phone) == ("Петрова", "Дина", "+77015554433")
     # сессия осталась
@@ -72,7 +80,7 @@ def test_profile_save_changes_names_and_phone_login(coach, coach_user, client):
 def test_profile_phone_taken(coach, coach_user, make_client):
     make_client(phone="+77011112233")
     resp = _profile(coach, phone="+7 701 111 22 33")
-    assert "Этот номер уже занят" in resp.content.decode()
+    assert resp.status_code == 400 and "Этот номер уже занят" in resp.content.decode()
     coach_user.refresh_from_db()
     assert coach_user.phone == "+77019998877"
 
@@ -86,7 +94,7 @@ def test_profile_bad_phone_shows_field_error(coach, coach_user):
 
 def test_profile_empty_name_is_error(coach, coach_user):
     resp = _profile(coach, first_name="  ")
-    assert "field__error" in resp.content.decode()
+    assert resp.status_code == 400 and "kc-field__error" in resp.content.decode()
     coach_user.refresh_from_db()
     assert coach_user.first_name == "Алия"
 
@@ -94,17 +102,17 @@ def test_profile_empty_name_is_error(coach, coach_user):
 # ---------- пароль ----------
 
 def test_password_wrong_current_is_field_error(coach, coach_user):
-    resp = coach.post(reverse("coach_password"), {"old_password": "nope", "new_password1": "Brand-new-77"}, **HX)
-    html = resp.content.decode()
-    assert "field__error" in html
+    resp = coach.post(reverse("coach_password"),
+                      {"old_password": "nope", "new_password1": "Brand-new-77", "new_password2": "Brand-new-77"})
+    assert resp.status_code == 400 and "Неверный текущий пароль" in resp.content.decode()
     coach_user.refresh_from_db()
     assert coach_user.check_password("coach-pass")
 
 
 def test_password_change_keeps_session(coach, coach_user):
-    resp = coach.post(reverse("coach_password"),
-                      {"old_password": "coach-pass", "new_password1": "Brand-new-77"}, **HX)
-    assert resp.status_code == 200
+    resp = coach.post(reverse("coach_password"), {"old_password": "coach-pass", "new_password1": "Brand-new-77",
+                                                  "new_password2": "Brand-new-77"})
+    assert resp.status_code == 302
     coach_user.refresh_from_db()
     assert coach_user.check_password("Brand-new-77")
     assert coach.get(reverse("coach_settings_page")).status_code == 200
@@ -114,7 +122,7 @@ def test_password_change_keeps_session(coach, coach_user):
 
 def test_coach_photo_visible_to_client(coach, coach_user, client_user, client):
     resp = coach.post(reverse("coach_avatar"), {"avatar": _image()})
-    assert resp.status_code == 302 and resp.url == reverse("coach_settings_page")
+    assert resp.status_code == 302 and resp.url == reverse("coach_profile_edit")
     coach_user.refresh_from_db()
     assert coach_user.avatar
     client.force_login(client_user)
@@ -134,6 +142,7 @@ def test_coach_photo_bad_file(coach, coach_user):
     bad = SimpleUploadedFile("x.png", b"not an image", content_type="image/png")
     resp = coach.post(reverse("coach_avatar"), {"avatar": bad})
     assert resp.status_code == 400 and "Нужна фотография JPG или PNG до 10 МБ" in resp.content.decode()
+    assert "По этому номеру вы входите в Scolio" in resp.content.decode()  # ошибка — на экране профиля
 
 
 # ---------- переключатели и сводка ----------

@@ -170,13 +170,15 @@ def test_telegram_link_and_unlink(coach, coach_user, settings):
 
 def test_profile_photo_password(coach, coach_user):
     coach.post(reverse("coach_profile_save"),
-               {"last_name": "Иванова", "first_name": "Алия", "phone": "+77019998877"}, **HX)
+               {"last_name": "Иванова", "first_name": "Алия", "phone": "+77019998877"})
     buf = io.BytesIO()
     Image.new("RGB", (200, 200), (1, 2, 3)).save(buf, format="PNG")
     coach.post(reverse("coach_avatar"), {"avatar": SimpleUploadedFile("a.png", buf.getvalue(), "image/png")})
     coach.post(reverse("coach_avatar_delete"))
-    coach.post(reverse("coach_password"), {"old_password": "coach-pass", "new_password1": "Brand-new-77"}, **HX)
-    coach.post(reverse("coach_password"), {"old_password": "wrong", "new_password1": "Other-new-88"}, **HX)
+    coach.post(reverse("coach_password"), {"old_password": "coach-pass", "new_password1": "Brand-new-77",
+                                           "new_password2": "Brand-new-77"})
+    coach.post(reverse("coach_password"), {"old_password": "wrong", "new_password1": "Other-new-88",
+                                           "new_password2": "Other-new-88"})
     assert actions(coach_user) == ["обновили профиль", "обновили фото", "удалили фото", "сменили пароль"]
     no_secret(coach_user, "coach-pass", "Brand-new-77", "Other-new-88", "wrong")
 
@@ -184,7 +186,7 @@ def test_profile_photo_password(coach, coach_user):
 def test_profile_error_logs_nothing(coach, coach_user, make_client):
     make_client(phone="+77011112233")
     coach.post(reverse("coach_profile_save"),
-               {"last_name": "Иванова", "first_name": "Алия", "phone": "+77011112233"}, **HX)
+               {"last_name": "Иванова", "first_name": "Алия", "phone": "+77011112233"})
     assert actions(coach_user) == []
 
 
@@ -225,9 +227,9 @@ def test_coach_settings_shows_telegram_state(coach, coach_user, settings):
     settings.TELEGRAM_BOT_TOKEN = "test-token"
     settings.TELEGRAM_BOT_USERNAME = "scolio_test_bot"
     html = coach.get(reverse("coach_settings_page")).content.decode()
-    assert "Подключить Telegram" in html
+    assert ">Подключить<" in html
     cs = coach_settings(coach_user)
     cs.telegram_chat_id = 1
     cs.save()
     html = coach.get(reverse("coach_settings_page")).content.decode()
-    assert "Отключить Telegram" in html and "Telegram подключён" in html
+    assert ">Отключить<" in html and "Telegram подключён" in html

@@ -15,9 +15,6 @@ from .models import Notification
 from .services import COACH_FILTERS, clear, unread_count, visible
 
 COACH_FEED_LIMIT = 200
-# (значение ?f=, подпись — макет 10, короткая подпись на телефоне — макет 16)
-COACH_FILTER_LABELS = [("all", "Все", "Все"), ("bookings", "Записи и отмены", "Записи"),
-                       ("homework", "Домашки", "Домашки"), ("mine", "Мои действия", "Мои действия")]
 CLEARED = "Уведомления очищены"
 
 
@@ -49,9 +46,8 @@ def _coach_context(request, f=None):
     if kinds is not None:
         qs = qs.filter(kind__in=kinds)
     unread = unread_count(request.user)
-    return {"groups": coach_groups(qs[:COACH_FEED_LIMIT], timeutil.now_local()), "filter": f,
-            "filters": COACH_FILTER_LABELS, "unread_total": unread, "unread_count": unread,
-            "active_tab": "coach_notifications"}
+    return {"groups": coach_groups(qs[:COACH_FEED_LIMIT], timeutil.now_local()), "filter": f, "mine": f == "mine",
+            "unread_total": unread, "unread_count": unread, "active_tab": "coach_notifications"}
 
 
 @client_required

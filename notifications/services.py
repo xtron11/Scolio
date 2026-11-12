@@ -13,9 +13,9 @@ logger = logging.getLogger(__name__)
 
 K = Notification.Kind
 
-# Фильтры ленты инструктора (?f=…): None — все виды.
+# Фильтры ленты инструктора (?f=…). «Все» — события клиентов и сводка; свои действия — отдельно, «Мои действия».
 COACH_FILTERS = {
-    "all": None,
+    "all": [K.CLIENT_BOOKED, K.CLIENT_CANCELLED, K.HW_UPLOADED, K.MORNING_SUMMARY],
     "bookings": [K.CLIENT_BOOKED, K.CLIENT_CANCELLED],
     "homework": [K.HW_UPLOADED],
     "mine": [K.COACH_ACTION],

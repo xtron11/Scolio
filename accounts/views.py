@@ -533,15 +533,19 @@ def _profile_initial(user) -> dict:
     return {"last_name": user.last_name, "first_name": user.first_name, "phone": format_phone(user.phone)}
 
 
+def coach_joined_label(user) -> str:
+    """«В Scolio с 2 сентября 2026»."""
+    d = timezone.localtime(user.date_joined).date()
+    return f"В Scolio с {dates.day_month(d)} {d.year}"
+
+
 def _coach_settings_context(request, **extra) -> dict:
     cs = services.coach_settings(request.user)
     ctx = {
         "active_tab": "coach_settings_page",
         "coach_settings": cs,
         "toggles": [coach_toggle_row(cs, f) for f in COACH_FIELDS],
-        "profile_form": CoachProfileForm(initial=_profile_initial(request.user)),
-        "password_form": CoachPasswordForm(request.user),
-        "avatar_error": None,
+        "joined": coach_joined_label(request.user),
         **_morning_ctx(cs),
     }
     ctx.update(extra)
@@ -550,17 +554,29 @@ def _coach_settings_context(request, **extra) -> dict:
 
 @coach_required
 def coach_settings_page(request):
-    """«Настройки» инструктора (макет 11): профиль, пароль, уведомления и сводка, Google Диск, выход."""
+    """«Настройки» инструктора (CS-settings): профиль, уведомления и сводка, Google Диск, пароль, выход."""
     return render(request, "accounts/coach_settings.html", _coach_settings_context(request))
+
+
+def _profile_edit_response(request, form=None, avatar_error=None, status=200):
+    ctx = {"profile_form": form or CoachProfileForm(initial=_profile_initial(request.user)),
+           "avatar_error": avatar_error, "active_tab": "coach_settings_page"}
+    return render(request, "accounts/coach_profile_edit.html", ctx, status=status)
+
+
+@coach_required
+@require_GET
+def coach_profile_edit(request):
+    """«Профиль» (CS-profile-edit): фото, фамилия, имя, телефон-логин."""
+    return _profile_edit_response(request)
 
 
 @coach_required
 @require_POST
 def coach_profile_save(request):
-    """Фамилия, имя, телефон-логин. HTMX — фрагмент формы (с ошибками полей или тостом); сессия остаётся."""
+    """Фамилия, имя, телефон-логин. Успех — в настройки с тостом; ошибки — тот же экран (400); сессия остаётся."""
     user = request.user
     form = CoachProfileForm(request.POST)
-    saved = False
     if form.is_valid():
         data = form.cleaned_data
         try:
@@ -568,18 +584,10 @@ def coach_profile_save(request):
         except ValueError as exc:
             form.add_error("phone", str(exc))
         else:
-            saved = True
-    if saved:
-        log_action("обновили профиль")
-        form = CoachProfileForm(initial=_profile_initial(user))
-    if not is_htmx(request):
-        if saved:
+            log_action("обновили профиль")
             messages.success(request, PROFILE_SAVED)
             return redirect("coach_settings_page")
-        ctx = _coach_settings_context(request, profile_form=form)
-        return render(request, "accounts/coach_settings.html", ctx, status=400)
-    resp = render(request, "accounts/partials/coach_profile_form.html", {"profile_form": form})
-    return hx_toast(resp, PROFILE_SAVED) if saved else resp
+    return _profile_edit_response(request, form, status=400)
 
 
 @coach_required
@@ -587,12 +595,11 @@ def coach_profile_save(request):
 def coach_avatar(request):
     form = AvatarForm(request.POST, request.FILES)
     if not form.is_valid():
-        ctx = _coach_settings_context(request, avatar_error=form.errors["avatar"][0])
-        return render(request, "accounts/coach_settings.html", ctx, status=400)
+        return _profile_edit_response(request, avatar_error=form.errors["avatar"][0], status=400)
     save_avatar(request.user, form.cleaned_data["avatar"])
     log_action("обновили фото")
     messages.success(request, "Фото обновлено")
-    return redirect("coach_settings_page")
+    return redirect("coach_profile_edit")
 
 
 @coach_required
@@ -602,29 +609,25 @@ def coach_avatar_delete(request):
         delete_avatar(request.user)
         log_action("удалили фото")
     messages.success(request, "Фото удалено")
-    return redirect("coach_settings_page")
+    return redirect("coach_profile_edit")
 
 
 @coach_required
-@require_POST
+@sensitive_post_parameters("old_password", "new_password1", "new_password2")
+@require_http_methods(["GET", "POST"])
 def coach_password(request):
-    """«Текущий» + «Новый»; неверный текущий — ошибка поля; сессия сохраняется."""
-    form = CoachPasswordForm(request.user, request.POST)
-    saved = form.is_valid()
-    if saved:
+    """«Сменить пароль» (CS-password): GET — экран; POST с CSRF — текущий, новый, повтор по правилам клиентки
+    (ClientPasswordForm). Успех — сессия сохраняется, тост, назад в настройки; ошибки — тот же экран (400),
+    введённые пароли не возвращаются; сам пароль нигде не пишется."""
+    form = CoachPasswordForm(request.user, request.POST if request.method == "POST" else None)
+    if form.is_bound and form.is_valid():
         form.save()
         update_session_auth_hash(request, form.user)
         log_action("сменили пароль")
-        form = CoachPasswordForm(request.user)
-    if not is_htmx(request):
-        if saved:
-            messages.success(request, PASSWORD_SAVED)
-            return redirect("coach_settings_page")
-        ctx = _coach_settings_context(request, password_form=form)
-        return render(request, "accounts/coach_settings.html", ctx, status=400)
-    resp = render(request, "accounts/partials/coach_password_form.html",
-                  {"password_form": form, "password_saved": saved})
-    return hx_toast(resp, PASSWORD_SAVED) if saved else resp
+        messages.success(request, PASSWORD_SAVED)
+        return redirect("coach_settings_page")
+    return render(request, "accounts/coach_password.html", {"form": form, "active_tab": "coach_settings_page"},
+                  status=400 if form.is_bound else 200)
 
 
 @coach_required

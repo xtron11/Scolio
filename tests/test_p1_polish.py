@@ -123,8 +123,7 @@ def test_morning_pick_added_option(coach, coach_user):
 
 def test_coach_settings_page_has_clock(coach, coach_user):
     html = coach.get(reverse("coach_settings_page")).content.decode()
-    assert "Выбрать своё время" in html
-    assert "Можно держать до 3 вариантов — новое время заменит самое старое из них" in html
+    assert 'data-clock-open' in html and ">Своё<" in html
     assert 'role="dialog"' in html and 'name="morning_custom"' in html
     assert re.search(r'clock__title">\s*Утренняя сводка в', html)
     assert 'hx-target="#morning-times"' in html and "js/clock.js" in html
@@ -259,7 +258,7 @@ def test_scroll_css():
     assert "overflow-y: auto" in body and "overscroll-behavior: contain" in body
     assert "scrollbar-width: none" in body and "min-height: 0" in body
     assert "display: none" in _body(".notif-scroll::-webkit-scrollbar")
-    assert "100dvh" in _body(".page-notif .client-main") and "100dvh" in _body(".page-notif .coach-main")
+    assert "100dvh" in _body(".page-notif .client-main")
 
 
 def test_scroll_markup_client(logged, client_user):
@@ -270,10 +269,9 @@ def test_scroll_markup_client(logged, client_user):
     assert head < scroll < html.index('class="notif ') and html.index("Прочитать все") < scroll
 
 
-def test_scroll_markup_coach(coach, coach_user):
+def test_coach_feed_markup_has_no_inner_scroll(coach, coach_user):
+    # T08: лента инструктора прокручивается страницей (как остальные экраны оболочки), а не внутренним .notif-scroll
     make(coach_user, K.HW_UPLOADED, "загрузила ДЗ", "Ольга Петрова")
     html = coach.get(reverse("coach_notifications")).content.decode()
-    assert re.search(r'<body class="[^"]*page-notif', html)
-    assert "{#" not in html
-    scroll = html.index('class="notif-scroll')
-    assert html.index("coach-notif__filters") < scroll < html.index("feed-row")
+    assert "{#" not in html and "notif-scroll" not in html
+    assert html.index("cn-head") < html.index("cn-list") < html.index("cn-row")

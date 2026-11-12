@@ -1,11 +1,12 @@
-{# «Утренняя сводка в»: варианты инструктора (по времени, до 3) + «Выкл.». Сохраняется сразу (HTMX, ответ заменяет группу; сюда же приходит ответ циферблата). Контекст: morning_at, morning_times. #}
+{# «Утренняя сводка в»: варианты инструктора (по времени, до 3) + «Своё» (циферблат, clock.js) + «Выкл.». Сохраняется сразу (HTMX, ответ заменяет группу; сюда же приходит ответ циферблата). Контекст: morning_at, morning_times. #}
 <form class="segmented segmented--plain remind-times" id="morning-times" role="group" aria-label="Время сводки" method="post"
       action="{% url 'coach_notify_settings' %}" hx-post="{% url 'coach_notify_settings' %}" hx-target="this" hx-swap="outerHTML" data-remind>
   {% csrf_token %}
   {% for value in morning_times %}
-    <button type="submit" name="morning_summary_at" value="{{ value }}" class="segmented__item"
+    <button type="submit" name="morning_summary_at" value="{{ value }}" class="segmented__item remind-opt"
             aria-pressed="{% if morning_at == value %}true{% else %}false{% endif %}">{{ value }}</button>
   {% endfor %}
-  <button type="submit" name="morning_summary_at" value="off" class="segmented__item"
+  <button type="button" class="remind-opt remind-opt--custom" data-clock-open aria-haspopup="dialog" hidden>Своё</button>
+  <button type="submit" name="morning_summary_at" value="off" class="segmented__item remind-opt"
           aria-pressed="{% if morning_at == 'off' %}true{% else %}false{% endif %}">Выкл.</button>
 </form>

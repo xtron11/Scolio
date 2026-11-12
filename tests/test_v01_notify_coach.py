@@ -137,7 +137,8 @@ def test_coach_telegram_respects_kind_switch(coach_user, client_user, sent, kind
 
 
 def test_coach_filters():
-    assert COACH_FILTERS == {"all": None, "bookings": [K.CLIENT_BOOKED, K.CLIENT_CANCELLED],
+    assert COACH_FILTERS == {"all": [K.CLIENT_BOOKED, K.CLIENT_CANCELLED, K.HW_UPLOADED, K.MORNING_SUMMARY],
+                             "bookings": [K.CLIENT_BOOKED, K.CLIENT_CANCELLED],
                              "homework": [K.HW_UPLOADED], "mine": [K.COACH_ACTION]}
 
 
