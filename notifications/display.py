@@ -22,7 +22,16 @@ CLIENT_KIND_DISPLAY = {
     K.HW_REMINDER: ("Напоминание", "clock", "pending", "Загрузить видео"),
     K.LESSON_REMINDER: ("Завтра тренировка", "clock", "pending", "Мои записи"),
     K.NO_SHOW: ("Вы не пришли на тренировку", "cancelled", "cancel", "Загрузить видео"),
+    K.LESSON_TYPE: ("Сменился тип занятий", "calendar", "blue", "Записаться"),
 }
+# До своего вида смена типа уходила видом SLOTS_OPENED; такие строки узнаются по тексту (сами не переписываются, ADR 0021).
+_LEGACY_LESSON_TYPE = "Инструктор перевёл вас"
+
+
+def _client_kind(n):
+    if n.kind == K.SLOTS_OPENED and (n.text or "").startswith(_LEGACY_LESSON_TYPE):
+        return K.LESSON_TYPE
+    return n.kind
 
 
 def relative_time(dt, now) -> str:
@@ -117,7 +126,7 @@ def client_items(notifications, now) -> list[dict]:
     """Лента клиентки: [{n, title, icon, tone, action, time «09:12», day, unread}]."""
     items = []
     for n in notifications:
-        title, icon, tone, action = CLIENT_KIND_DISPLAY.get(n.kind, (n.get_kind_display(), "clock", "pending", "Открыть"))
+        title, icon, tone, action = CLIENT_KIND_DISPLAY.get(_client_kind(n), (n.get_kind_display(), "clock", "pending", "Открыть"))
         local = n.created_at.astimezone(now.tzinfo)
         items.append({"n": n, "title": title, "icon": icon, "tone": tone, "action": action,
                       "time": f"{local:%H:%M}", "day": local.date(), "unread": n.read_at is None})

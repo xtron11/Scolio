@@ -203,3 +203,10 @@ def test_queue_page_counts_after_check(coach, three):
 def test_client_cannot_open_review(client, three):
     client.force_login(three[0].client)
     assert client.get(reverse("coach_review")).status_code in (302, 403, 404)
+
+
+def test_single_page_sent_verb_by_gender(coach, three):
+    """«прислал» / «прислала» — по роду клиента (verb), а «Заметка для» — в родительном падеже."""
+    html = coach.get(reverse("coach_review") + f"?hw={three[1].pk}").content.decode()
+    assert "ДЗ за сегодня · прислала 40 мин назад" in html and "прислал " not in html
+    assert "Заметка для Ольги" in html

@@ -4,16 +4,18 @@ from datetime import time, timedelta
 
 from django.db import transaction
 from django.core.management.base import BaseCommand
+from django.urls import reverse
 
 from accounts.models import LessonType, User
 from accounts.services import create_client, generate_password
 from core import timeutil
+from core.grammar import verb
 from core.phone import format_phone
 from homework.models import Homework
-from homework.services import checked_text
+from homework.services import checked_text, duration_mss
 from homework.storage import LocalStorage
 from notifications.models import Notification
-from schedule.dates import dates_list
+from schedule.dates import dates_list, hm, slot_when
 from schedule.models import Booking, Slot, TimeTemplate
 from schedule.services import capacity_for
 
@@ -221,22 +223,41 @@ class Command(BaseCommand):
 
     def _coach_feed(self, coach, clients, now, today):
         """Лента инструктора: события клиентов, её действия («Мои действия»), утренняя сводка."""
-        names = [c[0].display_name for c in clients]
+        users = [c[0] for c in clients]
+        names = [u.display_name for u in users]
 
         def add(kind, actor, text, link, ago, read):
             at = now - ago
             Notification.objects.create(user=coach, kind=kind, actor=actor, text=text, link=link, created_at=at,
                                         read_at=at + timedelta(minutes=30) if read else None)
 
+        def hw_text(user):  # как homework.services.submit_homework → notify_coach
+            mine = Homework.objects.filter(client=user).order_by("-date")
+            hw = mine.filter(status=Homework.Status.PENDING).first() or mine.first()
+            return (f"{verb(user, 'загрузил', 'загрузила')} ДЗ ({duration_mss(hw.duration_sec)})",
+                    f"{reverse('coach_review')}?hw={hw.pk}")
+
+        def day_link(d):
+            return f"{reverse('coach_today')}?day={d.isoformat()}"
+
         add(K.MORNING_SUMMARY, "", "Сегодня окна и ДЗ на проверку — загляните в «Сегодня»", "/coach/",
             timedelta(hours=1), False)
-        add(K.HW_UPLOADED, names[1], "загрузил(а) видео ДЗ", "/coach/review/", timedelta(minutes=50), False)
-        add(K.CLIENT_BOOKED, names[3], "записался(ась) на тренировку", "/coach/",
-            timedelta(hours=3), False)
-        add(K.CLIENT_CANCELLED, names[4], "отменил(а) запись", "/coach/", timedelta(hours=6), True)
-        add(K.HW_UPLOADED, names[0], "загрузил(а) видео ДЗ", "/coach/review/",
-            timedelta(days=1, hours=2), True)
-        add(K.COACH_ACTION, "Вы", f"проверили ДЗ клиента {names[0]}", "/coach/review/?tab=checked",
+        booked = (Booking.objects.filter(client=users[3], status=Booking.Status.ACTIVE, date__gte=today)
+                  .select_related("slot").order_by("date").first())
+        cancelled = (Booking.objects.filter(client=users[4]).select_related("slot").order_by("-date").first())
+
+        add(K.HW_UPLOADED, names[1], *hw_text(users[1]), timedelta(minutes=50), False)
+        if booked:  # как schedule.services.book
+            add(K.CLIENT_BOOKED, names[3], f"{verb(users[3], 'записался', 'записалась')} на "
+                f"{slot_when(booked.slot)}–{hm(booked.slot.end_time)}", day_link(booked.date), timedelta(hours=3), False)
+        if cancelled:  # как schedule.services.client_cancel
+            add(K.CLIENT_CANCELLED, names[4], f"{verb(users[4], 'отменил', 'отменила')} запись на "
+                f"{slot_when(cancelled.slot)}", day_link(cancelled.date), timedelta(hours=6), True)
+        add(K.HW_UPLOADED, names[0], *hw_text(users[0]), timedelta(days=1, hours=2), True)
+        add(K.COACH_ACTION, "Вы", f"проверили ДЗ клиента {names[0]} и оставили заметку", "",
             timedelta(days=1), True)
-        add(K.COACH_ACTION, "Вы", f"записали клиента {names[2]} на тренировку", "/coach/",
-            timedelta(days=2), True)
+        coach_booked = (Booking.objects.filter(client=users[2], status=Booking.Status.ACTIVE, date__gte=today)
+                        .select_related("slot").order_by("date").first())
+        if coach_booked:  # как accounts.views.client_book → log_action
+            add(K.COACH_ACTION, "Вы", f"записали клиента {names[2]} на {slot_when(coach_booked.slot)}",
+                day_link(coach_booked.date), timedelta(days=2), True)

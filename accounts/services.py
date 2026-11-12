@@ -74,8 +74,7 @@ def change_lesson_type(client, new_type) -> bool:
         return False
     profile.lesson_type = new_type
     profile.save(update_fields=["lesson_type"])
-    # отдельного вида «смена типа» нет: «Открыта запись» ведёт клиента к окнам его нового типа
-    notify(client, Notification.Kind.SLOTS_OPENED, LESSON_TYPE_TEXTS[new_type], reverse("client_booking"))
+    notify(client, Notification.Kind.LESSON_TYPE, LESSON_TYPE_TEXTS[new_type], reverse("client_booking"))
     return True
 
 

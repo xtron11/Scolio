@@ -12,7 +12,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core import timeutil
-from core.grammar import accusative_name, dative_name, is_female, pronoun, verb
+from core.grammar import accusative_name, dative_name, genitive_name, pronoun, verb
 from core.htmx import hx_toast, is_htmx
 from core.phone import format_phone, wa_digits
 from homework import services as homework_services
@@ -284,19 +284,6 @@ def _client_or_404(pk):
     return user
 
 
-def _genitive_name(user) -> str:
-    """«Открыть карточку Ержана / Алии / Ольги / Асель»: у мужских — как винительный, у женских на -а/-я — -ы/-и."""
-    name = (user.first_name or "").strip()
-    if not is_female(user):
-        return accusative_name(user)
-    low = name.lower()
-    if low.endswith("я") or (low.endswith("а") and len(low) > 1 and low[-2] in "гкхжшщч"):
-        return name[:-1] + "и"
-    if low.endswith("а"):
-        return name[:-1] + "ы"
-    return name
-
-
 def _remember_access(request, user, password, reset):
     """Пароль — в сессию до первого показа: в адрес, ленту и логи он не попадает."""
     request.session[ACCESS_KEY] = {"pk": user.pk, "password": password, "reset": reset}
@@ -344,7 +331,7 @@ def coach_client_added(request, pk):
     return render(request, "coach/client_added.html", {
         "client": user, "title": title, "credentials": text,
         "lead": f"Отправьте {verb(user, 'ему', 'ей')} логин и пароль — вот готовое сообщение.",
-        "wa_link": services.whatsapp_link(user.phone, text), "card_name": _genitive_name(user),
+        "wa_link": services.whatsapp_link(user.phone, text), "card_name": genitive_name(user),
         "active_tab": "coach_clients",
     })
 

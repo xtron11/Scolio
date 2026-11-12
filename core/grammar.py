@@ -94,3 +94,24 @@ def accusative_name(first_name, female: bool | None = None) -> str:
     if low[-1].isalpha() and low[-1] not in VOWELS:
         return name + "а"
     return name
+
+
+def genitive_name(first_name, female: bool | None = None) -> str:
+    """Имя в родительном падеже («карточка Ержана», «заметка для Алии»): «Тимур» → «Тимура», «Сергей» → «Сергея»,
+    «Алия» → «Алии», «Ольга» → «Ольги», «Анна» → «Анны». Женские имена на согласную и на «ь» не склоняются
+    («Асель», «Айгерим»). Род — как у dative_name/accusative_name: аргумент female или is_female(user)."""
+    if hasattr(first_name, "first_name"):
+        if female is None:
+            female = is_female(first_name)
+        first_name = first_name.first_name
+    name = (first_name or "").strip()
+    low = name.lower()
+    if not low:
+        return name
+    if low[-1] == "я" or (low[-1] == "а" and len(low) > 1 and low[-2] in "гкхжшщч"):
+        return name[:-1] + "и"
+    if low[-1] == "а":
+        return name[:-1] + "ы"
+    if female:
+        return name
+    return accusative_name(name, female=False)

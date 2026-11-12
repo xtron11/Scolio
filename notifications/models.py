@@ -15,6 +15,7 @@ class Notification(models.Model):
         HW_REMINDER = "hw_reminder", "Напоминание о ДЗ"
         LESSON_REMINDER = "lesson_reminder", "Напоминание о тренировке"
         NO_SHOW = "no_show", "Не пришёл на тренировку"
+        LESSON_TYPE = "lesson_type", "Сменился тип занятий"
         # инструктору
         CLIENT_BOOKED = "client_booked", "Клиент записался"
         CLIENT_CANCELLED = "client_cancelled", "Клиент отменил запись"

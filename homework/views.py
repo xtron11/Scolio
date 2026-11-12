@@ -16,9 +16,9 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from accounts.decorators import client_required, coach_required
 from accounts.models import User
-from accounts.views import _genitive_name
 from accounts.services import get_coach
 from core import timeutil
+from core.grammar import genitive_name, verb
 from core.htmx import hx_toast, is_htmx
 from notifications.services import log_action
 from schedule import services as schedule_services
@@ -319,10 +319,11 @@ def _video_context(hw, now) -> dict:
     prev_day = (prev.checked_at or prev.uploaded_at).astimezone(now.tzinfo).date() if prev else None
     return {
         "hw": hw, "client": client, "name": client.display_name, "initials": client.initials,
-        "first_name": client.first_name, "for_name": _genitive_name(client),
+        "first_name": client.first_name, "for_name": genitive_name(client),
         "len": duration_label(hw.duration_sec), "video_url": reverse("homework_video", args=[hw.pk]),
         "is_checked": hw.status == Homework.Status.CHECKED,
         "for_day": for_day(hw.date, now.date()), "sent_ago": ago(hw.uploaded_at, now),
+        "sent_verb": verb(client, "прислал", "прислала"),
         "prev_note": prev.coach_note if prev else "", "prev_day": day_month(prev_day) if prev else "",
         "quick_phrases": QUICK_PHRASES,
     }

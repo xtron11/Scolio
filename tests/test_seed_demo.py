@@ -101,3 +101,24 @@ def test_seed_feeds_every_coach_screen(client, capsys):
                 reverse("coach_review") + "?tab=checked", reverse("coach_week")]:
         assert client.get(url).status_code == 200, url
     assert "Вы" in client.get(reverse("coach_notifications") + "?f=mine").content.decode()
+
+
+@pytest.mark.django_db
+def test_seed_coach_feed_in_real_notify_coach_format(capsys):
+    """Строки демо-ленты — в формате настоящих notify_coach: без «(а)»/«(ась)», ДЗ со ссылкой ?hw=<pk>."""
+    import re
+
+    from notifications.display import coach_row
+    _seed(capsys)
+    coach = User.objects.get(phone=COACH_PHONE)
+    feed = list(Notification.objects.filter(user=coach))
+    rows = [coach_row(n) for n in feed]
+    assert rows and all("(" not in r["title"] for r in rows), [r["title"] for r in rows]
+    hw_rows = [r for r in rows if r["n"].kind == "hw_uploaded"]
+    assert hw_rows
+    for r in hw_rows:
+        assert re.fullmatch(r"Видео, \d+:\d\d\.", r["text"]), r["text"]
+        m = re.fullmatch(r"/coach/review/\?hw=(\d+)", r["n"].link)
+        assert m and Homework.objects.filter(pk=int(m[1]), client__phone__isnull=False).exists(), r["n"].link
+    booking_rows = [r for r in rows if r["n"].kind in ("client_booked", "client_cancelled")]
+    assert booking_rows and all(re.search(r" на \w\w, \d+ \w+, \d\d:\d\d", r["n"].text) for r in booking_rows)
