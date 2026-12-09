@@ -23,7 +23,7 @@ from schedule.services import capacity_for, moved_text
 
 K = Notification.Kind
 
-COACH = {"phone": "+77010000001", "first_name": "Алия", "last_name": "Иванова"}
+COACH = {"phone": "+77010000001", "first_name": "Маргарита", "last_name": "Яковлева"}
 # (имя, фамилия, телефон, тип, дни недели тренировок (Пн=0), прилежание с ДЗ)
 CLIENTS = [
     ("Айгерим", "Сапарова", "+77010000011", LessonType.INDIVIDUAL, {0, 3}, 1.0),
