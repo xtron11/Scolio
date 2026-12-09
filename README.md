@@ -20,6 +20,23 @@ PYTHONIOENCODING=utf-8 .venv/Scripts/python manage.py seed_demo   # в PowerShel
 3. Открыть http://localhost:8000/ и войти по телефону и паролю, которые напечатал `seed_demo` (база с демо-данными на ноутбуке своя, пароли — свои).
 4. Обновить код позже: `git pull`, затем снова `.venv/Scripts/python manage.py migrate`.
 
+### На Mac
+
+1. Поставить [Python 3.11](https://www.python.org/downloads/macos/) (установщик с python.org) и Git: в Терминале `xcode-select --install`.
+2. В Терминале:
+
+```bash
+git -c http.version=HTTP/1.1 clone --depth 1 https://github.com/xtron11/Scolio.git scolio
+cd scolio
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_demo
+.venv/bin/python manage.py runserver
+```
+
+3. Открыть http://localhost:8000/ — дальше так же, как выше. Во всех командах этого README на Mac вместо `.venv/Scripts/python` пишется `.venv/bin/python`.
+
 Сайт сделан под телефон; на компьютере он открывается узкой колонкой по центру. Чтобы открыть с телефона — раздел «Проверка с телефона» ниже.
 
 ## Установка
